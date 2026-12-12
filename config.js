@@ -17,6 +17,7 @@ window.HB_CONFIG = {
     ufc:      { name: 'UFC',              color: '#D7263D', on: true },
     fortnite: { name: 'Fortnite',         color: '#8B5CF6', on: true },
     tech:     { name: 'Tech & Apple',     color: '#14A39A', on: true },
+    holiday:  { name: 'Holidays',         color: '#16A34A', on: true },
     mine:     { name: 'My events',        color: '#E3A008', on: true },
   },
 
@@ -26,14 +27,21 @@ window.HB_CONFIG = {
   //               Times with a zone are converted to whatever time zone your device is in.
   //   end:        optional. Gives a time range and a "Live now" badge while it's on.
   //   approx:     true shows a ≈ sign, for dates that are estimates or leaks.
+  //   repeat:     'weekly' with until: 'YYYY-MM-DD' repeats the event every week up to that date.
+  //   Holidays are added automatically (see holidays in app.js).
   events: [
     // Fortnite
     { cat: 'fortnite', title: 'Infinite Hours', date: '2026-12-12T14:00-05:00', end: '2026-12-12T16:00-05:00',
       sub: 'Infinite Stampede SMG + Shockwave Grenades, double Infinite progress, returning Sprites', url: 'https://www.fortnite.com/news' },
-    { cat: 'fortnite', title: 'Infinite Hours (second session)', date: '2026-12-12T21:00-05:00', end: '2026-12-12T23:00-05:00',
-      sub: 'Same boosts as the first session; end time not confirmed by Epic', url: 'https://www.fortnite.com/news' },
-    { cat: 'fortnite', title: 'Winterfest', date: '2026-12-17T09:00-05:00', end: '2027-01-07T09:00-05:00', approx: true,
-      sub: 'Leaked dates, lines up with the v44.10 update. Daily presents in the cabin', url: 'https://www.fortnite.com/news' },
+    { cat: 'fortnite', title: 'Infinite Hours (evening)', date: '2026-12-12T21:00-05:00', end: '2026-12-12T23:00-05:00',
+      sub: 'Second session, same boosts', url: 'https://www.fortnite.com/news' },
+    // Weekly Saturday sessions from Gamerant's schedule. Epic hasn't announced these yet, so they're marked ≈.
+    { cat: 'fortnite', title: 'Infinite Hours', date: '2026-12-19T14:00-05:00', end: '2026-12-19T16:00-05:00', repeat: 'weekly', until: '2027-02-06',
+      approx: true, sub: 'Weekly session (schedule not yet confirmed by Epic)', url: 'https://gamerant.com/fortnite-all-infinite-hour-start-times-dates-sprite-rates-up-ch8-s1/' },
+    { cat: 'fortnite', title: 'Infinite Hours (evening)', date: '2026-12-19T21:00-05:00', end: '2026-12-19T23:00-05:00', repeat: 'weekly', until: '2027-02-06',
+      approx: true, sub: 'Weekly session (schedule not yet confirmed by Epic)', url: 'https://gamerant.com/fortnite-all-infinite-hour-start-times-dates-sprite-rates-up-ch8-s1/' },
+    { cat: 'fortnite', title: 'Winterfest', date: '2026-12-17T07:00-05:00', end: '2027-01-08T09:00-05:00',
+      sub: 'Announced by Epic. Free daily presents in the Winterfest Cabin', url: 'https://www.fortnite.com/news' },
     { cat: 'fortnite', title: 'Reload Championship: Qualifier 1', date: '2027-01-16', end: '2027-01-31',
       sub: 'Finals Jan 30–31', url: 'https://www.fortnite.com/competitive' },
 

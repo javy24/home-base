@@ -71,6 +71,23 @@ function espnTeamGame(e, cat) {
   };
 }
 
+// Football: load this week's scoreboard (the same simple request the UFC card uses), then the next
+// few weeks from the season calendar ESPN sends with it. If the calendar is missing, try a date range.
+async function espnFootball(path, cat, extra) {
+  const base = `${ESPN}football/${path}/scoreboard?limit=300${extra}`;
+  const seen = new Map();
+  const add = d => (d.events || []).forEach(e => seen.set(e.id, e));
+  const first = await getJSON(base);
+  add(first);
+  const t = Date.now(), horizon = t + 45 * 864e5;
+  const weeks = (first.leagues?.[0]?.calendar || []).flatMap(s => s && typeof s === 'object'
+    ? (s.entries || []).map(w => ({ type: s.value, week: w.value, start: new Date(w.startDate), end: new Date(w.endDate) })) : [])
+    .filter(w => w.end > t && w.start < horizon).slice(0, 5);
+  if (weeks.length) await Promise.allSettled(weeks.map(w => getJSON(`${base}&seasontype=${w.type}&week=${w.week}`).then(add)));
+  else { const [a, b] = range(); await Promise.allSettled([getJSON(`${base}&dates=${ymd(a)}-${ymd(addDays(a, 21))}`).then(add)]); }
+  return { events: [...seen.values()].map(e => espnTeamGame(e, cat)) };
+}
+
 const sources = {
   async mlb() {
     const [a, b] = range();
@@ -92,16 +109,8 @@ const sources = {
     try { news = (await getJSON(ESPN + 'baseball/mlb/news?limit=8', 20)).articles || []; } catch {}
     return { events: games, news };
   },
-  async nfl() {
-    const [a, b] = range();
-    const d = await getJSON(`${ESPN}football/nfl/scoreboard?dates=${ymd(a)}-${ymd(b)}&limit=400`);
-    return { events: (d.events || []).map(e => espnTeamGame(e, 'nfl')) };
-  },
-  async cfb() {
-    const [a, b] = range();
-    const d = await getJSON(`${ESPN}football/college-football/scoreboard?dates=${ymd(a)}-${ymd(b)}&groups=80&limit=400`);
-    return { events: (d.events || []).map(e => espnTeamGame(e, 'cfb')) };
-  },
+  nfl: () => espnFootball('nfl', 'nfl', ''),
+  cfb: () => espnFootball('college-football', 'cfb', '&groups=80'),
   async ufc() {
     const d = await getJSON(`${ESPN}mma/ufc/scoreboard`);
     const cards = (d.events || []).map(e => {
@@ -155,9 +164,44 @@ function mk(e, extra) {
   if (x.end) { const t = Date.now(); x.state = t < x.start ? 'pre' : t < x.end ? 'in' : 'post'; }
   return x;
 }
+// Move the date part of 'YYYY-MM-DD...' by n days, keeping the time and zone as written.
+const shiftStr = (s, n) => { const [y, m, d] = s.slice(0, 10).split('-').map(Number); const x = new Date(Date.UTC(y, m - 1, d + n)); return x.toISOString().slice(0, 10) + s.slice(10); };
+function expand(list) {
+  return list.flatMap((e, i) => {
+    if (e.repeat !== 'weekly' || !e.until) return [{ ...e, _i: i }];
+    const out = [];
+    for (let k = 0; k < 104; k++) {
+      const date = shiftStr(e.date, 7 * k);
+      if (date.slice(0, 10) > e.until) break;
+      out.push({ ...e, date, end: e.end && shiftStr(e.end, 7 * k), _i: i + '-' + k });
+    }
+    return out;
+  });
+}
+
+// US holidays (plus a few fun ones), computed for this year and next.
+function holidays() {
+  const nth = (y, m, wd, n) => { const d = new Date(y, m, 1); d.setDate(1 + (wd - d.getDay() + 7) % 7 + (n - 1) * 7); return d; };
+  const last = (y, m, wd) => { const d = new Date(y, m + 1, 0); d.setDate(d.getDate() - (d.getDay() - wd + 7) % 7); return d; };
+  const easter = y => { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = (h + l - 7 * m + 114) % 31 + 1; return new Date(y, mo - 1, da); };
+  const y0 = new Date().getFullYear(), out = [];
+  for (const y of [y0, y0 + 1]) {
+    const D = (m, d) => new Date(y, m, d);
+    [["New Year's Day", D(0, 1)], ['Martin Luther King Jr. Day', nth(y, 0, 1, 3)], ["Valentine's Day", D(1, 14)], ["Presidents' Day", nth(y, 1, 1, 3)],
+     ['Daylight saving time starts (clocks forward)', nth(y, 2, 0, 2)], ["St. Patrick's Day", D(2, 17)], ['Easter', easter(y)], ["Mother's Day", nth(y, 4, 0, 2)],
+     ['Memorial Day', last(y, 4, 1)], ["Father's Day", nth(y, 5, 0, 3)], ['Juneteenth', D(5, 19)], ['Independence Day', D(6, 4)], ['Labor Day', nth(y, 8, 1, 1)],
+     ['Halloween', D(9, 31)], ['Daylight saving time ends (clocks back)', nth(y, 10, 0, 1)], ['Veterans Day', D(10, 11)], ['Thanksgiving', nth(y, 10, 4, 4)],
+     ['Christmas Eve', D(11, 24)], ['Christmas', D(11, 25)], ["New Year's Eve", D(11, 31)]]
+      .forEach(([title, d]) => out.push({ cat: 'holiday', id: 'hol' + dayKey(d), title, start: d, allDay: true }));
+  }
+  const from = addDays(new Date(), -1), to = addDays(new Date(), 400);
+  return out.filter(e => e.start >= from && e.start <= to);
+}
+
 function curated() {
-  const out = [];
-  (C.events || []).forEach((e, i) => {
+  const out = [...holidays()];
+  expand(C.events || []).forEach(e0 => {
+    const { _i: i, ...e } = e0;
     const x = mk(e, { id: 'cfg' + i });
     out.push(x);
     // Long events also get an "ends" marker on the calendar.
