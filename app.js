@@ -28,13 +28,15 @@ const favOf = e => { const f = (prefs.fav[e.cat] || '').trim().toLowerCase(); re
 const isAllDay = e => e.allDay || e.tbd;
 
 /* ---------- fetching ---------- */
-async function getJSON(url, ttlMin = 10) {
+// Feed cache lives in sessionStorage so it never piles up; clear what older versions left in localStorage.
+try { Object.keys(localStorage).filter(k => k.startsWith('hb:http:')).forEach(k => localStorage.removeItem(k)); } catch {}
+async function getJSON(url, ttlMin = 4) {
   const k = 'hb:http:' + url;
-  try { const c = JSON.parse(localStorage.getItem(k)); if (c && Date.now() - c.t < ttlMin * 6e4) return c.d; } catch {}
+  try { const c = JSON.parse(sessionStorage.getItem(k)); if (c && Date.now() - c.t < ttlMin * 6e4) return c.d; } catch {}
   const r = await fetch(url, { signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const d = await r.json();
-  try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), d })); } catch {}
+  try { sessionStorage.setItem(k, JSON.stringify({ t: Date.now(), d })); } catch {}
   return d;
 }
 
@@ -100,7 +102,7 @@ const sources = {
         const name = x => x?.athlete?.displayName || x?.athlete?.shortName || 'TBA';
         return { a: name(p[0]), b: name(p[1]), w: f.type?.abbreviation || f.type?.text || '', n: f.matchNumber ?? 0, state: f.status?.type?.state };
       });
-      fights.sort((x, y) => y.n - x.n);
+      if (fights.some(f => f.n)) fights.sort((x, y) => y.n - x.n); else fights.reverse();
       return {
         id: 'ufc' + e.id, cat: 'ufc', title: e.name, start: new Date(e.date),
         sub: [e.competitions?.[0]?.venue?.fullName, e.competitions?.[0]?.venue?.address?.city].filter(Boolean).join(', '),
@@ -184,8 +186,9 @@ function when(e, withDay) {
 function evItem(e, withDay) {
   const title = e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a>` : `<b>${esc(e.title)}</b>`;
   const sub = e.score ? `<span class="score">${esc(e.score)}</span>${e.sub ? ' · ' + esc(e.sub) : ''}` : esc([catName(e.cat), e.sub].filter(Boolean).join(' · '));
-  return `<li class="ev${favOf(e) ? ' fav' : ''}"><i class="dot" style="background:${color(e.cat)}"></i><div>${title}<small>${sub}</small></div>`
-    + (e.mine ? `<button class="del" type="button" data-del="${esc(e.id)}" aria-label="Remove ${esc(e.title)}">Remove</button>` : `<time>${when(e, withDay)}</time>`) + '</li>';
+  return `<li class="ev${favOf(e) ? ' fav' : ''}"><i class="dot" style="background:${color(e.cat)}"></i><div>${title}<small>${sub}</small>`
+    + (e.mine ? `<button class="del" type="button" data-del="${esc(e.id)}" aria-label="Remove ${esc(e.title)}">Remove</button>` : '')
+    + `</div><time>${when(e, withDay)}</time></li>`;
 }
 
 function greeting() {
@@ -218,7 +221,7 @@ function tick() {
   const e = heroEvent; if (!e) return;
   if (e.state === 'in') { $('#count').innerHTML = `<div class="live">Live now${e.status ? ' · ' + esc(e.status) : ''}</div>`; return; }
   let ms = e.start - Date.now();
-  if (isAllDay(e)) { const days = Math.round((new Date(e.start).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5); $('#count').innerHTML = `<div><b>${days}</b><span>${days === 1 ? 'day' : 'days'}</span></div>`; return; }
+  if (isAllDay(e)) { const days = Math.round((new Date(e.start).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5); $('#count').innerHTML = days <= 0 ? '<div class="live">Today</div>' : `<div><b>${days}</b><span>${days === 1 ? 'day' : 'days'}</span></div>`; return; }
   if (ms <= 0) { $('#count').innerHTML = '<div class="live">Starting now</div>'; return; }
   const parts = [[Math.floor(ms / 864e5), 'days'], [Math.floor(ms % 864e5 / 36e5), 'hours'], [Math.floor(ms % 36e5 / 6e4), 'min'], [Math.floor(ms % 6e4 / 1e3), 'sec']];
   $('#count').innerHTML = parts.map(([v, l]) => `<div><b>${pad(v)}</b><span>${l}</span></div>`).join('');
@@ -396,7 +399,7 @@ dlg.addEventListener('close', () => {
 });
 
 $('#refreshBtn').addEventListener('click', () => {
-  try { Object.keys(localStorage).filter(k => k.startsWith('hb:http:')).forEach(k => localStorage.removeItem(k)); } catch {}
+  try { Object.keys(sessionStorage).filter(k => k.startsWith('hb:http:')).forEach(k => sessionStorage.removeItem(k)); } catch {}
   loadAll();
 });
 
