@@ -13,11 +13,15 @@ const ymd = d => dayKey(d).replaceAll('-', '');
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const startOfMonth = d => new Date(d.getFullYear(), d.getMonth(), 1);
 const parseLocal = s => { const [a, b] = s.split('T'); const [y, m, d] = a.split('-').map(Number); const [h, mi] = (b || '').split(':').map(Number); return new Date(y, m - 1, d, h || 0, mi || 0); };
+const parseWhen = s => /([zZ]|[+-]\d\d:?\d\d)$/.test(s) ? new Date(s) : parseLocal(s);
+const hm = ms => { const h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4); return h ? `${h}h ${pad(m)}m` : `${m}m`; };
 const fmtTime = d => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const fmtDay = d => d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
 const fmtLong = d => d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
 const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 60 ? `${m}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`; };
 
+const tzName = o => (new Intl.DateTimeFormat([], { timeZoneName: o }).formatToParts(new Date()).find(p => p.type === 'timeZoneName') || {}).value || '';
+const tzShort = (new Intl.DateTimeFormat([], { timeZoneName: 'short' }).formatToParts(new Date()).find(p => p.type === 'timeZoneName') || {}).value || '';
 /* ---------- state ---------- */
 const prefs = Object.assign({ fav: { ...C.favorites }, off: Object.keys(CATS).filter(k => CATS[k].on === false) }, load('hb:prefs', {}));
 let mine = load('hb:mine', []);
@@ -26,6 +30,10 @@ const S = { events: [], data: {}, errors: {}, month: startOfMonth(new Date()), s
 const isOn = cat => !prefs.off.includes(cat);
 const favOf = e => { const f = (prefs.fav[e.cat] || '').trim().toLowerCase(); return !!f && (e.names || []).some(n => n && n.toLowerCase().includes(f)); };
 const isAllDay = e => e.allDay || e.tbd;
+// Multi-day events (like Winterfest) are "ongoing", not "live".
+const isLong = e => !!e.end && e.end - e.start > 864e5;
+const sameDayRange = e => e.end && !isLong(e) && !isAllDay(e);
+const timeRange = e => sameDayRange(e) ? `${fmtTime(e.start)} – ${fmtTime(e.end)}` : fmtTime(e.start);
 
 /* ---------- fetching ---------- */
 // Feed cache lives in sessionStorage so it never piles up; clear what older versions left in localStorage.
@@ -139,10 +147,24 @@ const sources = {
   },
 };
 
+function mk(e, extra) {
+  const allDay = !e.date.includes('T');
+  let end = e.end ? parseWhen(e.end) : null;
+  if (end && !e.end.includes('T')) end = addDays(end, 1); // a date-only end means "through that day"
+  const x = { ...e, ...extra, start: parseWhen(e.date), end, allDay };
+  if (x.end) { const t = Date.now(); x.state = t < x.start ? 'pre' : t < x.end ? 'in' : 'post'; }
+  return x;
+}
 function curated() {
-  const base = (C.events || []).map((e, i) => ({ ...e, id: 'cfg' + i, start: parseLocal(e.date), allDay: !e.date.includes('T') }));
-  const my = mine.map(e => ({ ...e, cat: e.cat || 'mine', start: parseLocal(e.date), allDay: !e.date.includes('T'), mine: true }));
-  return [...base, ...my];
+  const out = [];
+  (C.events || []).forEach((e, i) => {
+    const x = mk(e, { id: 'cfg' + i });
+    out.push(x);
+    // Long events also get an "ends" marker on the calendar.
+    if (isLong(x)) out.push({ cat: x.cat, url: x.url, approx: x.approx, id: x.id + '-end', title: x.title + ' ends', start: e.end.includes('T') ? x.end : addDays(x.end, -1), allDay: !e.end.includes('T'), marker: true });
+  });
+  mine.forEach(e => out.push(mk(e, { cat: e.cat || 'mine', mine: true })));
+  return out;
 }
 
 function rebuild() {
@@ -168,19 +190,18 @@ function upcoming() {
   const t = Date.now(), today = dayKey(new Date());
   return visible().filter(e => {
     if (e.state === 'post') return false;
-    if (e.state === 'in') return true;
+    if (e.state === 'in') return !isLong(e);
     if (isAllDay(e)) return dayKey(e.start) >= today;
     return e.start.getTime() >= t;
   });
 }
 
 function when(e, withDay) {
-  if (e.state === 'in') return '<span class="live-dot">● Live</span>';
-  const day = withDay ? fmtDay(e.start) : '';
-  if (e.approx) return `≈ ${fmtDay(e.start)}`;
-  if (isAllDay(e)) return withDay ? day : 'Time TBA';
-  if (e.state === 'post') return esc(e.status || 'Final');
-  return [day, fmtTime(e.start)].filter(Boolean).join(', ');
+  if (e.state === 'in') return isLong(e) ? `Through ${fmtDay(new Date(e.end - 1))}` : `<span class="live-dot">● Live</span>${e.end ? ' until ' + fmtTime(e.end) : ''}`;
+  if (e.state === 'post') return e.end ? 'Ended' : esc(e.status || 'Final');
+  const pre = e.approx ? '≈ ' : '';
+  if (isAllDay(e)) return '<span>' + pre + (withDay || e.approx ? fmtDay(e.start) : e.tbd ? 'Time TBA' : 'All day') + '</span>';
+  return [withDay ? pre + fmtDay(e.start) : pre, isLong(e) ? fmtTime(e.start) : timeRange(e)].filter(Boolean).map(x => `<span>${x}</span>`).join('');
 }
 
 function evItem(e, withDay) {
@@ -210,7 +231,7 @@ function renderHero() {
     return;
   }
   $('#nextTitle').innerHTML = soon.url ? `<a href="${esc(soon.url)}" target="_blank" rel="noopener">${esc(soon.title)}</a>` : esc(soon.title);
-  $('#nextMeta').innerHTML = esc([catName(soon.cat), isAllDay(soon) ? fmtLong(soon.start) : `${fmtLong(soon.start)} at ${fmtTime(soon.start)}`, soon.score || soon.sub].filter(Boolean).join(' · '));
+  $('#nextMeta').innerHTML = esc([catName(soon.cat), isAllDay(soon) ? fmtLong(soon.start) : `${fmtLong(soon.start)}, ${timeRange(soon)} ${tzShort}`, soon.score || soon.sub].filter(Boolean).join(' · '));
   tick();
   const rest = up.filter(e => e !== soon).slice(0, 6);
   $('#queue').innerHTML = rest.map(e => `<li class="${favOf(e) ? 'fav' : ''}"><i class="tag" style="background:${color(e.cat)}"></i><div>${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a>` : `<b>${esc(e.title)}</b>`}<small>${esc(catName(e.cat))}</small></div><time>${when(e, true)}</time></li>`).join('') || '<li><div>Nothing else coming up.</div></li>';
@@ -219,7 +240,13 @@ function renderHero() {
 function tick() {
   $('#clock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   const e = heroEvent; if (!e) return;
-  if (e.state === 'in') { $('#count').innerHTML = `<div class="live">Live now${e.status ? ' · ' + esc(e.status) : ''}</div>`; return; }
+  if (e.state === 'in') {
+    const left = e.end ? e.end - Date.now() : 0;
+    if (e.end && left <= 0) { rebuild(); render(); return; }
+    $('#count').innerHTML = `<div class="live">Live now${e.status ? ' · ' + esc(e.status) : ''}</div>` + (left > 0 ? `<div><b>${hm(left)}</b><span>left</span></div>` : '');
+    return;
+  }
+  if (e.end && e.start <= Date.now()) { rebuild(); render(); return; }
   let ms = e.start - Date.now();
   if (isAllDay(e)) { const days = Math.round((new Date(e.start).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5); $('#count').innerHTML = days <= 0 ? '<div class="live">Today</div>' : `<div><b>${days}</b><span>${days === 1 ? 'day' : 'days'}</span></div>`; return; }
   if (ms <= 0) { $('#count').innerHTML = '<div class="live">Starting now</div>'; return; }
@@ -307,7 +334,7 @@ function renderPanels() {
       const card = (d.cards || []).find(c => c.state !== 'post' || c.start > Date.now() - 864e5);
       if (card) {
         html += `<p class="big"><a href="${esc(card.url)}" target="_blank" rel="noopener">${esc(card.title)}</a></p><p class="empty">${esc(fmtLong(card.start))} · ${card.state === 'in' ? '<span class="live-dot">● Live</span>' : esc(fmtTime(card.start))}${card.sub ? ' · ' + esc(card.sub) : ''}</p>`;
-        if (card.fights?.length) html += `<p class="sub">Fight card, top first</p><ul class="list fights">${card.fights.slice(0, 8).map(f => `<li><div>${esc(f.a)} vs ${esc(f.b)}</div><span>${esc(f.w)}</span></li>`).join('')}</ul>`;
+        if (card.fights?.length) html += `<p class="sub">Fight card</p><ul class="list fights">${card.fights.slice(0, 8).map(f => `<li><div>${esc(f.a)} vs ${esc(f.b)}</div><span>${esc(f.w)}</span></li>`).join('')}</ul>`;
       }
       const later = (d.events || []).filter(e => e !== card && e.start > Date.now()).slice(0, 4);
       if (later.length) html += `<p class="sub">Later</p><ul class="list">${later.map(e => evItem(e, true)).join('')}</ul>`;
@@ -317,13 +344,21 @@ function renderPanels() {
   }
 
   // Fortnite
-  { const d = S.data.fortnite; let html = '';
-    const cur = curated().filter(e => e.cat === 'fortnite' && dayKey(e.start) >= dayKey(new Date()));
-    if (cur.length) html += `<ul class="list">${cur.slice(0, 4).map(e => evItem(e, true)).join('')}</ul>`;
-    if (!d) html += loading;
-    else if (S.errors.fortnite) html += errBox('fortnite');
-    else if (d.news?.length) html += `<p class="sub">In-game news</p>` + d.news.slice(0, 4).map(m => `<div class="motd${m.tileImage || m.image ? '' : ' noimg'}">${m.tileImage || m.image ? `<img src="${esc(m.tileImage || m.image)}" alt="" loading="lazy">` : ''}<div><b>${esc(m.title)}</b><p>${esc(m.body)}</p></div></div>`).join('');
-    html += `<p class="empty">Tournaments and live events: add them with "Add my own event" under the calendar, or in config.js.</p>`;
+  { const d = S.data.fortnite, t = Date.now(), today = dayKey(new Date());
+    const fn = S.events.filter(e => e.cat === 'fortnite' && !e.marker);
+    const live = fn.filter(e => e.state === 'in' && !isLong(e));
+    const ongoing = fn.filter(e => e.state === 'in' && isLong(e));
+    const next = fn.filter(e => !e.state || e.state === 'pre').filter(e => isAllDay(e) ? dayKey(e.start) >= today : e.start > t).slice(0, 5);
+    let html = '';
+    html += live.map(e => {
+      const pct = Math.min(100, Math.max(0, (t - e.start) / (e.end - e.start) * 100));
+      return `<div class="now"><p class="now-k"><span class="live-dot">● Live now</span> · ${esc(hm(e.end - t))} left</p>`
+        + `<p class="big">${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a>` : esc(e.title)}</p>`
+        + `<p class="empty">${esc(timeRange(e))}${e.sub ? ' · ' + esc(e.sub) : ''}</p><div class="prog"><i style="width:${pct.toFixed(1)}%"></i></div></div>`;
+    }).join('');
+    if (ongoing.length) html += `<p class="sub">Going on now</p><ul class="list">${ongoing.map(e => evItem(e, true)).join('')}</ul>`;
+    html += `<p class="sub">Coming up</p>` + (next.length ? `<ul class="list">${next.map(e => evItem(e, true)).join('')}</ul>` : '<p class="empty">Nothing on the schedule. Add events in config.js or with "Add my own event".</p>');
+    if (d && !S.errors.fortnite && d.news?.length) html += `<p class="sub">In-game news</p>` + d.news.slice(0, 3).map(m => `<div class="motd${m.tileImage || m.image ? '' : ' noimg'}">${m.tileImage || m.image ? `<img src="${esc(m.tileImage || m.image)}" alt="" loading="lazy">` : ''}<div><b>${esc(m.title)}</b><p>${esc(m.body)}</p></div></div>`).join('');
     $('#p-fortnite').innerHTML = html;
   }
 
@@ -404,9 +439,10 @@ $('#refreshBtn').addEventListener('click', () => {
 });
 
 /* ---------- go ---------- */
+try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone; $('#tz').textContent = tzName('long') || z.replace(/_/g, ' '); } catch {}
 rebuild(); render();
 loadAll();
 setInterval(tick, 1000);
 setInterval(loadAll, 5 * 6e4);
-setInterval(greeting, 6e4);
+setInterval(() => { rebuild(); render(); }, 6e4);
 }
