@@ -7,13 +7,21 @@ window.HB_CONFIG = {
 
   // Default favorite teams. Matching is "name contains", e.g. 'Yankees', 'Dodgers',
   // 'Panthers', 'North Carolina'. You can also change these in Settings on the page.
-  favorites: { mlb: '', nfl: '', cfb: '' },
+  favorites: { mlb: 'Red Sox', nfl: '', cfb: 'Oklahoma State', nba: 'Thunder' },
+
+  // Which games to show.
+  //   mlbTeamId:  MLB Stats API team id (Red Sox = 111). Set to null for every game.
+  //   cfbTop25:   only college football games with a ranked team...
+  //   cfbTeams:   ...plus these teams' games, ranked or not.
+  //   nbaTeam:    ESPN team id (Thunder = 25).
+  filters: { mlbTeamId: 111, cfbTop25: true, cfbTeams: ['Oklahoma State'], nbaTeam: 25 },
 
   // Categories: name and calendar color. Set on:false to hide one by default.
   categories: {
     mlb:      { name: 'MLB',              color: '#4B9CD3', on: true },
     nfl:      { name: 'NFL',              color: '#2B4C86', on: true },
     cfb:      { name: 'College football', color: '#E8772E', on: true },
+    nba:      { name: 'NBA',              color: '#DB2777', on: true },
     ufc:      { name: 'UFC',              color: '#D7263D', on: true },
     fortnite: { name: 'Fortnite',         color: '#8B5CF6', on: true },
     tech:     { name: 'Tech & Apple',     color: '#14A39A', on: true },

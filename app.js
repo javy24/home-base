@@ -23,7 +23,10 @@ const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 60 ?
 const tzName = o => (new Intl.DateTimeFormat([], { timeZoneName: o }).formatToParts(new Date()).find(p => p.type === 'timeZoneName') || {}).value || '';
 const tzShort = (new Intl.DateTimeFormat([], { timeZoneName: 'short' }).formatToParts(new Date()).find(p => p.type === 'timeZoneName') || {}).value || '';
 /* ---------- state ---------- */
-const prefs = Object.assign({ fav: { ...C.favorites }, off: Object.keys(CATS).filter(k => CATS[k].on === false) }, load('hb:prefs', {}));
+const saved = load('hb:prefs', {});
+const prefs = { off: saved.off || Object.keys(CATS).filter(k => CATS[k].on === false), fav: { ...C.favorites } };
+Object.entries(saved.fav || {}).forEach(([k, v]) => { if (v) prefs.fav[k] = v; });
+const F = C.filters || {};
 let mine = load('hb:mine', []);
 const S = { events: [], data: {}, errors: {}, month: startOfMonth(new Date()), sel: dayKey(new Date()) };
 
@@ -57,15 +60,17 @@ function espnTeamGame(e, cat) {
   const comp = c.competitors || [];
   const home = comp.find(t => t.homeAway === 'home') || comp[1];
   const away = comp.find(t => t.homeAway === 'away') || comp[0];
-  const nm = t => t?.team?.shortDisplayName || t?.team?.displayName || 'TBD';
-  const st = e.status?.type || {};
-  const tv = (c.broadcasts || []).flatMap(b => b.names || []).join(', ') || c.broadcast || '';
+  const rk = t => { const r = t?.curatedRank?.current; return r && r <= 25 ? r : 0; };
+  const nm = t => (rk(t) ? `#${rk(t)} ` : '') + (t?.team?.shortDisplayName || t?.team?.displayName || 'TBD');
+  const sc = t => t?.score?.displayValue ?? t?.score ?? '';
+  const st = (e.status || c.status || {}).type || {};
+  const tv = [...new Set((c.broadcasts || []).flatMap(b => b.names || [b.media?.shortName]).filter(Boolean))].join(', ') || c.broadcast || '';
   return {
-    id: cat + e.id, cat,
+    id: cat + e.id, cat, ranked: comp.some(rk),
     title: home && away ? `${nm(away)} at ${nm(home)}` : e.name,
     sub: [c.notes?.[0]?.headline, tv].filter(Boolean).join(' · '),
     start: new Date(e.date), state: st.state, status: st.shortDetail,
-    score: st.state !== 'pre' && home && away ? `${away.team?.abbreviation || nm(away)} ${away.score} – ${home.score} ${home.team?.abbreviation || nm(home)}` : '',
+    score: st.state && st.state !== 'pre' && home && away ? `${away.team?.abbreviation || nm(away)} ${sc(away)} – ${sc(home)} ${home.team?.abbreviation || nm(home)}` : '',
     url: e.links?.[0]?.href, tbd: e.timeValid === false,
     names: comp.flatMap(t => [t.team?.displayName, t.team?.shortDisplayName, t.team?.location, t.team?.abbreviation]),
   };
@@ -73,7 +78,7 @@ function espnTeamGame(e, cat) {
 
 // Football: load this week's scoreboard (the same simple request the UFC card uses), then the next
 // few weeks from the season calendar ESPN sends with it. If the calendar is missing, try a date range.
-async function espnFootball(path, cat, extra) {
+async function espnFootball(path, cat, extra, keep = () => true) {
   const base = `${ESPN}football/${path}/scoreboard?limit=300${extra}`;
   const seen = new Map();
   const add = d => (d.events || []).forEach(e => seen.set(e.id, e));
@@ -85,13 +90,15 @@ async function espnFootball(path, cat, extra) {
     .filter(w => w.end > t && w.start < horizon).slice(0, 5);
   if (weeks.length) await Promise.allSettled(weeks.map(w => getJSON(`${base}&seasontype=${w.type}&week=${w.week}`).then(add)));
   else { const [a, b] = range(); await Promise.allSettled([getJSON(`${base}&dates=${ymd(a)}-${ymd(addDays(a, 21))}`).then(add)]); }
-  return { events: [...seen.values()].map(e => espnTeamGame(e, cat)) };
+  return { events: [...seen.values()].map(e => espnTeamGame(e, cat)).filter(keep) };
 }
 
 const sources = {
   async mlb() {
     const [a, b] = range();
-    const d = await getJSON(`https://statsapi.mlb.com/api/v1/schedule?sportId=1&startDate=${dayKey(a)}&endDate=${dayKey(b)}&hydrate=broadcasts(all)`);
+    const team = F.mlbTeamId ? `&teamId=${F.mlbTeamId}` : '';
+    const end = F.mlbTeamId ? addDays(new Date(), 120) : b;
+    const d = await getJSON(`https://statsapi.mlb.com/api/v1/schedule?sportId=1${team}&startDate=${dayKey(a)}&endDate=${dayKey(end)}&hydrate=broadcasts(all)`);
     const map = { Preview: 'pre', Live: 'in', Final: 'post' };
     const games = (d.dates || []).flatMap(x => x.games || []).map(g => {
       const A = g.teams.away, H = g.teams.home, state = map[g.status?.abstractGameState] || 'pre';
@@ -106,11 +113,21 @@ const sources = {
       };
     });
     let news = [];
-    try { news = (await getJSON(ESPN + 'baseball/mlb/news?limit=8', 20)).articles || []; } catch {}
+    try { news = ((await getJSON(ESPN + 'baseball/mlb/news?limit=10', 10)).articles || []).sort((x, y) => new Date(y.published) - new Date(x.published)); } catch {}
     return { events: games, news };
   },
   nfl: () => espnFootball('nfl', 'nfl', ''),
-  cfb: () => espnFootball('college-football', 'cfb', '&groups=80'),
+  cfb: () => {
+    const teams = (F.cfbTeams || []).map(t => t.toLowerCase());
+    const pick = e => (!F.cfbTop25 && !teams.length) || (F.cfbTop25 && e.ranked) || e.names.some(n => n && teams.includes(n.toLowerCase()));
+    return espnFootball('college-football', 'cfb', '&groups=80', pick);
+  },
+  async nba() {
+    if (!F.nbaTeam) return { events: [] };
+    const d = await getJSON(`${ESPN}basketball/nba/teams/${F.nbaTeam}/schedule`, 10);
+    const t = Date.now() - 864e5;
+    return { events: (d.events || []).map(e => espnTeamGame(e, 'nba')).filter(e => e.start >= t) };
+  },
   async ufc() {
     const d = await getJSON(`${ESPN}mma/ufc/scoreboard`);
     const cards = (d.events || []).map(e => {
@@ -361,13 +378,14 @@ function renderPanels() {
     let html = gamesPanel('mlb', 7, '');
     if (d && !(d.events || []).some(e => e.start >= Date.now() - 6 * 36e5 && e.start <= Date.now() + 7 * 864e5)) {
       const next = (d.events || []).find(e => e.start > Date.now()) || curated().find(e => e.cat === 'mlb' && e.start > Date.now());
-      html = (S.errors.mlb ? errBox('mlb') : '') + `<p class="big">Hot stove season</p><p class="empty">No games in the next week.${next ? ` Next on the calendar: ${esc(next.title)}, ${next.approx ? '≈ ' : ''}${esc(fmtDay(next.start))}.` : ''}</p>`;
+      html = (S.errors.mlb ? errBox('mlb') : '') + `<p class="big">Hot stove season</p><p class="empty">No Red Sox games in the next week.${next ? ` Next on the calendar: ${esc(next.title)}, ${next.approx ? '≈ ' : ''}${esc(fmtDay(next.start))}.` : ''}</p>`;
     }
-    if (d?.news?.length) html += `<p class="sub">Latest news</p>` + newsList(d.news.slice(0, 5).map(espnNews));
+    if (d?.news?.length) html += `<p class="sub">Breaking news</p>` + newsList(d.news.slice(0, 5).map(espnNews));
     $('#p-mlb').innerHTML = html;
   }
 
   $('#p-nfl').innerHTML = gamesPanel('nfl', 8, 'No games in the next 8 days.');
+  $('#p-nba').innerHTML = gamesPanel('nba', 10, 'No Thunder games in the next 10 days.');
   $('#p-cfb').innerHTML = gamesPanel('cfb', 21, 'No games in the next 3 weeks.');
 
   // UFC
@@ -468,12 +486,12 @@ document.addEventListener('click', e => {
 
 const dlg = $('#settings'), sf = $('#settingsForm');
 $('#settingsBtn').addEventListener('click', () => {
-  ['mlb', 'nfl', 'cfb'].forEach(k => sf[k].value = prefs.fav[k] || '');
+  ['mlb', 'nfl', 'cfb', 'nba'].forEach(k => sf[k].value = prefs.fav[k] || '');
   dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', '');
 });
 dlg.addEventListener('close', () => {
   if (dlg.returnValue !== 'save') return;
-  ['mlb', 'nfl', 'cfb'].forEach(k => prefs.fav[k] = sf[k].value.trim());
+  ['mlb', 'nfl', 'cfb', 'nba'].forEach(k => prefs.fav[k] = sf[k].value.trim());
   save('hb:prefs', prefs); render();
 });
 

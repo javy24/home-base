@@ -171,3 +171,4 @@ dialog h2{margin:0;font-size:30px}
 .big a{text-decoration:none}
 .big a:hover{text-decoration:underline}
 .meta{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.note{margin:-8px 0 10px;color:var(--mute);font-size:14px}
