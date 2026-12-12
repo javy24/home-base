@@ -3,6 +3,7 @@ const C = window.HB_CONFIG;
 const CATS = C.categories;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeUrl = u => /^https?:\/\//i.test(String(u || '')) ? u : '';
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
@@ -25,7 +26,8 @@ const tzShort = (new Intl.DateTimeFormat([], { timeZoneName: 'short' }).formatTo
 /* ---------- state ---------- */
 const saved = load('hb:prefs', {});
 const prefs = { off: saved.off || Object.keys(CATS).filter(k => CATS[k].on === false), fav: { ...C.favorites } };
-Object.entries(saved.fav || {}).forEach(([k, v]) => { if (v) prefs.fav[k] = v; });
+Object.entries(saved.fav || {}).forEach(([k, v]) => { if (v || saved.v === 2) prefs.fav[k] = v; });
+prefs.v = 2;
 const F = C.filters || {};
 let mine = load('hb:mine', []);
 const S = { events: [], data: {}, errors: {}, month: startOfMonth(new Date()), sel: dayKey(new Date()) };
@@ -71,7 +73,7 @@ function espnTeamGame(e, cat) {
     sub: [c.notes?.[0]?.headline, tv].filter(Boolean).join(' · '),
     start: new Date(e.date), state: st.state, status: st.shortDetail,
     score: st.state && st.state !== 'pre' && home && away ? `${away.team?.abbreviation || nm(away)} ${sc(away)} – ${sc(home)} ${home.team?.abbreviation || nm(home)}` : '',
-    url: e.links?.[0]?.href, tbd: e.timeValid === false,
+    url: safeUrl(e.links?.[0]?.href), tbd: e.timeValid === false,
     names: comp.flatMap(t => [t.team?.displayName, t.team?.shortDisplayName, t.team?.location, t.team?.abbreviation]),
   };
 }
@@ -140,7 +142,7 @@ const sources = {
         id: 'ufc' + e.id, cat: 'ufc', title: e.name, start: new Date(e.date),
         sub: [e.competitions?.[0]?.venue?.fullName, e.competitions?.[0]?.venue?.address?.city].filter(Boolean).join(', '),
         state: e.status?.type?.state, status: e.status?.type?.shortDetail,
-        url: e.links?.[0]?.href || 'https://www.espn.com/mma/schedule/_/league/ufc', fights,
+        url: safeUrl(e.links?.[0]?.href) || 'https://www.espn.com/mma/schedule/_/league/ufc', fights,
       };
     });
     const seen = new Set(cards.map(c => c.title));
@@ -158,7 +160,7 @@ const sources = {
     const t = Date.now();
     // Times without a "Z" are the player's local time (that's how Pokémon GO events run).
     const events = (Array.isArray(d) ? d : []).filter(e => e.start && e.end && (!types.size || types.has(e.eventType))).map(e => {
-      const x = { id: 'pogo' + e.eventID, cat: 'pogo', title: e.name, sub: label[e.eventType] || e.heading || '', url: e.link,
+      const x = { id: 'pogo' + e.eventID, cat: 'pogo', title: e.name, sub: label[e.eventType] || e.heading || '', url: safeUrl(e.link),
         start: parseWhen(e.start), end: parseWhen(e.end) };
       if (x.start.getHours() === 0 && x.start.getMinutes() === 0 && x.end - x.start < 864e5 && x.end.getHours() === 23) x.allDay = true;
       x.state = t < x.start ? 'pre' : t < x.end ? 'in' : 'post';
@@ -182,7 +184,7 @@ const sources = {
       getJSON('https://api.ipsw.me/v4/device/iPhone17,1?type=ipsw', 120),
     ]);
     if (n.status === 'fulfilled') out.news = n.value.hits || [];
-    if (f.status === 'fulfilled') out.ios = (f.value.firmwares || [])[0] || null;
+    if (f.status === 'fulfilled') out.ios = [...(f.value.firmwares || [])].sort((x, y) => new Date(y.releasedate) - new Date(x.releasedate))[0] || null;
     if (n.status === 'rejected' && f.status === 'rejected') throw n.reason;
     return out;
   },
@@ -329,7 +331,8 @@ function tick() {
   if (isAllDay(e)) { const days = Math.round((new Date(e.start).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5); $('#count').innerHTML = days <= 0 ? '<div class="live">Today</div>' : `<div><b>${days}</b><span>${days === 1 ? 'day' : 'days'}</span></div>`; return; }
   if (ms <= 0) { $('#count').innerHTML = '<div class="live">Starting now</div>'; return; }
   const parts = [[Math.floor(ms / 864e5), 'days'], [Math.floor(ms % 864e5 / 36e5), 'hours'], [Math.floor(ms % 36e5 / 6e4), 'min'], [Math.floor(ms % 6e4 / 1e3), 'sec']];
-  $('#count').innerHTML = parts.map(([v, l]) => `<div><b>${pad(v)}</b><span>${l}</span></div>`).join('');
+  while (parts.length > 2 && parts[0][0] === 0) parts.shift();
+  $('#count').innerHTML = parts.map(([v, l]) => `<div><b>${pad(v)}</b><span>${v === 1 ? l.replace(/s$/, '') : l}</span></div>`).join('');
 }
 
 function renderChips() {
@@ -372,8 +375,8 @@ function renderDay() {
 const errBox = k => `<p class="err">Couldn't load this feed right now (${esc(S.errors[k])}). It'll retry on the next refresh.</p>`;
 const loading = '<p class="empty">Loading…</p>';
 const newsList = items => `<ul class="list news">${items.join('')}</ul>`;
-const espnNews = a => `<li><a href="${esc(a.links?.web?.href || '#')}" target="_blank" rel="noopener">${esc(a.headline)}</a><small>${a.published ? esc(ago(new Date(a.published))) : ''}</small></li>`;
-const hnItem = h => `<li><a href="${esc(h.url || 'https://news.ycombinator.com/item?id=' + h.objectID)}" target="_blank" rel="noopener">${esc(h.title)}</a><small>${esc(h.points)} points · <a href="https://news.ycombinator.com/item?id=${esc(h.objectID)}" target="_blank" rel="noopener">${esc(h.num_comments || 0)} comments</a> · ${esc(ago(new Date(h.created_at)))}</small></li>`;
+const espnNews = a => `<li><a href="${esc(safeUrl(a.links?.web?.href) || 'https://www.espn.com/mlb/')}" target="_blank" rel="noopener">${esc(a.headline)}</a><small>${a.published ? esc(ago(new Date(a.published))) : ''}</small></li>`;
+const hnItem = h => `<li><a href="${esc(safeUrl(h.url) || 'https://news.ycombinator.com/item?id=' + h.objectID)}" target="_blank" rel="noopener">${esc(h.title)}</a><small>${esc(h.points)} points · <a href="https://news.ycombinator.com/item?id=${esc(h.objectID)}" target="_blank" rel="noopener">${esc(h.num_comments || 0)} comments</a> · ${esc(ago(new Date(h.created_at)))}</small></li>`;
 
 function gamesPanel(k, days, emptyMsg) {
   const d = S.data[k]; if (!d) return loading;
@@ -441,7 +444,7 @@ function renderPanels() {
   // Fortnite + Pokémon GO: live now, going on now, coming up
   const fn = S.data.fortnite;
   $('#p-fortnite').innerHTML = eventPanel('fortnite', 5, '<p class="empty">Nothing on the schedule. Add events in config.js or with "Add my own event".</p>')
-    + (fn && !S.errors.fortnite && fn.news?.length ? `<p class="sub">In-game news</p>` + fn.news.slice(0, 3).map(m => `<div class="motd${m.tileImage || m.image ? '' : ' noimg'}">${m.tileImage || m.image ? `<img src="${esc(m.tileImage || m.image)}" alt="" loading="lazy">` : ''}<div><b>${esc(m.title)}</b><p>${esc(m.body)}</p></div></div>`).join('') : '');
+    + (fn && !S.errors.fortnite && fn.news?.length ? `<p class="sub">In-game news</p>` + fn.news.slice(0, 3).map(m => `<div class="motd${m.tileImage || m.image ? '' : ' noimg'}">${m.tileImage || m.image ? `<img src="${esc(safeUrl(m.tileImage || m.image))}" alt="" loading="lazy">` : ''}<div><b>${esc(m.title)}</b><p>${esc(m.body)}</p></div></div>`).join('') : '');
   $('#p-pogo').innerHTML = !S.data.pogo ? loading : (S.errors.pogo ? errBox('pogo') : '') + eventPanel('pogo', 6, S.errors.pogo ? '' : '<p class="empty">No events announced yet.</p>');
 
   // Apple & iOS
