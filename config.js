@@ -14,7 +14,10 @@ window.HB_CONFIG = {
   //   cfbTop25:   only college football games with a ranked team...
   //   cfbTeams:   ...plus these teams' games, ranked or not.
   //   nbaTeam:    ESPN team id (Thunder = 25).
-  filters: { mlbTeamId: 111, cfbTop25: true, cfbTeams: ['Oklahoma State'], nbaTeam: 25 },
+  //   pogoTypes:  Pokémon GO event types to show (from Leek Duck). Others available: 'go-battle-league',
+  //               'raid-battles', 'max-mondays', 'max-battles', 'choose-your-path', 'timed-research', 'go-pass', 'research'.
+  filters: { mlbTeamId: 111, cfbTop25: true, cfbTeams: ['Oklahoma State'], nbaTeam: 25,
+    pogoTypes: ['community-day', 'raid-hour', 'pokemon-spotlight-hour', 'raid-day', 'event', 'pokemon-go-tour', 'season'] },
 
   // Categories: name and calendar color. Set on:false to hide one by default.
   categories: {
@@ -23,9 +26,10 @@ window.HB_CONFIG = {
     nba:      { name: 'NBA',              color: '#DB2777', on: true },
     ufc:      { name: 'UFC',              color: '#D7263D', on: true },
     fortnite: { name: 'Fortnite',         color: '#8B5CF6', on: true },
+    pogo:     { name: 'Pokémon GO',       color: '#CA8A04', on: true },
     tech:     { name: 'Tech & Apple',     color: '#14A39A', on: true },
     holiday:  { name: 'Holidays',         color: '#16A34A', on: true },
-    mine:     { name: 'My events',        color: '#E3A008', on: true },
+    mine:     { name: 'My events',        color: '#64748B', on: true },
   },
 
   // Events the live feeds don't cover.

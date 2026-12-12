@@ -150,6 +150,22 @@ const sources = {
       .filter(c => c.start > addDays(now(), -1));
     return { events: [...cards, ...later], cards };
   },
+  async pogo() {
+    const d = await getJSON('https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.min.json', 30);
+    const types = new Set(F.pogoTypes || []);
+    const label = { 'community-day': 'Community Day', 'raid-hour': 'Raid Hour', 'pokemon-spotlight-hour': 'Spotlight Hour', 'raid-day': 'Raid Day',
+      event: 'Event', 'pokemon-go-tour': 'GO Tour', season: 'Season' };
+    const t = Date.now();
+    // Times without a "Z" are the player's local time (that's how Pokémon GO events run).
+    const events = (Array.isArray(d) ? d : []).filter(e => e.start && e.end && (!types.size || types.has(e.eventType))).map(e => {
+      const x = { id: 'pogo' + e.eventID, cat: 'pogo', title: e.name, sub: label[e.eventType] || e.heading || '', url: e.link,
+        start: parseWhen(e.start), end: parseWhen(e.end) };
+      if (x.start.getHours() === 0 && x.start.getMinutes() === 0 && x.end - x.start < 864e5 && x.end.getHours() === 23) x.allDay = true;
+      x.state = t < x.start ? 'pre' : t < x.end ? 'in' : 'post';
+      return x;
+    }).filter(e => e.end > addDays(new Date(), -1));
+    return { events };
+  },
   async fortnite() {
     const d = await getJSON('https://fortnite-api.com/v2/news/br', 30);
     return { events: [], news: d.data?.motds || [] };
@@ -229,6 +245,8 @@ function curated() {
 
 function rebuild() {
   S.events = [...curated(), ...Object.values(S.data).flatMap(d => d.events || [])].sort((a, b) => a.start - b.start);
+  const t = Date.now();
+  S.events.forEach(e => { if (e.end && !e.marker) e.state = t < e.start ? 'pre' : t < e.end ? 'in' : 'post'; });
 }
 
 async function loadAll() {
@@ -369,6 +387,23 @@ function gamesPanel(k, days, emptyMsg) {
   return html;
 }
 
+function eventPanel(cat, max, emptyHtml) {
+  const t = Date.now(), today = dayKey(new Date());
+  const list = S.events.filter(e => e.cat === cat && !e.marker);
+  const live = list.filter(e => e.state === 'in' && !isLong(e));
+  const ongoing = list.filter(e => e.state === 'in' && isLong(e));
+  const next = list.filter(e => !e.state || e.state === 'pre').filter(e => isAllDay(e) ? dayKey(e.start) >= today : e.start > t).slice(0, max);
+  let html = live.map(e => {
+    const pct = Math.min(100, Math.max(0, (t - e.start) / (e.end - e.start) * 100));
+    return `<div class="now"><p class="now-k"><span class="live-dot">● Live now</span> · ${esc(hm(e.end - t))} left</p>`
+      + `<p class="big">${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a>` : esc(e.title)}</p>`
+      + `<p class="empty">${esc(timeRange(e))}${e.sub ? ' · ' + esc(e.sub) : ''}</p><div class="prog"><i style="width:${pct.toFixed(1)}%;background:${color(cat)}"></i></div></div>`;
+  }).join('');
+  if (ongoing.length) html += `<p class="sub">Going on now</p><ul class="list">${ongoing.slice(0, 4).map(e => evItem(e, true)).join('')}</ul>`;
+  html += `<p class="sub">Coming up</p>` + (next.length ? `<ul class="list">${next.map(e => evItem(e, true)).join('')}</ul>` : emptyHtml);
+  return html;
+}
+
 function renderPanels() {
   document.querySelectorAll('.panel').forEach(p => { p.style.setProperty('--c', color(p.dataset.cat)); p.classList.toggle('hidden', !isOn(p.dataset.cat)); });
 
@@ -403,24 +438,11 @@ function renderPanels() {
     $('#p-ufc').innerHTML = html;
   }
 
-  // Fortnite
-  { const d = S.data.fortnite, t = Date.now(), today = dayKey(new Date());
-    const fn = S.events.filter(e => e.cat === 'fortnite' && !e.marker);
-    const live = fn.filter(e => e.state === 'in' && !isLong(e));
-    const ongoing = fn.filter(e => e.state === 'in' && isLong(e));
-    const next = fn.filter(e => !e.state || e.state === 'pre').filter(e => isAllDay(e) ? dayKey(e.start) >= today : e.start > t).slice(0, 5);
-    let html = '';
-    html += live.map(e => {
-      const pct = Math.min(100, Math.max(0, (t - e.start) / (e.end - e.start) * 100));
-      return `<div class="now"><p class="now-k"><span class="live-dot">● Live now</span> · ${esc(hm(e.end - t))} left</p>`
-        + `<p class="big">${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a>` : esc(e.title)}</p>`
-        + `<p class="empty">${esc(timeRange(e))}${e.sub ? ' · ' + esc(e.sub) : ''}</p><div class="prog"><i style="width:${pct.toFixed(1)}%"></i></div></div>`;
-    }).join('');
-    if (ongoing.length) html += `<p class="sub">Going on now</p><ul class="list">${ongoing.map(e => evItem(e, true)).join('')}</ul>`;
-    html += `<p class="sub">Coming up</p>` + (next.length ? `<ul class="list">${next.map(e => evItem(e, true)).join('')}</ul>` : '<p class="empty">Nothing on the schedule. Add events in config.js or with "Add my own event".</p>');
-    if (d && !S.errors.fortnite && d.news?.length) html += `<p class="sub">In-game news</p>` + d.news.slice(0, 3).map(m => `<div class="motd${m.tileImage || m.image ? '' : ' noimg'}">${m.tileImage || m.image ? `<img src="${esc(m.tileImage || m.image)}" alt="" loading="lazy">` : ''}<div><b>${esc(m.title)}</b><p>${esc(m.body)}</p></div></div>`).join('');
-    $('#p-fortnite').innerHTML = html;
-  }
+  // Fortnite + Pokémon GO: live now, going on now, coming up
+  const fn = S.data.fortnite;
+  $('#p-fortnite').innerHTML = eventPanel('fortnite', 5, '<p class="empty">Nothing on the schedule. Add events in config.js or with "Add my own event".</p>')
+    + (fn && !S.errors.fortnite && fn.news?.length ? `<p class="sub">In-game news</p>` + fn.news.slice(0, 3).map(m => `<div class="motd${m.tileImage || m.image ? '' : ' noimg'}">${m.tileImage || m.image ? `<img src="${esc(m.tileImage || m.image)}" alt="" loading="lazy">` : ''}<div><b>${esc(m.title)}</b><p>${esc(m.body)}</p></div></div>`).join('') : '');
+  $('#p-pogo').innerHTML = !S.data.pogo ? loading : (S.errors.pogo ? errBox('pogo') : '') + eventPanel('pogo', 6, S.errors.pogo ? '' : '<p class="empty">No events announced yet.</p>');
 
   // Apple & iOS
   { const d = S.data.apple; let html = '';
@@ -441,7 +463,18 @@ function renderPanels() {
   }
 }
 
-function render() { greeting(); renderHero(); renderChips(); renderCal(); renderDay(); renderPanels(); }
+// Masonry: put each card in the shortest column, keeping the page order as much as possible.
+function layoutPanels() {
+  const box = $('.panels'), panels = [...box.querySelectorAll('.panel')];
+  const n = Math.max(1, Math.min(3, Math.floor((box.clientWidth + 20) / 360)));
+  const cols = Array.from({ length: n }, () => Object.assign(document.createElement('div'), { className: 'pcol' }));
+  const h = new Array(n).fill(0);
+  const heights = panels.map(p => p.offsetHeight); // measure before moving anything
+  panels.forEach((p, k) => { const i = h.indexOf(Math.min(...h)); cols[i].append(p); h[i] += heights[k] ? heights[k] + 20 : 0; });
+  box.replaceChildren(...cols);
+}
+
+function render() { greeting(); renderHero(); renderChips(); renderCal(); renderDay(); renderPanels(); layoutPanels(); layoutPanels(); }
 
 /* ---------- events ---------- */
 $('#chips').addEventListener('click', e => {
@@ -502,6 +535,9 @@ $('#refreshBtn').addEventListener('click', () => {
 try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone; $('#tz').textContent = tzName('long') || z.replace(/_/g, ' '); } catch {}
 rebuild(); render();
 loadAll();
+let lastW = 0;
+const panelsRO = new ResizeObserver(() => { const w = $('.panels').clientWidth; if (w !== lastW) { lastW = w; layoutPanels(); } });
+panelsRO.observe($('.panels'));
 setInterval(tick, 1000);
 setInterval(loadAll, 5 * 6e4);
 setInterval(() => { rebuild(); render(); }, 6e4);
