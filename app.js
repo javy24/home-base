@@ -116,7 +116,6 @@ const sources = {
     try { news = ((await getJSON(ESPN + 'baseball/mlb/news?limit=10', 10)).articles || []).sort((x, y) => new Date(y.published) - new Date(x.published)); } catch {}
     return { events: games, news };
   },
-  nfl: () => espnFootball('nfl', 'nfl', ''),
   cfb: () => {
     const teams = (F.cfbTeams || []).map(t => t.toLowerCase());
     const pick = e => (!F.cfbTop25 && !teams.length) || (F.cfbTop25 && e.ranked) || e.names.some(n => n && teams.includes(n.toLowerCase()));
@@ -384,7 +383,6 @@ function renderPanels() {
     $('#p-mlb').innerHTML = html;
   }
 
-  $('#p-nfl').innerHTML = gamesPanel('nfl', 8, 'No games in the next 8 days.');
   $('#p-nba').innerHTML = gamesPanel('nba', 10, 'No Thunder games in the next 10 days.');
   $('#p-cfb').innerHTML = gamesPanel('cfb', 21, 'No games in the next 3 weeks.');
 
@@ -486,12 +484,12 @@ document.addEventListener('click', e => {
 
 const dlg = $('#settings'), sf = $('#settingsForm');
 $('#settingsBtn').addEventListener('click', () => {
-  ['mlb', 'nfl', 'cfb', 'nba'].forEach(k => sf[k].value = prefs.fav[k] || '');
+  ['mlb', 'cfb', 'nba'].forEach(k => sf[k].value = prefs.fav[k] || '');
   dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', '');
 });
 dlg.addEventListener('close', () => {
   if (dlg.returnValue !== 'save') return;
-  ['mlb', 'nfl', 'cfb', 'nba'].forEach(k => prefs.fav[k] = sf[k].value.trim());
+  ['mlb', 'cfb', 'nba'].forEach(k => prefs.fav[k] = sf[k].value.trim());
   save('hb:prefs', prefs); render();
 });
 

@@ -7,7 +7,7 @@ window.HB_CONFIG = {
 
   // Default favorite teams. Matching is "name contains", e.g. 'Yankees', 'Dodgers',
   // 'Panthers', 'North Carolina'. You can also change these in Settings on the page.
-  favorites: { mlb: 'Red Sox', nfl: '', cfb: 'Oklahoma State', nba: 'Thunder' },
+  favorites: { mlb: 'Red Sox', cfb: 'Oklahoma State', nba: 'Thunder' },
 
   // Which games to show.
   //   mlbTeamId:  MLB Stats API team id (Red Sox = 111). Set to null for every game.
@@ -19,7 +19,6 @@ window.HB_CONFIG = {
   // Categories: name and calendar color. Set on:false to hide one by default.
   categories: {
     mlb:      { name: 'MLB',              color: '#4B9CD3', on: true },
-    nfl:      { name: 'NFL',              color: '#2B4C86', on: true },
     cfb:      { name: 'College football', color: '#E8772E', on: true },
     nba:      { name: 'NBA',              color: '#DB2777', on: true },
     ufc:      { name: 'UFC',              color: '#D7263D', on: true },
@@ -54,7 +53,6 @@ window.HB_CONFIG = {
       sub: 'Finals Jan 30–31', url: 'https://www.fortnite.com/competitive' },
 
     // Everything else
-    { cat: 'nfl', title: 'Super Bowl LXI', date: '2027-02-14', approx: true, url: 'https://www.nfl.com/super-bowl/' },
     { cat: 'mlb', title: 'Spring training: pitchers & catchers report', date: '2027-02-15', approx: true, url: 'https://www.mlb.com/news' },
     { cat: 'mlb', title: 'MLB Opening Day', date: '2027-03-25', approx: true, url: 'https://www.mlb.com/schedule' },
     { cat: 'tech', title: 'WWDC 2027 keynote (usually early June)', date: '2027-06-07', approx: true, url: 'https://developer.apple.com/wwdc/' },

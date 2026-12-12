@@ -1,6 +1,7 @@
 # Home Base
 
-A personal dashboard: MLB, NFL, college football, UFC, Fortnite, Apple/iOS and tech news,
+A personal dashboard: Red Sox, Thunder, college football (top 25 + Oklahoma State), UFC, Fortnite,
+holidays, Apple/iOS and tech news,
 all on one calendar. Plain HTML/CSS/JS with no build step.
 
 ## Run it locally
@@ -23,7 +24,7 @@ Then open http://localhost:8080.
 | Section | Source |
 | --- | --- |
 | MLB games | statsapi.mlb.com |
-| MLB news, NFL, college football, UFC | site.api.espn.com (unofficial public endpoints) |
+| MLB news, college football, NBA, UFC | site.api.espn.com (unofficial public endpoints) |
 | Fortnite in-game news | fortnite-api.com |
 | Tech headlines, Apple talk | hn.algolia.com (Hacker News) |
 | Latest iOS version | api.ipsw.me |
