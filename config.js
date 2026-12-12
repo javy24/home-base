@@ -51,14 +51,16 @@ window.HB_CONFIG = {
       approx: true, sub: 'Weekly session (schedule not yet confirmed by Epic)', url: 'https://gamerant.com/fortnite-all-infinite-hour-start-times-dates-sprite-rates-up-ch8-s1/' },
     { cat: 'fortnite', title: 'Infinite Hours (evening)', date: '2026-12-19T21:00-05:00', end: '2026-12-19T23:00-05:00', repeat: 'weekly', until: '2027-02-06',
       approx: true, sub: 'Weekly session (schedule not yet confirmed by Epic)', url: 'https://gamerant.com/fortnite-all-infinite-hour-start-times-dates-sprite-rates-up-ch8-s1/' },
-    { cat: 'fortnite', title: 'Winterfest', date: '2026-12-17T07:00-05:00', end: '2027-01-08T09:00-05:00',
-      sub: 'Announced by Epic. Free daily presents in the Winterfest Cabin', url: 'https://www.fortnite.com/news' },
+    { cat: 'fortnite', title: 'Winterfest', date: '2026-12-17T09:00-05:00', end: '2027-01-07T09:00-05:00', approx: true,
+      sub: 'Leaked dates (HYPEX/ShiinaBR), not yet announced by Epic. Free daily presents in the Winterfest Cabin', url: 'https://progameguides.com/fortnite/fortnite-winterfest/' },
     { cat: 'fortnite', title: 'Reload Championship: Qualifier 1', date: '2027-01-16', end: '2027-01-31',
       sub: 'Finals Jan 30–31', url: 'https://www.fortnite.com/competitive' },
 
     // Everything else
-    { cat: 'mlb', title: 'Spring training: pitchers & catchers report', date: '2027-02-15', approx: true, url: 'https://www.mlb.com/news' },
-    { cat: 'mlb', title: 'MLB Opening Day', date: '2027-03-25', approx: true, url: 'https://www.mlb.com/schedule' },
+    { cat: 'mlb', title: 'Spring training: pitchers & catchers report', date: '2027-02-10', approx: true,
+      sub: 'Estimate (usually Feb 9–11). Depends on the MLB lockout ending', url: 'https://www.springtrainingonline.com/2027-spring-training-reporting-dates/' },
+    { cat: 'mlb', title: 'MLB Opening Day', date: '2027-03-25',
+      sub: 'Scheduled (Opening Night game Mar 24). At risk if the lockout drags on', url: 'https://www.espn.com/mlb/story/_/id/49378324/mlb-set-earliest-opening-day-2027-there-season' },
     { cat: 'tech', title: 'WWDC 2027 keynote (usually early June)', date: '2027-06-07', approx: true, url: 'https://developer.apple.com/wwdc/' },
   ],
 };
