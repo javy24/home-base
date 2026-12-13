@@ -1,6 +1,6 @@
 {
-  "name": "Home Base",
-  "short_name": "Home Base",
+  "name": "Javy's Tings",
+  "short_name": "Javy's Tings",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#13294B",

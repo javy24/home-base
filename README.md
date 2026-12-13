@@ -1,4 +1,4 @@
-# Home Base
+# Javy's Tings
 
 A personal dashboard: Red Sox, Thunder, college football (top 25 + Oklahoma State), UFC, Fortnite,
 holidays, Apple/iOS and tech news,

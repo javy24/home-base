@@ -1,6 +1,6 @@
-// Home Base settings. Edit this file to change what the dashboard shows.
+// Javy's Tings settings. Edit this file to change what the dashboard shows.
 window.HB_CONFIG = {
-  name: 'Home Base',
+  name: "Javy's Tings",
 
   // How far ahead the live feeds look, in days.
   daysAhead: 60,
