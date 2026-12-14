@@ -51,8 +51,10 @@ window.HB_CONFIG = {
       approx: true, sub: 'Weekly session (schedule not yet confirmed by Epic)', url: 'https://gamerant.com/fortnite-all-infinite-hour-start-times-dates-sprite-rates-up-ch8-s1/' },
     { cat: 'fortnite', title: 'Infinite Hours (evening)', date: '2026-12-19T21:00-05:00', end: '2026-12-19T23:00-05:00', repeat: 'weekly', until: '2027-02-06',
       approx: true, sub: 'Weekly session (schedule not yet confirmed by Epic)', url: 'https://gamerant.com/fortnite-all-infinite-hour-start-times-dates-sprite-rates-up-ch8-s1/' },
-    { cat: 'fortnite', title: 'Winterfest', date: '2026-12-17T09:00-05:00', end: '2027-01-07T09:00-05:00', approx: true,
-      sub: 'Leaked dates (HYPEX/ShiinaBR), not yet announced by Epic. Free daily presents in the Winterfest Cabin', url: 'https://progameguides.com/fortnite/fortnite-winterfest/' },
+    { cat: 'fortnite', title: 'Winterfest', date: '2026-12-17', end: '2027-01-08',
+      sub: 'Confirmed by Epic: gifts to unwrap through Jan 8. Start time not announced (likely with the v44.10 update)', url: 'https://esports.gg/guides/fortnite/when-is-fortnite-winterfest-2026/' },
+    { cat: 'fortnite', title: 'Palworld collab', date: '2026-12-17T19:00-05:00',
+      sub: 'Depresso outfit and emote in the Item Shop (announced at The Game Awards)', url: 'https://beebom.com/fortnite-palworld-crossover-free-depresso-skin/' },
     { cat: 'fortnite', title: 'Reload Championship: Qualifier 1', date: '2027-01-16', end: '2027-01-31',
       sub: 'Finals Jan 30–31', url: 'https://www.fortnite.com/competitive' },
 
