@@ -1,0 +1,73 @@
+{
+  "updated": "2026-12-15T06:01:31.384Z",
+  "sources": {
+    "mlb": {
+      "ok": false,
+      "error": "fetch failed",
+      "failedAt": "2026-12-15T06:01:31.384Z"
+    },
+    "cfb": {
+      "ok": false,
+      "error": "fetch failed",
+      "failedAt": "2026-12-15T06:01:31.384Z"
+    },
+    "nba": {
+      "ok": false,
+      "error": "fetch failed",
+      "failedAt": "2026-12-15T06:01:31.384Z"
+    },
+    "ufc": {
+      "ok": false,
+      "error": "fetch failed",
+      "failedAt": "2026-12-15T06:01:31.384Z"
+    },
+    "pogo": {
+      "updated": "2026-12-15T06:01:31.384Z",
+      "ok": true
+    },
+    "fortnite": {
+      "ok": false,
+      "error": "fetch failed",
+      "failedAt": "2026-12-15T06:01:31.384Z"
+    },
+    "tech": {
+      "ok": false,
+      "error": "fetch failed",
+      "failedAt": "2026-12-15T06:01:31.384Z"
+    },
+    "apple": {
+      "ok": false,
+      "error": "fetch failed",
+      "failedAt": "2026-12-15T06:01:31.384Z"
+    }
+  },
+  "events": [
+    {"id":"pogoseason-25-daydream-destinations","cat":"pogo","title":"Daydream Destinations","sub":"Season","url":"https://leekduck.com/events/season-25-daydream-destinations/","start":"2026-12-01T10:00:00.000","end":"2027-03-01T10:00:00.000","seen":1797314491384},
+    {"id":"pogopokemon-champions-celebration-event-2026","cat":"pogo","title":"Pokémon Champions Celebration Event 2026","sub":"Event","url":"https://leekduck.com/events/pokemon-champions-celebration-event-2026/","start":"2026-12-08T10:00:00.000","end":"2026-12-14T20:00:00.000","seen":1797314491384},
+    {"id":"pogominior-showers-geminids-2026","cat":"pogo","title":"Minior Showers: Geminids 2026","sub":"Event","url":"https://leekduck.com/events/minior-showers-geminids-2026/","start":"2026-12-11T17:00:00.000","end":"2026-12-16T23:59:00.000","seen":1797314491384},
+    {"id":"pogoraidhour20261216","cat":"pogo","title":"Ho-Oh Raid Hour","sub":"Raid Hour","url":"https://leekduck.com/events/raidhour20261216/","start":"2026-12-16T18:00:00.000","end":"2026-12-16T19:00:00.000","seen":1797314491384},
+    {"id":"pogopokemonspotlighthour2026-12-17","cat":"pogo","title":"Bergmite Spotlight Hour","sub":"Spotlight Hour","url":"https://leekduck.com/events/pokemonspotlighthour2026-12-17/","start":"2026-12-17T18:00:00.000","end":"2026-12-17T19:00:00.000","seen":1797314491384},
+    {"id":"pogoclone-special-raid-day-2026","cat":"pogo","title":"Clone Special Raid Day","sub":"Raid Day","url":"https://leekduck.com/events/clone-special-raid-day-2026/","start":"2026-12-19T00:00:00.000","end":"2026-12-19T23:59:00.000","allDay":true,"seen":1797314491384},
+    {"id":"pogowinter-holiday-2026","cat":"pogo","title":"Winter Holiday 2026","sub":"Event","url":"https://leekduck.com/events/winter-holiday-2026/","start":"2026-12-22T10:00:00.000","end":"2026-12-28T20:00:00.000","seen":1797314491384},
+    {"id":"pogoraidhour20261223","cat":"pogo","title":"Lugia Raid Hour","sub":"Raid Hour","url":"https://leekduck.com/events/raidhour20261223/","start":"2026-12-23T18:00:00.000","end":"2026-12-23T19:00:00.000","seen":1797314491384},
+    {"id":"pogopokemonspotlighthour2026-12-24","cat":"pogo","title":"Delibird Spotlight Hour","sub":"Spotlight Hour","url":"https://leekduck.com/events/pokemonspotlighthour2026-12-24/","start":"2026-12-24T18:00:00.000","end":"2026-12-24T19:00:00.000","seen":1797314491384},
+    {"id":"pogochingling-hatch-day-2026","cat":"pogo","title":"Chingling Hatch Day","sub":"Event","url":"https://leekduck.com/events/chingling-hatch-day-2026/","start":"2026-12-26T11:00:00.000","end":"2026-12-26T17:00:00.000","seen":1797314491384},
+    {"id":"pogonew-years-2027","cat":"pogo","title":"New Year's 2027","sub":"Event","url":"https://leekduck.com/events/new-years-2027/","start":"2026-12-29T10:00:00.000","end":"2027-01-04T20:00:00.000","seen":1797314491384},
+    {"id":"pogoraidhour20261230","cat":"pogo","title":"Tornadus (Therian Forme), Thundurus (Therian Forme), and Landorus (Therian Forme) Raid Hour","sub":"Raid Hour","url":"https://leekduck.com/events/raidhour20261230/","start":"2026-12-30T18:00:00.000","end":"2026-12-30T19:00:00.000","seen":1797314491384},
+    {"id":"pogopokemonspotlighthour2026-12-31","cat":"pogo","title":"Plusle and Minun Spotlight Hour","sub":"Spotlight Hour","url":"https://leekduck.com/events/pokemonspotlighthour2026-12-31/","start":"2026-12-31T18:00:00.000","end":"2026-12-31T19:00:00.000","seen":1797314491384},
+    {"id":"pogojanuary-communitydayclassic2027","cat":"pogo","title":"Treecko Community Day Classic","sub":"Community Day","url":"https://leekduck.com/events/january-communitydayclassic2027/","start":"2027-01-02T14:00:00.000","end":"2027-01-02T17:00:00.000","seen":1797314491384},
+    {"id":"pogosuper-mega-raid-day-january-2027","cat":"pogo","title":"Super Mega Raid Day","sub":"Raid Day","url":"https://leekduck.com/events/super-mega-raid-day-january-2027/","start":"2027-01-09T14:00:00.000","end":"2027-01-09T17:00:00.000","seen":1797314491384},
+    {"id":"pogojanuary-communityday2027","cat":"pogo","title":"January Community Day","sub":"Community Day","url":"https://leekduck.com/events/january-communityday2027/","start":"2027-01-16T14:00:00.000","end":"2027-01-16T17:00:00.000","seen":1797314491384},
+    {"id":"pogosuper-mega-raid-day-january-30-2027","cat":"pogo","title":"Super Mega Raid Day","sub":"Raid Day","url":"https://leekduck.com/events/super-mega-raid-day-january-30-2027/","start":"2027-01-30T14:00:00.000","end":"2027-01-30T17:00:00.000","seen":1797314491384},
+    {"id":"pogofebruary-communityday2027","cat":"pogo","title":"February Community Day","sub":"Community Day","url":"https://leekduck.com/events/february-communityday2027/","start":"2027-02-06T14:00:00.000","end":"2027-02-06T17:00:00.000","seen":1797314491384},
+    {"id":"pogoraid-day-february-2027","cat":"pogo","title":"Raid Day","sub":"Raid Day","url":"https://leekduck.com/events/raid-day-february-2027/","start":"2027-02-13T14:00:00.000","end":"2027-02-13T17:00:00.000","seen":1797314491384},
+    {"id":"pogopokemon-go-tour-alola-kaohsiung-2027","cat":"pogo","title":"Pokémon GO Tour: Alola - Kaohsiung 2027","sub":"GO Tour","url":"https://leekduck.com/events/pokemon-go-tour-alola-kaohsiung-2027/","start":"2027-02-19T01:00:00.000Z","end":"2027-02-21T09:00:00.000Z","seen":1797314491384},
+    {"id":"pogoultra-night-pokemon-go-tour-alola-kaohsiung-2027","cat":"pogo","title":"Ultra Night at Pokémon GO Tour: Alola - Kaohsiung 2027","sub":"GO Tour","url":"https://leekduck.com/events/ultra-night-pokemon-go-tour-alola-kaohsiung-2027/","start":"2027-02-19T09:00:00.000Z","end":"2027-02-21T11:00:00.000Z","seen":1797314491384},
+    {"id":"pogopokemon-go-tour-alola-los-angeles-2027","cat":"pogo","title":"Pokémon GO Tour: Alola - Los Angeles 2027","sub":"GO Tour","url":"https://leekduck.com/events/pokemon-go-tour-alola-los-angeles-2027/","start":"2027-02-19T17:00:00.000Z","end":"2027-02-22T01:00:00.000Z","seen":1797314491384},
+    {"id":"pogoultra-night-pokemon-go-tour-alola-los-angeles-2027","cat":"pogo","title":"Ultra Night at Pokémon GO Tour: Alola - Los Angeles 2027","sub":"GO Tour","url":"https://leekduck.com/events/ultra-night-pokemon-go-tour-alola-los-angeles-2027/","start":"2027-02-20T02:00:00.000Z","end":"2027-02-22T04:00:00.000Z","seen":1797314491384},
+    {"id":"pogopokemon-go-tour-alola-global-2027","cat":"pogo","title":"Pokémon GO Tour: Alola - Global 2027","sub":"GO Tour","url":"https://leekduck.com/events/pokemon-go-tour-alola-global-2027/","start":"2027-02-27T10:00:00.000","end":"2027-02-28T18:00:00.000","seen":1797314491384},
+    {"id":"pogominior-showers-eta-aquariids-2027","cat":"pogo","title":"Minior Showers: Eta Aquariids 2027","sub":"Event","url":"https://leekduck.com/events/minior-showers-eta-aquariids-2027/","start":"2027-05-03T17:00:00.000","end":"2027-05-08T23:59:00.000","seen":1797314491384},
+    {"id":"pogominior-showers-southern-delta-aquariids-2027","cat":"pogo","title":"Minior Showers: Southern Delta Aquariids 2027","sub":"Event","url":"https://leekduck.com/events/minior-showers-southern-delta-aquariids-2027/","start":"2027-07-28T17:00:00.000","end":"2027-08-02T23:59:00.000","seen":1797314491384},
+    {"id":"pogominior-showers-perseids-2027","cat":"pogo","title":"Minior Showers: Perseids 2027","sub":"Event","url":"https://leekduck.com/events/minior-showers-perseids-2027/","start":"2027-08-10T17:00:00.000","end":"2027-08-15T23:59:00.000","seen":1797314491384}
+  ]
+}

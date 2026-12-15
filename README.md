@@ -32,6 +32,16 @@ Then open http://localhost:8080.
 ESPN's endpoints are unofficial and could change or start blocking browsers. If a feed fails,
 its panel shows a message and the rest keeps working.
 
+## Saved data and history
+
+The live feeds only describe what's happening now; they drop events once they're over. So the dashboard keeps its own memory:
+
+- **`data/events.json`**: a GitHub Actions job (`.github/workflows/update-data.yml`, script `scripts/update-data.cjs`) runs every 3 hours, fetches every feed, and merges the results into this file. It keeps about 6 months of past events, adds new ones, updates changed ones (times, scores) and removes upcoming events that were cancelled. It only commits when something changed. Run it by hand from the repo's Actions tab ("Update dashboard data" → "Run workflow").
+- **Browser backup**: each browser also saves what it has seen (localStorage key `hb:hist`), so the calendar still works if the saved file is ever unavailable.
+- The page loads the saved file first, then the live feeds on top for up-to-the-minute scores. If a live feed fails, its card says it's showing saved data.
+
+`sources.js` holds the feed code used by both the page and the job, so they always agree.
+
 ## Putting it on a domain
 
 Any static host works: drop this folder on Cloudflare Pages, Netlify, Vercel or GitHub Pages,
