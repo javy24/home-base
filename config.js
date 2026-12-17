@@ -43,18 +43,13 @@ window.HB_CONFIG = {
   events: [
     // Fortnite
     { cat: 'fortnite', title: 'Infinite Hours', date: '2026-12-12T14:00-05:00', end: '2026-12-12T16:00-05:00',
-      sub: 'Infinite Stampede SMG + Shockwave Grenades, double Infinite progress, returning Sprites', url: 'https://www.fortnite.com/news' },
+      sub: 'Infinite Stampede SMG + Shockwave Grenades, double Infinite progress', url: 'https://www.fortnite.com/news' },
     { cat: 'fortnite', title: 'Infinite Hours (evening)', date: '2026-12-12T21:00-05:00', end: '2026-12-12T23:00-05:00',
       sub: 'Second session, same boosts', url: 'https://www.fortnite.com/news' },
-    // Weekly Saturday sessions from Gamerant's schedule. Epic hasn't announced these yet, so they're marked ≈.
-    { cat: 'fortnite', title: 'Infinite Hours', date: '2026-12-19T14:00-05:00', end: '2026-12-19T16:00-05:00', repeat: 'weekly', until: '2027-02-06',
-      approx: true, sub: 'Weekly session (schedule not yet confirmed by Epic)', url: 'https://gamerant.com/fortnite-all-infinite-hour-start-times-dates-sprite-rates-up-ch8-s1/' },
-    { cat: 'fortnite', title: 'Infinite Hours (evening)', date: '2026-12-19T21:00-05:00', end: '2026-12-19T23:00-05:00', repeat: 'weekly', until: '2027-02-06',
-      approx: true, sub: 'Weekly session (schedule not yet confirmed by Epic)', url: 'https://gamerant.com/fortnite-all-infinite-hour-start-times-dates-sprite-rates-up-ch8-s1/' },
     { cat: 'fortnite', title: 'Winterfest', date: '2026-12-17', end: '2027-01-08',
-      sub: 'Confirmed by Epic: gifts to unwrap through Jan 8. Start time not announced (likely with the v44.10 update)', url: 'https://esports.gg/guides/fortnite/when-is-fortnite-winterfest-2026/' },
+      sub: 'Confirmed by Epic: free gifts to unwrap through Jan 8. Start time not announced', url: 'https://esports.gg/guides/fortnite/when-is-fortnite-winterfest-2026/' },
     { cat: 'fortnite', title: 'Palworld collab', date: '2026-12-17T19:00-05:00',
-      sub: 'Depresso outfit and emote in the Item Shop (announced at The Game Awards)', url: 'https://beebom.com/fortnite-palworld-crossover-free-depresso-skin/' },
+      sub: 'Depresso outfit and emote in the Item Shop at the 7 PM ET reset (Epic announced it on X, Dec 10)', url: 'https://beebom.com/fortnite-palworld-crossover-free-depresso-skin/' },
     // Fortnite Sprites. kind: 'sprites' entries show in the Sprites section of the Fortnite card with their details.
     // Only Sprites confirmed by Epic (patch notes, fortnite.com, @Fortnite / @FortniteStatus). No leaks or fan-site reports.
     // sprites: name, rarity (if Epic gives it), what it does, and status: 'new' or 'returning'.
@@ -75,10 +70,7 @@ window.HB_CONFIG = {
       sub: 'Finals Jan 30–31', url: 'https://www.fortnite.com/competitive' },
 
     // Everything else
-    { cat: 'mlb', title: 'Spring training: pitchers & catchers report', date: '2027-02-10', approx: true,
-      sub: 'Estimate (usually Feb 9–11). Depends on the MLB lockout ending', url: 'https://www.springtrainingonline.com/2027-spring-training-reporting-dates/' },
     { cat: 'mlb', title: 'MLB Opening Day', date: '2027-03-25',
       sub: 'Scheduled (Opening Night game Mar 24). At risk if the lockout drags on', url: 'https://www.espn.com/mlb/story/_/id/49378324/mlb-set-earliest-opening-day-2027-there-season' },
-    { cat: 'tech', title: 'WWDC 2027 keynote (usually early June)', date: '2027-06-07', approx: true, url: 'https://developer.apple.com/wwdc/' },
   ],
 };
