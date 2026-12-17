@@ -299,9 +299,9 @@ function gamesPanel(k, days, emptyMsg) {
   return html;
 }
 
-function eventPanel(cat, max, emptyHtml) {
+function eventPanel(cat, max, emptyHtml, skip = () => false) {
   const t = Date.now(), today = dayKey(new Date());
-  const list = S.events.filter(e => e.cat === cat && !e.marker);
+  const list = S.events.filter(e => e.cat === cat && !e.marker && !skip(e));
   const live = list.filter(e => e.state === 'in' && !isLong(e));
   const ongoing = list.filter(e => e.state === 'in' && isLong(e));
   const next = list.filter(e => !e.state || e.state === 'pre').filter(e => isAllDay(e) ? dayKey(e.start) >= today : e.start > t).slice(0, max);
@@ -313,6 +313,28 @@ function eventPanel(cat, max, emptyHtml) {
   }).join('');
   if (ongoing.length) html += `<p class="sub">Going on now</p><ul class="list">${ongoing.slice(0, 4).map(e => evItem(e, true)).join('')}</ul>`;
   html += `<p class="sub">Coming up</p>` + (next.length ? `<ul class="list">${next.map(e => evItem(e, true)).join('')}</ul>` : emptyHtml);
+  return html;
+}
+
+// Fortnite Sprites: next Mastery Monday, drops out recently (collapsed) and upcoming drops with details.
+function spritesSection() {
+  const t = Date.now(), today = dayKey(new Date());
+  const fn = S.events.filter(e => e.cat === 'fortnite' && !e.marker);
+  const drops = fn.filter(e => e.kind === 'sprites');
+  const isPast = e => isAllDay(e) ? dayKey(e.start) < today : e.start <= t;
+  const recent = drops.filter(e => isPast(e) && e.start > t - 21 * 864e5).slice(-2).reverse();
+  const next = drops.filter(e => !isPast(e)).slice(0, 3);
+  const mm = fn.find(e => e.kind === 'sprite-bonus' && dayKey(e.start) >= today);
+  const tag = { new: 'New', returning: 'Returning', leak: 'Leak' };
+  const list = e => e.sprites?.length ? `<ul class="spr">${e.sprites.map(s =>
+    `<li><b>${esc(s.name)}</b>${s.rarity ? ` <span class="rar r-${esc(s.rarity.toLowerCase())}">${esc(s.rarity)}</span>` : ''}${s.status ? ` <span class="st st-${esc(s.status)}">${esc(tag[s.status] || s.status)}</span>` : ''}${s.ability ? `<small>${esc(s.ability)}</small>` : ''}</li>`).join('')}</ul>` : '';
+  const head = e => `${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a>` : `<b>${esc(e.title)}</b>`}`;
+  const whenTxt = e => (e.approx ? '≈ ' : '') + fmtDay(e.start) + (isAllDay(e) ? '' : ', ' + fmtTime(e.start));
+  let html = `<p class="sub">Sprites</p>`;
+  if (mm) html += `<p class="mm">${dayKey(mm.start) === today ? '<b>Mastery Monday today</b>' : `Next Mastery Monday: <b>${esc(fmtDay(mm.start))}, ${esc(fmtTime(mm.start))}</b>`} · 2x Sprite XP and Dust</p>`;
+  html += next.map(e => `<div class="drop"><p class="drop-h">${head(e)}<time>${esc(whenTxt(e))}</time></p>${e.sub ? `<p class="empty">${esc(e.sub)}</p>` : ''}${list(e)}</div>`).join('');
+  if (!next.length) html += '<p class="empty">No new Sprite drops announced yet.</p>';
+  html += recent.map(e => `<details class="drop"><summary>Out now: ${esc(e.title)} <span class="empty">· ${esc(fmtDay(e.start))}</span></summary>${list(e)}</details>`).join('');
   return html;
 }
 
@@ -352,7 +374,8 @@ function renderPanels() {
 
   // Fortnite + Pokémon GO: live now, going on now, coming up
   const fnNews = newsOf('fortnite');
-  $('#p-fortnite').innerHTML = eventPanel('fortnite', 5, '<p class="empty">Nothing on the schedule. Add events in config.js or with "Add my own event".</p>')
+  $('#p-fortnite').innerHTML = eventPanel('fortnite', 4, '<p class="empty">Nothing on the schedule. Add events in config.js or with "Add my own event".</p>', e => e.kind === 'sprites' || e.kind === 'sprite-bonus')
+    + spritesSection()
     + (fnNews.length ? `<p class="sub">In-game news</p>` + fnNews.slice(0, 3).map(m => `<div class="motd${m.image ? '' : ' noimg'}">${m.image ? `<img src="${esc(safeUrl(m.image))}" alt="" loading="lazy">` : ''}<div><b>${esc(m.title)}</b><p>${esc(m.body)}</p></div></div>`).join('') : '');
   $('#p-pogo').innerHTML = !have('pogo') ? (S.errors.pogo ? errBox('pogo') : loading) : errBox('pogo') + eventPanel('pogo', 6, '<p class="empty">No events announced yet.</p>');
 

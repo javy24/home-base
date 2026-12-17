@@ -174,3 +174,24 @@ dialog h2{margin:0;font-size:30px}
 .note{margin:-8px 0 10px;color:var(--mute);font-size:14px}
 @media(max-width:400px){.logo{font-size:21px;gap:8px}.logo svg{width:22px;height:22px}.bar-r{gap:6px}.bar-r button{padding:0 10px;font-size:13px}}
 .stale{color:var(--mute);font-size:13px;margin:0 0 8px}
+
+/* Fortnite Sprites */
+.mm{margin:0 0 10px;font-size:14px;background:var(--soft);border-radius:10px;padding:8px 12px}
+.drop{border-top:1px solid var(--line);padding:10px 0}
+.drop-h{display:flex;justify-content:space-between;gap:10px;margin:0;font-weight:600}
+.drop-h a{text-decoration:none}
+.drop-h time{font-size:14px;color:var(--mute);font-weight:400;white-space:nowrap}
+.drop .empty{margin:2px 0 4px;font-size:13px}
+details.drop summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.spr{list-style:none;margin:6px 0 0;padding:0}
+.spr li{padding:5px 0;font-size:14px}
+.spr small{display:block;color:var(--mute);font-size:13px}
+.rar,.st{display:inline-block;font-size:11px;font-weight:600;border-radius:99px;padding:1px 7px;margin-left:4px;vertical-align:1px}
+.rar{background:var(--soft);color:var(--ink)}
+.r-mythic{background:#F5C542;color:#3b2a00}.r-legendary{background:#F59E0B;color:#3b2100}.r-epic{background:#8B5CF6;color:#fff}.r-rare{background:#3B82F6;color:#fff}
+.st{border:1px solid var(--line);color:var(--mute)}
+.st-leak{border-color:#E3A008;color:#B45309}
+.drop-h{flex-wrap:wrap}
+.drop-h time{white-space:normal}
+.fights li div{min-width:0;overflow-wrap:anywhere}
+.fights li span{flex:none}
