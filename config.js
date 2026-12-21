@@ -108,10 +108,16 @@ window.HB_CONFIG = {
     { cat: 'fortnite', kind: 'sprite-bonus', title: 'Mastery Monday', date: '2026-12-07T09:00', zone: 'America/New_York', repeat: 'weekly', until: '2027-01-11',
       sub: 'Epic: every Monday from 9 AM ET, 2x Sprite XP and Sprite Dust all day, boosted Sprite Chests', url: 'https://x.com/Fortnite/status/2129998098244251956' },
     { cat: 'fortnite', title: 'Reload Championship: Qualifier 1', date: '2027-01-16', end: '2027-01-31',
-      sub: 'Finals Jan 30–31', url: 'https://www.fortnite.com/competitive' },
+      sub: 'Duos. Rounds Jan 16–17, Heats Jan 23–24, Last Chance Jan 25–26, Finals Jan 30–31 (NA East Jan 30, NA West Jan 31)', url: 'https://www.fortnite.com/competitive/fncs-2027-overview' },
+    { cat: 'fortnite', title: 'Fortnite World Championship: Qualifier 1', date: '2027-02-13', end: '2027-02-28',
+      sub: 'Trios (formerly FNCS Majors). Rounds Feb 13–14, Heats Feb 20–21, Last Chance Feb 22–23, Finals Feb 27–28', url: 'https://www.fortnite.com/competitive/fncs-2027-overview' },
+    { cat: 'fortnite', title: 'Fortnite update v44.20', date: '2027-01-08',
+      sub: "Date Epic lists for v44.20 on its developer forum. Epic hasn't posted what's in it", url: 'https://forums.unrealengine.com/t/v44-10-known-issues-and-pre-release-updates/2882575' },
+    { cat: 'fortnite', title: 'Fortnite Infinite Season 1 ends', date: '2027-03-03',
+      sub: "Battle Pass end date (Eastern Time) on Epic's Battle Pass page. Epic says season end dates can change", url: 'https://www.fortnite.com/battle-pass' },
 
     // Everything else
     { cat: 'mlb', title: 'MLB Opening Day', date: '2027-03-25',
-      sub: 'Scheduled (Opening Night game Mar 24). At risk if the lockout drags on', url: 'https://www.espn.com/mlb/story/_/id/49378324/mlb-set-earliest-opening-day-2027-there-season' },
+      sub: 'Scheduled (Opening Night game Mar 24). At risk if the lockout, on since Dec 2, drags on', url: 'https://www.mlb.com/news/mlb-2027-schedule-released' },
   ],
 };
