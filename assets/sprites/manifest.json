@@ -1,0 +1,477 @@
+{
+  "source": "Fortnite Wiki (fortnite.fandom.com), Epic Games in-game art",
+  "fetched": "2026-12-21T06:49:46.500Z",
+  "sprites": {
+    "Fin": {
+      "name": "Fin",
+      "forms": {},
+      "candidatesStandard": [
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)",
+        "File:Ice Cream - Item - Fortnite.png (128x128, score -100)",
+        "File:Lead - Icon - Fortnite Festival.png (512x512, score -100)",
+        "File:Age Restriction Warning - Icon - Fortnite.png (512x512, score -100)",
+        "File:Hero Loadout - Icon - Fortnite.png (128x128, score -100)",
+        "File:Survivor - Icon - Fortnite.png (256x256, score -100)"
+      ],
+      "candidatesInfinite": [
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)",
+        "File:Ice Cream - Item - Fortnite.png (128x128, score -100)",
+        "File:Lead - Icon - Fortnite Festival.png (512x512, score -100)",
+        "File:Age Restriction Warning - Icon - Fortnite.png (512x512, score -100)",
+        "File:New Badge (v28.00) - Icon - Fortnite.png (256x256, score -100)",
+        "File:Effective Health - Icon - Fortnite.png (128x128, score -100)"
+      ]
+    },
+    "Nox": {
+      "name": "Nox",
+      "forms": {},
+      "candidatesStandard": [
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)",
+        "File:Ice Cream - Item - Fortnite.png (128x128, score -100)",
+        "File:Bass - Icon - Fortnite Festival.png (512x512, score -100)",
+        "File:Lead - Icon - Fortnite Festival.png (512x512, score -100)",
+        "File:Hero Loadout - Icon - Fortnite.png (128x128, score -100)",
+        "File:Survivor - Icon - Fortnite.png (256x256, score -100)"
+      ],
+      "candidatesInfinite": [
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)",
+        "File:Ice Cream - Item - Fortnite.png (128x128, score -100)",
+        "File:Accolade Relik - Icon - Fortnite.png (128x128, score -100)",
+        "File:Bass - Icon - Fortnite Festival.png (512x512, score -100)",
+        "File:Lead - Icon - Fortnite Festival.png (512x512, score -100)",
+        "File:New Badge (v28.00) - Icon - Fortnite.png (256x256, score -100)"
+      ]
+    },
+    "Dirk": {
+      "name": "Dirk",
+      "forms": {},
+      "candidatesStandard": [
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)",
+        "File:Ice Cream - Item - Fortnite.png (128x128, score -100)",
+        "File:Accolade Relik - Icon - Fortnite.png (128x128, score -100)",
+        "File:Drums - Icon - Fortnite Festival.png (512x512, score -100)",
+        "File:Lead - Icon - Fortnite Festival.png (512x512, score -100)",
+        "File:Age Restriction Warning - Icon - Fortnite.png (512x512, score -100)"
+      ],
+      "candidatesInfinite": [
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)",
+        "File:Ice Cream - Item - Fortnite.png (128x128, score -100)",
+        "File:Accolade Relik - Icon - Fortnite.png (128x128, score -100)",
+        "File:Lead - Icon - Fortnite Festival.png (512x512, score -100)",
+        "File:Age Restriction Warning - Icon - Fortnite.png (512x512, score -100)",
+        "File:Dirtbike Expedition - Icon - Fortnite.png (128x128, score -100)"
+      ]
+    },
+    "Stitchup": {
+      "name": "Stitchup",
+      "forms": {},
+      "candidatesStandard": [
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)",
+        "File:Ice Cream - Item - Fortnite.png (128x128, score -100)",
+        "File:Accolade Relik - Icon - Fortnite.png (128x128, score -100)",
+        "File:Age Restriction Warning - Icon - Fortnite.png (512x512, score -100)",
+        "File:Effective Health - Icon - Fortnite.png (128x128, score -100)",
+        "File:Small New Badge - Icon - Fortnite.png (256x256, score -100)"
+      ],
+      "candidatesInfinite": [
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)",
+        "File:Ice Cream - Item - Fortnite.png (128x128, score -100)",
+        "File:Accolade Relik - Icon - Fortnite.png (128x128, score -100)",
+        "File:Lead - Icon - Fortnite Festival.png (512x512, score -100)",
+        "File:New Badge (v28.00) - Icon - Fortnite.png (256x256, score -100)",
+        "File:Effective Health - Icon - Fortnite.png (128x128, score -100)"
+      ]
+    },
+    "Fixem": {
+      "name": "Fixem",
+      "forms": {},
+      "candidatesStandard": [
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)",
+        "File:Ice Cream - Item - Fortnite.png (128x128, score -100)",
+        "File:Lead - Icon - Fortnite Festival.png (512x512, score -100)",
+        "File:Hero Loadout - Icon - Fortnite.png (128x128, score -100)",
+        "File:Survivor - Icon - Fortnite.png (256x256, score -100)",
+        "File:Earth Sprite - Mechanic - Fortnite.png (466x702, score -100)"
+      ],
+      "candidatesInfinite": [
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)",
+        "File:Ice Cream - Item - Fortnite.png (128x128, score -100)",
+        "File:Lead - Icon - Fortnite Festival.png (512x512, score -100)",
+        "File:New Badge (v28.00) - Icon - Fortnite.png (256x256, score -100)",
+        "File:Effective Health - Icon - Fortnite.png (128x128, score -100)",
+        "File:Hero Loadout - Icon - Fortnite.png (128x128, score -100)"
+      ]
+    },
+    "Maddival": {
+      "name": "Maddival",
+      "forms": {},
+      "candidatesStandard": [
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)",
+        "File:Ice Cream - Item - Fortnite.png (128x128, score -100)",
+        "File:Lead - Icon - Fortnite Festival.png (512x512, score -100)",
+        "File:Hero Loadout - Icon - Fortnite.png (128x128, score -100)",
+        "File:Survivor - Icon - Fortnite.png (256x256, score -100)",
+        "File:Earth Sprite - Mechanic - Fortnite.png (466x702, score -100)"
+      ],
+      "candidatesInfinite": [
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)",
+        "File:Ice Cream - Item - Fortnite.png (128x128, score -100)",
+        "File:Lead - Icon - Fortnite Festival.png (512x512, score -100)",
+        "File:Effective Health - Icon - Fortnite.png (128x128, score -100)",
+        "File:Hero Loadout - Icon - Fortnite.png (128x128, score -100)",
+        "File:Survivor - Icon - Fortnite.png (256x256, score -100)"
+      ]
+    },
+    "Specks": {
+      "name": "Specks",
+      "forms": {},
+      "candidatesStandard": [
+        "File:Spots - Banner Icon - Fortnite.png (512x512, score -100)",
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)",
+        "File:Ice Cream - Item - Fortnite.png (128x128, score -100)",
+        "File:Lead - Icon - Fortnite Festival.png (512x512, score -100)",
+        "File:Hero Loadout - Icon - Fortnite.png (128x128, score -100)",
+        "File:Survivor - Icon - Fortnite.png (256x256, score -100)"
+      ],
+      "candidatesInfinite": [
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)",
+        "File:Ice Cream - Item - Fortnite.png (128x128, score -100)",
+        "File:Lead - Icon - Fortnite Festival.png (512x512, score -100)",
+        "File:Effective Health - Icon - Fortnite.png (128x128, score -100)",
+        "File:Miscellaneous Item - Icon - Fortnite.png (128x128, score -100)",
+        "File:Hero Loadout - Icon - Fortnite.png (128x128, score -100)"
+      ]
+    },
+    "Burdie": {
+      "name": "Burdie",
+      "forms": {},
+      "candidatesStandard": [
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)",
+        "File:Ice Cream - Item - Fortnite.png (128x128, score -100)",
+        "File:Age Restriction Warning - Icon - Fortnite.png (512x512, score -100)",
+        "File:Small New Badge - Icon - Fortnite.png (256x256, score -100)",
+        "File:New Badge - Icon - Fortnite.png (256x256, score -100)",
+        "File:Building Resource Capacity - Icon - Fortnite.png (128x128, score -100)"
+      ],
+      "candidatesInfinite": [
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)",
+        "File:Ice Cream - Item - Fortnite.png (128x128, score -100)",
+        "File:New Badge (v28.00) - Icon - Fortnite.png (256x256, score -100)",
+        "File:Effective Health - Icon - Fortnite.png (128x128, score -100)",
+        "File:Small New Badge - Icon - Fortnite.png (256x256, score -100)",
+        "File:Favorite Badge (v18.40) - Icon - Fortnite.png (256x256, score -100)"
+      ]
+    },
+    "Durrry": {
+      "name": "Durrry",
+      "forms": {},
+      "candidatesStandard": [
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)",
+        "File:Ice Cream - Item - Fortnite.png (128x128, score -100)",
+        "File:Accolade Relik - Icon - Fortnite.png (128x128, score -100)",
+        "File:Bass - Icon - Fortnite Festival.png (512x512, score -100)",
+        "File:Lead - Icon - Fortnite Festival.png (512x512, score -100)",
+        "File:Vocals - Icon - Fortnite Festival.png (512x512, score -100)"
+      ],
+      "candidatesInfinite": [
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)",
+        "File:Ice Cream - Item - Fortnite.png (128x128, score -100)",
+        "File:Age Restriction Warning - Icon - Fortnite.png (512x512, score -100)",
+        "File:Dirtbike Expedition - Icon - Fortnite.png (128x128, score -100)",
+        "File:Hero Loadout - Icon - Fortnite.png (128x128, score -100)",
+        "File:Survivor - Icon - Fortnite.png (256x256, score -100)"
+      ]
+    },
+    "Water": {
+      "name": "Water",
+      "forms": {
+        "Standard": {
+          "file": "water.png",
+          "title": "File:Water Sprite - Emoticon - Fortnite.png",
+          "page": "https://fortnite.fandom.com/wiki/File:Water_Sprite_-_Emoticon_-_Fortnite.png",
+          "width": 256,
+          "height": 256,
+          "bytes": 17108
+        },
+        "Infinite": {
+          "file": "water-infinite.png",
+          "title": "File:Water Sprite - Emoticon - Fortnite.png",
+          "page": "https://fortnite.fandom.com/wiki/File:Water_Sprite_-_Emoticon_-_Fortnite.png",
+          "width": 256,
+          "height": 256,
+          "bytes": 17108
+        }
+      },
+      "candidatesStandard": [
+        "File:Water Sprite - Emoticon - Fortnite.png (256x256, score 63)",
+        "File:Water Sprite (Sheet) - Emoticon - Fortnite.png (512x512, score 63)",
+        "File:Water Sprite - Item - Fortnite.png (512x512, score 53)",
+        "File:Galaxy Water Sprite - Item - Fortnite.png (512x512, score 53)",
+        "File:Gummy Water Sprite - Item - Fortnite.png (512x512, score 53)",
+        "File:Water Sprite (v41.00) - Item - Fortnite.png (512x512, score 53)"
+      ],
+      "candidatesInfinite": [
+        "File:Water Sprite - Emoticon - Fortnite.png (256x256, score 23)",
+        "File:Water Sprite (Sheet) - Emoticon - Fortnite.png (512x512, score 23)",
+        "File:Water Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Gold Water Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Gem Water Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Galaxy Water Sprite - Item - Fortnite.png (512x512, score 13)"
+      ]
+    },
+    "Ghost": {
+      "name": "Ghost",
+      "forms": {
+        "Standard": {
+          "file": "ghost.png",
+          "title": "File:Ghost Sprite - Item - Fortnite.png",
+          "page": "https://fortnite.fandom.com/wiki/File:Ghost_Sprite_-_Item_-_Fortnite.png",
+          "width": 512,
+          "height": 512,
+          "bytes": 22318
+        }
+      },
+      "candidatesStandard": [
+        "File:Ghost Sprite - Item - Fortnite.png (512x512, score 53)",
+        "File:Galaxy Ghost Sprite - Item - Fortnite.png (512x512, score 53)",
+        "File:Gummy Ghost Sprite - Item - Fortnite.png (512x512, score 53)",
+        "File:Ghost - Icon - Creative.png (128x128, score 28)",
+        "File:Gem Ghost Sprite - Item - Fortnite.png (512x512, score 28)",
+        "File:Gold Ghost Sprite - Item - Fortnite.png (512x512, score 28)"
+      ],
+      "candidatesInfinite": [
+        "File:Ghost Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Gem Ghost Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Gold Ghost Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Galaxy Ghost Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Holofoil Ghost Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Gummy Ghost Sprite - Item - Fortnite.png (512x512, score 13)"
+      ]
+    },
+    "Peeky Peely": {
+      "name": "Peeky Peely",
+      "forms": {
+        "Standard": {
+          "file": "peeky-peely.png",
+          "title": "File:Galaxy Peeky Peely Sprite - Item - Fortnite.png",
+          "page": "https://fortnite.fandom.com/wiki/File:Galaxy_Peeky_Peely_Sprite_-_Item_-_Fortnite.png",
+          "width": 512,
+          "height": 512,
+          "bytes": 27564
+        }
+      },
+      "candidatesStandard": [
+        "File:Galaxy Peeky Peely Sprite - Item - Fortnite.png (512x512, score 53)",
+        "File:Gummy Peeky Peely Sprite - Item - Fortnite.png (512x512, score 53)",
+        "File:Peeky Peely Sprite - Item - Fortnite.png (512x512, score 53)",
+        "File:Gold Peeky Peely Sprite - Item - Fortnite.png (512x512, score 28)",
+        "File:Holofoil Peeky Peely Sprite - Item - Fortnite.png (512x512, score 28)",
+        "File:Peely - Outfit - Fortnite.png (512x512, score -100)"
+      ],
+      "candidatesInfinite": [
+        "File:Galaxy Peeky Peely Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Gold Peeky Peely Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Gummy Peeky Peely Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Holofoil Peeky Peely Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Peeky Peely Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)"
+      ]
+    },
+    "Air": {
+      "name": "Air",
+      "forms": {
+        "Standard": {
+          "file": "air.png",
+          "title": "File:Air Sprite - Item - Fortnite.png",
+          "page": "https://fortnite.fandom.com/wiki/File:Air_Sprite_-_Item_-_Fortnite.png",
+          "width": 512,
+          "height": 512,
+          "bytes": 37428
+        }
+      },
+      "candidatesStandard": [
+        "File:Air Sprite - Item - Fortnite.png (512x512, score 53)",
+        "File:Air Sprite (v41.10) - Item - Fortnite.png (512x512, score 53)",
+        "File:Galaxy Air Sprite - Item - Fortnite.png (512x512, score 53)",
+        "File:Gummy Air Sprite - Item - Fortnite.png (512x512, score 53)",
+        "File:Sprites Pin Set (Air Sprite Pin) - Youtooz - Fortnite.png (1500x1500, score 53)",
+        "File:Sprites Pin Set (Earth, Water, and Air Sprite Pin) - Youtooz - Fortnite.png (1500x1500, score 53)"
+      ],
+      "candidatesInfinite": [
+        "File:Air Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Air Sprite (v41.10) - Item - Fortnite.png (512x512, score 13)",
+        "File:Galaxy Air Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Gold Air Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Gummy Air Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Holofoil Air Sprite - Item - Fortnite.png (512x512, score 13)"
+      ]
+    },
+    "Seven": {
+      "name": "Seven",
+      "forms": {
+        "Standard": {
+          "file": "seven.png",
+          "title": "File:Galaxy Seven Sprite - Item - Fortnite.png",
+          "page": "https://fortnite.fandom.com/wiki/File:Galaxy_Seven_Sprite_-_Item_-_Fortnite.png",
+          "width": 512,
+          "height": 512,
+          "bytes": 32056
+        }
+      },
+      "candidatesStandard": [
+        "File:Galaxy Seven Sprite - Item - Fortnite.png (512x512, score 53)",
+        "File:Gummy Seven Sprite - Item - Fortnite.png (512x512, score 53)",
+        "File:Seven Sprite - Item - Fortnite.png (512x512, score 53)",
+        "File:Seven Sprite (Early) - Item - Fortnite.jpg (1699x898, score 35)",
+        "File:Gold Seven Sprite - Item - Fortnite.png (512x512, score 28)",
+        "File:Holofoil Seven Sprite - Item - Fortnite.png (512x512, score 28)"
+      ],
+      "candidatesInfinite": [
+        "File:Galaxy Seven Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Gold Seven Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Gummy Seven Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Holofoil Seven Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Seven Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Seven Sprite (Early) - Item - Fortnite.jpg (1699x898, score -5)"
+      ]
+    },
+    "Aura": {
+      "name": "Aura",
+      "forms": {
+        "Standard": {
+          "file": "aura.png",
+          "title": "File:Aura Sprite - Item - Fortnite.png",
+          "page": "https://fortnite.fandom.com/wiki/File:Aura_Sprite_-_Item_-_Fortnite.png",
+          "width": 512,
+          "height": 512,
+          "bytes": 25232
+        }
+      },
+      "candidatesStandard": [
+        "File:Aura Sprite - Item - Fortnite.png (512x512, score 53)",
+        "File:Galaxy Aura Sprite - Item - Fortnite.png (512x512, score 53)",
+        "File:Gummy Aura Sprite - Item - Fortnite.png (512x512, score 53)",
+        "File:Gold Aura Sprite - Item - Fortnite.png (512x512, score 28)",
+        "File:Gem Aura Sprite - Item - Fortnite.png (512x512, score 28)",
+        "File:Aura (Featured) - Outfit - Fortnite.png (1024x1024, score -7)"
+      ],
+      "candidatesInfinite": [
+        "File:Aura Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Gold Aura Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Galaxy Aura Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Gem Aura Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Gummy Aura Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)"
+      ]
+    },
+    "Zero Point": {
+      "name": "Zero Point",
+      "forms": {
+        "Standard": {
+          "file": "zero-point.png",
+          "title": "File:Zero Point Sprite - Item - Fortnite.png",
+          "page": "https://fortnite.fandom.com/wiki/File:Zero_Point_Sprite_-_Item_-_Fortnite.png",
+          "width": 512,
+          "height": 512,
+          "bytes": 29242
+        }
+      },
+      "candidatesStandard": [
+        "File:Zero Point Sprite - Item - Fortnite.png (512x512, score 53)",
+        "File:Galaxy Zero Point Sprite - Item - Fortnite.png (512x512, score 53)",
+        "File:Gummy Zero Point Sprite - Item - Fortnite.png (512x512, score 53)",
+        "File:Zero Point Power (Template) - Icon - Fortnite.png (128x128, score 28)",
+        "File:Gem Zero Point Sprite - Item - Fortnite.png (512x512, score 28)",
+        "File:Quack Zero Point Sprite - Item - Fortnite.png (512x512, score 28)"
+      ],
+      "candidatesInfinite": [
+        "File:Zero Point Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Gem Zero Point Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Quack Zero Point Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Gold Zero Point Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Galaxy Zero Point Sprite - Item - Fortnite.png (512x512, score 13)",
+        "File:Gummy Zero Point Sprite - Item - Fortnite.png (512x512, score 13)"
+      ]
+    },
+    "Pepp": {
+      "name": "Pepp",
+      "forms": {},
+      "candidatesStandard": [
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)",
+        "File:Ice Cream - Item - Fortnite.png (128x128, score -100)",
+        "File:Lead - Icon - Fortnite Festival.png (512x512, score -100)",
+        "File:Age Restriction Warning - Icon - Fortnite.png (512x512, score -100)",
+        "File:Hero Loadout - Icon - Fortnite.png (128x128, score -100)",
+        "File:Survivor - Icon - Fortnite.png (256x256, score -100)"
+      ],
+      "candidatesInfinite": [
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)",
+        "File:Ice Cream - Item - Fortnite.png (128x128, score -100)",
+        "File:Accolade Relik - Icon - Fortnite.png (128x128, score -100)",
+        "File:Lead - Icon - Fortnite Festival.png (512x512, score -100)",
+        "File:Age Restriction Warning - Icon - Fortnite.png (512x512, score -100)",
+        "File:New Badge (v28.00) - Icon - Fortnite.png (256x256, score -100)"
+      ]
+    },
+    "Chiri": {
+      "name": "Chiri",
+      "forms": {},
+      "candidatesStandard": [
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)",
+        "File:Ice Cream - Item - Fortnite.png (128x128, score -100)",
+        "File:Age Restriction Warning - Icon - Fortnite.png (512x512, score -100)",
+        "File:Hero Loadout - Icon - Fortnite.png (128x128, score -100)",
+        "File:Survivor - Icon - Fortnite.png (256x256, score -100)",
+        "File:Earth Sprite - Mechanic - Fortnite.png (466x702, score -100)"
+      ],
+      "candidatesInfinite": [
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)",
+        "File:Ice Cream - Item - Fortnite.png (128x128, score -100)",
+        "File:Accolade Relik - Icon - Fortnite.png (128x128, score -100)",
+        "File:Lead - Icon - Fortnite Festival.png (512x512, score -100)",
+        "File:New Badge (v28.00) - Icon - Fortnite.png (256x256, score -100)",
+        "File:Effective Health - Icon - Fortnite.png (128x128, score -100)"
+      ]
+    },
+    "Snowbud": {
+      "name": "Snowbud",
+      "forms": {},
+      "candidatesStandard": [
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)",
+        "File:Ice Cream - Item - Fortnite.png (128x128, score -100)",
+        "File:Lead - Icon - Fortnite Festival.png (512x512, score -100)",
+        "File:Age Restriction Warning - Icon - Fortnite.png (512x512, score -100)",
+        "File:New Badge (v28.00) - Icon - Fortnite.png (256x256, score -100)",
+        "File:Small New Badge - Icon - Fortnite.png (256x256, score -100)"
+      ],
+      "candidatesInfinite": [
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)",
+        "File:Ice Cream - Item - Fortnite.png (128x128, score -100)",
+        "File:New Badge (v28.00) - Icon - Fortnite.png (256x256, score -100)",
+        "File:Effective Health - Icon - Fortnite.png (128x128, score -100)",
+        "File:Small New Badge - Icon - Fortnite.png (256x256, score -100)",
+        "File:Favorite Badge (v18.40) - Icon - Fortnite.png (256x256, score -100)"
+      ]
+    },
+    "Glitch": {
+      "name": "Glitch",
+      "forms": {},
+      "candidatesStandard": [
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)",
+        "File:Ice Cream - Item - Fortnite.png (128x128, score -100)",
+        "File:Lead - Icon - Fortnite Festival.png (512x512, score -100)",
+        "File:Small New Badge - Icon - Fortnite.png (256x256, score -100)",
+        "File:New Badge - Icon - Fortnite.png (256x256, score -100)",
+        "File:Hero Loadout - Icon - Fortnite.png (128x128, score -100)"
+      ],
+      "candidatesInfinite": [
+        "File:Unknown - Icon - Fortnite.png (512x512, score -100)",
+        "File:Ice Cream - Item - Fortnite.png (128x128, score -100)",
+        "File:Lead - Icon - Fortnite Festival.png (512x512, score -100)",
+        "File:Effective Health - Icon - Fortnite.png (128x128, score -100)",
+        "File:Small New Badge - Icon - Fortnite.png (256x256, score -100)",
+        "File:New Badge - Icon - Fortnite.png (256x256, score -100)"
+      ]
+    }
+  }
+}
