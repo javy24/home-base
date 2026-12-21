@@ -58,31 +58,36 @@ async function download(url, file) {
   return buf.length;
 }
 
+async function prefix(p) {
+  const d = await api({ action: 'query', list: 'allimages', aiprefix: p, ailimit: '50' });
+  return (d.query?.allimages || []).map(x => 'File:' + x.name.replace(/_/g, ' '));
+}
+const VARIANT_PREFIX = /^File:(Galaxy|Gummy|Gold|Holofoil|Quack|Cube|Gem|Frozen|Shadow|Infinite) /i;
+
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
+  for (const f of fs.readdirSync(OUT)) if (/\.(png|jpe?g|webp)$/.test(f)) fs.unlinkSync(path.join(OUT, f)); // start clean
   const manifest = { source: 'Fortnite Wiki (fortnite.fandom.com), Epic Games in-game art', fetched: new Date().toISOString(), sprites: {} };
   for (const name of names) {
-    const entry = { name, forms: {} };
-    for (const want of ['Standard', 'Infinite']) {
-      try {
-        let pick = null, cands = [];
+    const entry = { name, forms: {}, available: [] };
+    try {
+      // Everything the wiki has that starts with the Sprite's name, or a variant prefix + name.
+      const pre = [...new Set([...(await prefix(`${name} Sprite`)), ...(await prefix(`Infinite ${name}`))])];
+      entry.available = pre;
+      for (const want of ['Standard', 'Infinite']) {
         const forced = overrides[want === 'Standard' ? name : `${name} (${want})`];
-        if (forced) { cands = await info([forced]); pick = cands[0] || null; }
-        else {
-          const titles = [...new Set([...(await search(`${name} Sprite`)), ...(await search(`${name} ${want === 'Infinite' ? 'Infinite ' : ''}Sprite icon`))])];
-          cands = (await info(titles)).map(c => ({ ...c, score: score(c, name, want) })).filter(c => /image\/(png|webp|jpeg)/.test(c.mime || '')).sort((a, b) => b.score - a.score);
-          pick = cands[0] && cands[0].score > 20 ? cands[0] : null;
-        }
-        if (pick) {
-          const ext = (pick.mime || 'image/png').split('/')[1].replace('jpeg', 'jpg');
-          const file = `${slug(name)}${want === 'Standard' ? '' : '-' + slug(want)}.${ext}`;
-          const bytes = await download(pick.url, file);
-          entry.forms[want] = { file, title: pick.title, page: pick.descriptionurl, width: pick.width, height: pick.height, bytes };
-          console.log(`ok    ${name} [${want}] <- ${pick.title} (${pick.width}x${pick.height})`);
-        } else console.log(`none  ${name} [${want}]`);
-        entry[`candidates${want}`] = cands.slice(0, 6).map(c => `${c.title} (${c.width}x${c.height}, score ${c.score ?? 'forced'})`);
-      } catch (err) { console.log(`FAIL  ${name} [${want}]: ${err.message}`); entry[`error${want}`] = String(err.message); }
-    }
+        const exact = want === 'Standard' ? `File:${name} Sprite - Item - Fortnite.png` : `File:Infinite ${name} Sprite - Item - Fortnite.png`;
+        const titles = forced ? [forced] : [exact, ...pre.filter(t => / - Item - /.test(t) && (want === 'Standard' ? !VARIANT_PREFIX.test(t) : /^File:Infinite /i.test(t)))];
+        const found = (await info([...new Set(titles)])).filter(c => /image\/(png|webp|jpeg)/.test(c.mime || ''));
+        const pick = found.find(c => c.title === (forced || exact)) || found[0];
+        if (!pick) { console.log(`none  ${name} [${want}]`); continue; }
+        const ext = (pick.mime || 'image/png').split('/')[1].replace('jpeg', 'jpg');
+        const file = `${slug(name)}${want === 'Standard' ? '' : '-' + slug(want)}.${ext}`;
+        const bytes = await download(pick.url, file);
+        entry.forms[want] = { file, title: pick.title, page: pick.descriptionurl, width: pick.width, height: pick.height, bytes };
+        console.log(`ok    ${name} [${want}] <- ${pick.title} (${pick.width}x${pick.height})`);
+      }
+    } catch (err) { console.log(`FAIL  ${name}: ${err.message}`); entry.error = String(err.message); }
     manifest.sprites[name] = entry;
   }
   fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
