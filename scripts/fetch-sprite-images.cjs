@@ -92,5 +92,21 @@ const VARIANT_PREFIX = /^File:(Galaxy|Gummy|Gold|Holofoil|Quack|Cube|Gem|Frozen|
     } catch (err) { console.log(`FAIL  ${name}: ${err.message}`); entry.error = String(err.message); }
     manifest.sprites[name] = entry;
   }
+  // Epic's own update notes: list every image with the text around it, for Sprites the wiki doesn't have yet.
+  const notes = [...new Set((C.events || []).filter(e => e.kind === 'sprites' && e.url).map(e => e.url))];
+  manifest.epic = [];
+  for (const url of notes) {
+    try {
+      const r = await fetch(url, { headers: { 'user-agent': UA, accept: 'text/html' } });
+      const html = await r.text();
+      const imgs = [...html.matchAll(/<img[^>]+src="([^"]+)"[^>]*>/gi)].map(m => {
+        const at = m.index, alt = (m[0].match(/alt="([^"]*)"/i) || [])[1] || '';
+        const text = html.slice(Math.max(0, at - 600), at + 600).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+        return { src: m[1], alt, near: names.filter(n => new RegExp('\\b' + n + '\\b', 'i').test(text)), text: text.slice(300, 900) };
+      });
+      manifest.epic.push({ url, status: r.status, bytes: html.length, images: imgs.length, withSprites: imgs.filter(i => i.near.length) });
+      console.log(`epic  ${url}: HTTP ${r.status}, ${imgs.length} images, ${imgs.filter(i => i.near.length).length} near Sprite names`);
+    } catch (err) { manifest.epic.push({ url, error: String(err.message) }); console.log(`epic  FAIL ${url}: ${err.message}`); }
+  }
   fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 })().catch(err => { console.error(err); process.exit(1); });
