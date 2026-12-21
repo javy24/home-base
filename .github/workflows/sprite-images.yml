@@ -1,0 +1,33 @@
+# Downloads official Fortnite Sprite art into assets/sprites/ (run by hand from the Actions tab,
+# or after Sprites are added). The page only shows images listed in assets/sprites/manifest.json.
+name: Fetch Sprite images
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sprite-images
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Download Sprite art
+        run: node scripts/fetch-sprite-images.cjs
+      - name: Save images
+        run: |
+          git add assets/sprites
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update Sprite images"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done

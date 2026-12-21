@@ -1,0 +1,89 @@
+// Downloads official Fortnite Sprite art for every Sprite in config.js into assets/sprites/.
+// Source: the Fortnite Wiki's file API (fortnite.fandom.com), which hosts Epic's in-game icons.
+// Run by .github/workflows/sprite-images.yml (the GitHub runner has full internet access).
+// Writes assets/sprites/manifest.json with the chosen file, its source page and the other candidates,
+// so every pick can be reviewed. Use config.js spriteImageOverrides { 'Sprite name': 'File:Exact title.png' } to fix a pick.
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const ROOT = path.join(__dirname, '..');
+const OUT = path.join(ROOT, 'assets', 'sprites');
+const API = 'https://fortnite.fandom.com/api.php';
+const UA = 'personal-dashboard-image-fetch/1.0 (non-commercial fan dashboard)';
+
+const sandbox = { window: {} };
+vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'config.js'), 'utf8'), sandbox);
+const C = sandbox.window.HB_CONFIG;
+const overrides = C.spriteImageOverrides || {};
+const names = [...new Set((C.events || []).filter(e => e.kind === 'sprites' && Array.isArray(e.sprites)).flatMap(e => e.sprites.map(s => s.name)))];
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+async function api(params) {
+  const url = API + '?' + new URLSearchParams({ format: 'json', ...params });
+  const r = await fetch(url, { headers: { 'user-agent': UA } });
+  if (!r.ok) throw new Error(`HTTP ${r.status} for ${url}`);
+  return r.json();
+}
+async function search(q) {
+  const d = await api({ action: 'query', list: 'search', srnamespace: '6', srsearch: q, srlimit: '20' });
+  return (d.query?.search || []).map(x => x.title);
+}
+async function info(titles) {
+  if (!titles.length) return [];
+  const d = await api({ action: 'query', titles: titles.slice(0, 50).join('|'), prop: 'imageinfo', iiprop: 'url|size|mime' });
+  return Object.values(d.query?.pages || {}).filter(p => p.imageinfo).map(p => ({ title: p.title, ...p.imageinfo[0] }));
+}
+// Higher is better: name match, "Sprite" in the title, a square-ish PNG icon; avoid variant art for the base image.
+function score(c, name, want) {
+  const t = c.title.toLowerCase(), n = name.toLowerCase();
+  let s = 0;
+  if (!t.includes(n)) return -100;
+  if (/sprite/.test(t)) s += 30;
+  if (/icon/.test(t)) s += 10;
+  if (/\.png$/.test(t)) s += 8;
+  if (c.width && c.height) s += Math.abs(c.width - c.height) / Math.max(c.width, c.height) < 0.2 ? 10 : 0;
+  if (c.width >= 256) s += 5;
+  const isInf = /infinite/.test(t);
+  if (want === 'Infinite') s += isInf ? 40 : -40; else if (isInf) s -= 40;
+  if (/(gem|holo|quack|gold|cube|frozen|shadow)/.test(t) && want === 'Standard') s -= 25;
+  if (/(skin|outfit|banner|loading|map|location|shrine)/.test(t)) s -= 30;
+  return s;
+}
+async function download(url, file) {
+  const r = await fetch(url, { headers: { 'user-agent': UA } });
+  if (!r.ok) throw new Error(`HTTP ${r.status} downloading ${url}`);
+  const buf = Buffer.from(await r.arrayBuffer());
+  fs.writeFileSync(path.join(OUT, file), buf);
+  return buf.length;
+}
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const manifest = { source: 'Fortnite Wiki (fortnite.fandom.com), Epic Games in-game art', fetched: new Date().toISOString(), sprites: {} };
+  for (const name of names) {
+    const entry = { name, forms: {} };
+    for (const want of ['Standard', 'Infinite']) {
+      try {
+        let pick = null, cands = [];
+        const forced = overrides[want === 'Standard' ? name : `${name} (${want})`];
+        if (forced) { cands = await info([forced]); pick = cands[0] || null; }
+        else {
+          const titles = [...new Set([...(await search(`${name} Sprite`)), ...(await search(`${name} ${want === 'Infinite' ? 'Infinite ' : ''}Sprite icon`))])];
+          cands = (await info(titles)).map(c => ({ ...c, score: score(c, name, want) })).filter(c => /image\/(png|webp|jpeg)/.test(c.mime || '')).sort((a, b) => b.score - a.score);
+          pick = cands[0] && cands[0].score > 20 ? cands[0] : null;
+        }
+        if (pick) {
+          const ext = (pick.mime || 'image/png').split('/')[1].replace('jpeg', 'jpg');
+          const file = `${slug(name)}${want === 'Standard' ? '' : '-' + slug(want)}.${ext}`;
+          const bytes = await download(pick.url, file);
+          entry.forms[want] = { file, title: pick.title, page: pick.descriptionurl, width: pick.width, height: pick.height, bytes };
+          console.log(`ok    ${name} [${want}] <- ${pick.title} (${pick.width}x${pick.height})`);
+        } else console.log(`none  ${name} [${want}]`);
+        entry[`candidates${want}`] = cands.slice(0, 6).map(c => `${c.title} (${c.width}x${c.height}, score ${c.score ?? 'forced'})`);
+      } catch (err) { console.log(`FAIL  ${name} [${want}]: ${err.message}`); entry[`error${want}`] = String(err.message); }
+    }
+    manifest.sprites[name] = entry;
+  }
+  fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+})().catch(err => { console.error(err); process.exit(1); });
