@@ -39,6 +39,8 @@ window.HB_CONFIG = {
   //   end:        optional. Gives a time range and a "Live now" badge while it's on.
   //   approx:     true shows a ≈ sign, for dates that are estimates or leaks.
   //   repeat:     'weekly' with until: 'YYYY-MM-DD' repeats the event every week up to that date.
+  //   zone:       e.g. 'America/New_York': date/end are wall-clock times there (no offset). Use it for weekly repeats
+  //               so the time stays right when daylight saving changes. Check edits with: node scripts/validate.cjs
   //   Holidays are added automatically (see holidays in app.js).
   events: [
     // Fortnite
@@ -83,7 +85,7 @@ window.HB_CONFIG = {
       ] },
     // Epic: "every Monday from 9 AM ET, earn 2x Sprite XP and 2x Sprite Dust all day long". Epic hasn't said when it ends,
     // so this only runs a few weeks ahead; the refresher extends it while Epic keeps running it.
-    { cat: 'fortnite', kind: 'sprite-bonus', title: 'Mastery Monday', date: '2026-12-07T09:00-05:00', repeat: 'weekly', until: '2027-01-11',
+    { cat: 'fortnite', kind: 'sprite-bonus', title: 'Mastery Monday', date: '2026-12-07T09:00', zone: 'America/New_York', repeat: 'weekly', until: '2027-01-11',
       sub: 'Epic: every Monday from 9 AM ET, 2x Sprite XP and Sprite Dust all day, boosted Sprite Chests', url: 'https://x.com/Fortnite/status/2129998098244251956' },
     { cat: 'fortnite', title: 'Reload Championship: Qualifier 1', date: '2027-01-16', end: '2027-01-31',
       sub: 'Finals Jan 30–31', url: 'https://www.fortnite.com/competitive' },

@@ -10,7 +10,6 @@ const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } cat
 /* ---------- dates ---------- */
 const pad = n => String(n).padStart(2, '0');
 const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const ymd = d => dayKey(d).replaceAll('-', '');
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const startOfMonth = d => new Date(d.getFullYear(), d.getMonth(), 1);
 const parseLocal = s => { const [a, b] = s.split('T'); const [y, m, d] = a.split('-').map(Number); const [h, mi] = (b || '').split(':').map(Number); return new Date(y, m - 1, d, h || 0, mi || 0); };
@@ -55,16 +54,17 @@ async function getJSON(url, ttlMin = 4) {
   return d;
 }
 
-const now = () => new Date();
 // Feed code lives in sources.js (shared with the data job). Events arrive as plain JSON; dates become Date objects here.
 const hydrate = p => ({ ...p, start: parseWhen(p.start), end: p.end ? parseWhen(p.end) : null });
 const sources = HB.sources;
 
+// zone: 'America/New_York' means the time is wall-clock time there (stays right across daylight saving).
+const parseIn = (s, zone) => zone && s.includes('T') && !/([zZ]|[+-]\d\d:?\d\d)$/.test(s) ? HB.zoned(s, zone) : parseWhen(s);
 function mk(e, extra) {
   const allDay = !e.date.includes('T');
-  let end = e.end ? parseWhen(e.end) : null;
+  let end = e.end ? parseIn(e.end, e.zone) : null;
   if (end && !e.end.includes('T')) end = addDays(end, 1); // a date-only end means "through that day"
-  const x = { ...e, ...extra, start: parseWhen(e.date), end, allDay };
+  const x = { ...e, ...extra, start: parseIn(e.date, e.zone), end, allDay };
   if (x.end) { const t = Date.now(); x.state = t < x.start ? 'pre' : t < x.end ? 'in' : 'post'; }
   return x;
 }
@@ -102,22 +102,45 @@ function holidays() {
   return out.filter(e => e.start >= from && e.start <= to);
 }
 
+// Hand-entered events that fail validation are skipped (and logged) rather than breaking the page.
+const validEvents = (C.events || []).filter(e => {
+  const { errors } = HB.checkEvent(e, CATS);
+  if (errors.length) console.warn('Skipping invalid event in config.js:', e && e.title, errors);
+  return !errors.length;
+});
+const validMine = () => mine.filter(e => e && typeof e.title === 'string' && typeof e.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(e.date));
+
 function curated() {
   const out = [...holidays()];
-  expand(C.events || []).forEach(e0 => {
+  expand(validEvents).forEach(e0 => {
     const { _i: i, ...e } = e0;
     const x = mk(e, { id: 'cfg' + i });
     out.push(x);
     // Long events also get an "ends" marker on the calendar.
     if (isLong(x)) out.push({ cat: x.cat, url: x.url, approx: x.approx, id: x.id + '-end', title: x.title + ' ends', start: e.end.includes('T') ? x.end : addDays(x.end, -1), allDay: !e.end.includes('T'), marker: true });
   });
-  mine.forEach(e => out.push(mk(e, { cat: e.cat || 'mine', mine: true })));
+  validMine().forEach(e => out.push(mk(e, { cat: CATS[e.cat] ? e.cat : 'mine', mine: true })));
   return out;
 }
 
 function feedPlain() {
   const live = Object.values(S.data).flatMap(d => d.plain || []);
-  return HB.merge(HB.merge(S.hist, S.snap.events), live);
+  return HB.merge(HB.merge(trustedHist(), S.snap.events), live);
+}
+
+// The saved file drops upcoming events that were cancelled. This browser's backup must not bring them back:
+// ignore backup entries the saved file has newer knowledge about (same source, inside the span it covers, but missing).
+function trustedHist() {
+  const snapAt = Date.parse(S.snap.updated || '') || 0;
+  if (!snapAt || !S.snap.events.length) return S.hist;
+  const ids = new Set(S.snap.events.map(e => e.id)), maxStart = {};
+  S.snap.events.forEach(e => { const t = Date.parse(e.start) || 0; if (t > (maxStart[e.cat] || 0)) maxStart[e.cat] = t; });
+  const now = Date.now();
+  return S.hist.filter(e => {
+    if (ids.has(e.id) || !S.snap.sources[e.cat]?.ok || (e.seen || 0) > snapAt) return true;
+    const t = Date.parse(e.start) || 0;
+    return !(t > now && t <= (maxStart[e.cat] || 0));
+  });
 }
 
 function rebuild() {
@@ -141,12 +164,17 @@ async function loadSnapshot() {
 
 // Keep this browser's own copy (about 6 months), so the calendar survives even if the saved file is unavailable.
 function remember() {
-  S.hist = HB.merge(S.hist, feedPlain());
+  S.hist = HB.merge(trustedHist(), feedPlain());
   try { localStorage.setItem('hb:hist', JSON.stringify(S.hist)); }
   catch { S.hist = S.hist.filter(e => e.start && Date.parse(e.start) > Date.now() - 60 * 864e5); save('hb:hist', S.hist); }
 }
 
-async function loadAll() {
+let loadingAll = null, lastLoad = 0;
+function loadAll() {
+  if (!loadingAll) loadingAll = doLoadAll().finally(() => { loadingAll = null; lastLoad = Date.now(); });
+  return loadingAll;
+}
+async function doLoadAll() {
   $('#updated').textContent = 'Updating…';
   await loadSnapshot();
   rebuild(); render();
@@ -161,7 +189,7 @@ async function loadAll() {
     rebuild(); render();
   }));
   remember();
-  $('#updated').textContent = 'Updated ' + fmtTime(new Date()) + '.' + (S.snap.updated ? ` Saved data from ${ago(new Date(S.snap.updated))}.` : '');
+  $('#updated').textContent = 'Updated ' + fmtTime(new Date()) + '.' + (S.snap.updated ? ` Saved data last changed ${ago(new Date(S.snap.updated))}.` : '');
 }
 
 /* ---------- rendering ---------- */
@@ -325,7 +353,7 @@ function spritesSection() {
   const recent = drops.filter(e => isPast(e) && e.start > t - 21 * 864e5).slice(-2).reverse();
   const next = drops.filter(e => !isPast(e)).slice(0, 3);
   const mm = fn.find(e => e.kind === 'sprite-bonus' && dayKey(e.start) >= today);
-  const tag = { new: 'New', returning: 'Returning', leak: 'Leak' };
+  const tag = { new: 'New', returning: 'Returning' };
   const list = e => e.sprites?.length ? `<ul class="spr">${e.sprites.map(s =>
     `<li><b>${esc(s.name)}</b>${s.rarity ? ` <span class="rar r-${esc(s.rarity.toLowerCase())}">${esc(s.rarity)}</span>` : ''}${s.status ? ` <span class="st st-${esc(s.status)}">${esc(tag[s.status] || s.status)}</span>` : ''}${s.ability ? `<small>${esc(s.ability)}</small>` : ''}</li>`).join('')}</ul>` : '';
   const head = e => `${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a>` : `<b>${esc(e.title)}</b>`}`;
@@ -339,10 +367,10 @@ function spritesSection() {
 }
 
 function renderPanels() {
+  const card = (id, fn) => { try { fn(); } catch (err) { console.error(`Card ${id} failed:`, err); const el = $('#' + id); if (el) el.innerHTML = '<p class="err">This card hit an error. The rest of the page is fine.</p>'; } };
   document.querySelectorAll('.panel').forEach(p => { p.style.setProperty('--c', color(p.dataset.cat)); p.classList.toggle('hidden', !isOn(p.dataset.cat)); });
 
-  // MLB
-  { const games = feed('mlb').filter(e => e.id.startsWith('mlb'));
+  card('p-mlb', () => { const games = feed('mlb').filter(e => e.id.startsWith('mlb'));
     let html = gamesPanel('mlb', 7, '');
     if (have('mlb') && !games.some(e => e.start >= Date.now() - 6 * 36e5 && e.start <= Date.now() + 7 * 864e5)) {
       const next = games.find(e => e.start > Date.now()) || feed('mlb').find(e => e.start > Date.now());
@@ -350,13 +378,12 @@ function renderPanels() {
     }
     if (newsOf('mlb').length) html += `<p class="sub">Breaking news</p>` + newsList(newsOf('mlb').slice(0, 5).map(espnNews));
     $('#p-mlb').innerHTML = html;
-  }
+  });
 
-  $('#p-nba').innerHTML = gamesPanel('nba', 10, 'No Thunder games in the next 10 days.');
-  $('#p-cfb').innerHTML = gamesPanel('cfb', 21, 'No games in the next 3 weeks.');
+  card('p-nba', () => { $('#p-nba').innerHTML = gamesPanel('nba', 10, 'No Thunder games in the next 10 days.'); });
+  card('p-cfb', () => { $('#p-cfb').innerHTML = gamesPanel('cfb', 21, 'No games in the next 3 weeks.'); });
 
-  // UFC
-  { let html = '';
+  card('p-ufc', () => { let html = '';
     if (!have('ufc')) html = S.errors.ufc ? errBox('ufc') : loading;
     else {
       html += errBox('ufc');
@@ -370,17 +397,16 @@ function renderPanels() {
       if (!card && !later.length && !S.errors.ufc) html += '<p class="empty">No cards announced yet.</p>';
     }
     $('#p-ufc').innerHTML = html;
-  }
+  });
 
   // Fortnite + Pokémon GO: live now, going on now, coming up
-  const fnNews = newsOf('fortnite');
+  card('p-fortnite', () => { const fnNews = newsOf('fortnite');
   $('#p-fortnite').innerHTML = eventPanel('fortnite', 4, '<p class="empty">Nothing on the schedule. Add events in config.js or with "Add my own event".</p>', e => e.kind === 'sprites' || e.kind === 'sprite-bonus')
     + spritesSection()
-    + (fnNews.length ? `<p class="sub">In-game news</p>` + fnNews.slice(0, 3).map(m => `<div class="motd${m.image ? '' : ' noimg'}">${m.image ? `<img src="${esc(safeUrl(m.image))}" alt="" loading="lazy">` : ''}<div><b>${esc(m.title)}</b><p>${esc(m.body)}</p></div></div>`).join('') : '');
-  $('#p-pogo').innerHTML = !have('pogo') ? (S.errors.pogo ? errBox('pogo') : loading) : errBox('pogo') + eventPanel('pogo', 6, '<p class="empty">No events announced yet.</p>');
+    + (fnNews.length ? `<p class="sub">In-game news</p>` + fnNews.slice(0, 3).map(m => `<div class="motd${m.image ? '' : ' noimg'}">${m.image ? `<img src="${esc(safeUrl(m.image))}" alt="" loading="lazy">` : ''}<div><b>${esc(m.title)}</b><p>${esc(m.body)}</p></div></div>`).join('') : ''); });
+  card('p-pogo', () => { $('#p-pogo').innerHTML = !have('pogo') ? (S.errors.pogo ? errBox('pogo') : loading) : errBox('pogo') + eventPanel('pogo', 6, '<p class="empty">No events announced yet.</p>'); });
 
-  // Apple & iOS
-  { let html = '';
+  card('p-apple', () => { let html = '';
     const ios = S.data.apple?.ios || S.snap.sources.apple?.ios;
     if (!have('apple')) html = S.errors.apple ? errBox('apple') : loading;
     else {
@@ -392,12 +418,10 @@ function renderPanels() {
       if (newsOf('apple').length) html += `<p class="sub">Apple talk on Hacker News</p>` + newsList(newsOf('apple').slice(0, 5).map(hnItem));
     }
     $('#p-apple').innerHTML = html;
-  }
+  });
 
-  // Tech
-  { const news = newsOf('tech');
-    $('#p-tech').innerHTML = !have('tech') ? (S.errors.tech ? errBox('tech') : loading) : errBox('tech') + `<ul class="list news tech">${news.slice(0, 12).map(hnItem).join('')}</ul>`;
-  }
+  card('p-tech', () => { const news = newsOf('tech');
+    $('#p-tech').innerHTML = !have('tech') ? (S.errors.tech ? errBox('tech') : loading) : errBox('tech') + `<ul class="list news tech">${news.slice(0, 12).map(hnItem).join('')}</ul>`; });
 }
 
 // Masonry: put each card in the shortest column, keeping the page order as much as possible.
@@ -411,7 +435,11 @@ function layoutPanels() {
   box.replaceChildren(...cols);
 }
 
-function render() { greeting(); renderHero(); renderChips(); renderCal(); renderDay(); renderPanels(); layoutPanels(); layoutPanels(); }
+function render() {
+  for (const [name, fn] of [['greeting', greeting], ['hero', renderHero], ['chips', renderChips], ['calendar', renderCal], ['day', renderDay], ['cards', renderPanels], ['layout', layoutPanels], ['layout', layoutPanels]]) {
+    try { fn(); } catch (err) { console.error(`Render step "${name}" failed:`, err); }
+  }
+}
 
 /* ---------- events ---------- */
 $('#chips').addEventListener('click', e => {
@@ -476,6 +504,10 @@ let lastW = 0;
 const panelsRO = new ResizeObserver(() => { const w = $('.panels').clientWidth; if (w !== lastW) { lastW = w; layoutPanels(); } });
 panelsRO.observe($('.panels'));
 setInterval(tick, 1000);
-setInterval(loadAll, 5 * 6e4);
-setInterval(() => { rebuild(); render(); }, 6e4);
+setInterval(() => { if (!document.hidden) loadAll(); }, 5 * 6e4);
+setInterval(() => { if (!document.hidden) { rebuild(); render(); } }, 6e4);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  if (Date.now() - lastLoad > 5 * 6e4) loadAll(); else { rebuild(); render(); }
+});
 }

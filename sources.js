@@ -165,7 +165,58 @@
     return [...byId.values()].filter(e => toMs(e.end || e.start) >= cutoff).sort((a, b) => toMs(a.start) - toMs(b.start));
   }
 
-  const api = { sources, merge, KEEP_DAYS, DAY, safeUrl };
+  // Wall-clock time in an IANA zone -> exact instant, so a weekly "9 AM ET" stays 9 AM ET across daylight saving.
+  // local: 'YYYY-MM-DD' or 'YYYY-MM-DDTHH:MM'; zone: e.g. 'America/New_York'.
+  function zoned(local, zone) {
+    const [d, t = '00:00'] = local.split('T');
+    const [y, m, dd] = d.split('-').map(Number), [h, mi] = t.split(':').map(Number);
+    const fmt = new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const offset = ms => { const p = Object.fromEntries(fmt.formatToParts(new Date(ms)).map(x => [x.type, x.value])); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - ms; };
+    const guess = Date.UTC(y, m - 1, dd, h || 0, mi || 0);
+    let ts = guess - offset(guess);
+    ts = guess - offset(ts); // second pass settles times near a daylight saving switch
+    return new Date(ts);
+  }
+
+  // Checks one hand-entered event from config.js. Returns { errors, warnings }; the page skips events with errors
+  // and scripts/validate.cjs (run in CI and by the refresher) refuses them.
+  const DATE_RE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?([zZ]|[+-]\d{2}:?\d{2})?)?$/;
+  const hasOffset = s => /([zZ]|[+-]\d{2}:?\d{2})$/.test(s);
+  function checkEvent(e, cats) {
+    const errors = [], warnings = [];
+    const at = s => { if (!s.includes('T')) return Date.parse(s + 'T00:00Z'); if (e.zone && !hasOffset(s)) return zoned(s, e.zone).getTime(); return Date.parse(hasOffset(s) ? s : s + 'Z'); };
+    if (!e || typeof e !== 'object') return { errors: ['not an object'], warnings };
+    if (!cats || !cats[e.cat]) errors.push(`unknown cat "${e.cat}"`);
+    if (typeof e.title !== 'string' || !e.title.trim()) errors.push('missing title');
+    if (typeof e.date !== 'string' || !DATE_RE.test(e.date) || isNaN(at(e.date))) errors.push(`bad date "${e.date}"`);
+    if (e.end !== undefined && (typeof e.end !== 'string' || !DATE_RE.test(e.end) || isNaN(at(e.end)))) errors.push(`bad end "${e.end}"`);
+    if (!errors.length && e.end && at(e.end) < at(e.date)) errors.push('end is before start');
+    if (e.zone !== undefined) { try { new Intl.DateTimeFormat('en-US', { timeZone: e.zone }); } catch { errors.push(`unknown zone "${e.zone}"`); } }
+    if (e.zone && typeof e.date === 'string' && hasOffset(e.date)) errors.push('use either zone or a UTC offset, not both');
+    if (e.url !== undefined && !safeUrl(e.url)) errors.push('url must start with http(s)://');
+    if (e.repeat !== undefined) {
+      if (e.repeat !== 'weekly') errors.push(`unknown repeat "${e.repeat}"`);
+      if (typeof e.until !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(e.until)) errors.push('repeat needs until: YYYY-MM-DD');
+      else if (typeof e.date === 'string' && e.until < e.date.slice(0, 10)) errors.push('until is before date');
+      // A fixed offset like -05:00 is only right for half the year in the US.
+      if (!errors.length && hasOffset(e.date) && !e.zone) {
+        const off = s => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', timeZoneName: 'shortOffset' }).formatToParts(new Date(s)).find(p => p.type === 'timeZoneName').value;
+        if (off(e.date.slice(0, 10) + 'T12:00Z') !== off(e.until + 'T12:00Z')) errors.push('weekly repeat crosses a daylight saving change: write the local time without an offset and add zone: "America/New_York"');
+      }
+    }
+    if (e.kind !== undefined && !['sprites', 'sprite-bonus'].includes(e.kind)) errors.push(`unknown kind "${e.kind}"`);
+    if (e.sprites !== undefined) {
+      if (!Array.isArray(e.sprites)) errors.push('sprites must be a list');
+      else e.sprites.forEach((s, i) => {
+        if (!s || typeof s.name !== 'string' || !s.name.trim()) errors.push(`sprite ${i + 1}: missing name`);
+        if (s && s.status !== undefined && !['new', 'returning'].includes(s.status)) errors.push(`sprite ${i + 1}: status must be "new" or "returning"`);
+      });
+    }
+    if (e.approx) warnings.push('marked approx: only confirmed events belong on the calendar');
+    return { errors, warnings };
+  }
+
+  const api = { sources, merge, zoned, checkEvent, KEEP_DAYS, DAY, safeUrl };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HB = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

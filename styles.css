@@ -190,7 +190,6 @@ details.drop summary{cursor:pointer;font-weight:600;min-height:32px;display:flex
 .rar{background:var(--soft);color:var(--ink)}
 .r-mythic{background:#F5C542;color:#3b2a00}.r-legendary{background:#F59E0B;color:#3b2100}.r-epic{background:#8B5CF6;color:#fff}.r-rare{background:#3B82F6;color:#fff}
 .st{border:1px solid var(--line);color:var(--mute)}
-.st-leak{border-color:#E3A008;color:#B45309}
 .drop-h{flex-wrap:wrap}
 .drop-h time{white-space:normal}
 .fights li div{min-width:0;overflow-wrap:anywhere}
