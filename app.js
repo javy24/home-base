@@ -489,60 +489,138 @@ function spriteCatalog() {
   return [...byName.values()].sort((a, b) => a.released - b.released || a.name.localeCompare(b.name));
 }
 
+// ---- Original Sprite illustrations (not Epic's art): a creature colored and badged by its ability ----
+const GLYPHS = {
+  drop: 'M12 3s6 6.8 6 11a6 6 0 0 1-12 0c0-4.2 6-11 6-11z',
+  shield: 'M12 3l7 3v5.5c0 4.3-2.9 7.9-7 9.5-4.1-1.6-7-5.2-7-9.5V6z',
+  heal: 'M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z',
+  bolt: 'M13.5 2 5 13.5h6L10 22l9-12h-6.2z',
+  cloak: 'M12 3a7 7 0 0 0-7 7v11l2.3-1.8L9.7 21 12 19.2 14.3 21l2.4-1.8L19 21V10a7 7 0 0 0-7-7zm-2.5 6.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm5 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z',
+  eye: 'M12 5C6.5 5 2.7 9.3 1.5 12c1.2 2.7 5 7 10.5 7s9.3-4.3 10.5-7C21.3 9.3 17.5 5 12 5zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z',
+  clock: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5v5.4l4 2.4-1 1.7-5-3V7z',
+  star: 'M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z',
+  wheel: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 6a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-1-4.9v3.1a5 5 0 0 0-3.1 1.8L5.2 6.4A8 8 0 0 1 11 3.1zm2 0a8 8 0 0 1 5.8 3.3l-2.7 1.6A5 5 0 0 0 13 6.2z',
+  food: 'M15.5 3a4.5 4.5 0 0 0-4.4 5.5L4.6 15a2.1 2.1 0 1 0 1.5 3.5 2.1 2.1 0 1 0 3.4 1.5l6.5-6.5A4.5 4.5 0 1 0 15.5 3z',
+  up: 'M12 3l8 8.5h-5V21H9v-9.5H4z',
+  snow: 'M11 2h2v4.3l3-1.7 1 1.7-4 2.3v2.3l2-1.1 1 1.7-2 1.2 2 1.1-1 1.8-2-1.2v2.3l4 2.3-1 1.7-3-1.7V22h-2v-4.3l-3 1.7-1-1.7 4-2.3v-2.3l-2 1.2-1-1.8 2-1.1-2-1.2 1-1.7 2 1.1V8.5L7 6.3l1-1.7 3 1.7z',
+  heart: 'M12 21s-8-5.2-8-11.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 15.8 12 21 12 21z',
+  target: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm0 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  foot: 'M8.5 3C10 3 11 4.8 11 7s-.8 4-2.5 4S6 9.2 6 7s1-4 2.5-4zm7 6c1.5 0 2.5 1.8 2.5 4s-.8 4-2.5 4S13 15.2 13 13s1-4 2.5-4zM8 13c1.4 0 2 1.3 2 2.5S9.4 18 8 18s-2-1.3-2-2.5S6.6 13 8 13zm7.5 6c1.1 0 1.5 1 1.5 1.5s-.4 1.5-1.5 1.5-1.5-.7-1.5-1.5.4-1.5 1.5-1.5z',
+  ammo: 'M9 2c1.7 1.6 2.5 3.6 2.5 6v12h-5V8c0-2.4.8-4.4 2.5-6zm7 4c1.3 1.3 2 3 2 5v9h-4v-9c0-2 .7-3.7 2-5z',
+  squad: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm7.2 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3.6 3.1-6 7-6s7 2.4 7 6zm14.6 0c0-2.3-.9-4.2-2.4-5.5.6-.2 1.3-.3 2-.3 3.3 0 5.8 2.2 5.8 5.8z',
+  pepper: 'M14 3c.6 1.4 2 2 3 2v2c-1 0-2 .5-2.4 1.5 2.4 1.4 3.4 4.4 2.4 7.5-1.3 4-6.2 6.7-11 5 3.5-1.6 4.5-5 4.7-8.3.2-2.6 1.7-4 3.3-4.3-.2-1-.4-2.3 0-5.4z',
+};
+// Order matters: the first match wins, so specific abilities come before general words like "heal".
+const KEYS = [
+  [/water/i, 'drop', 200], [/pepper|spicy/i, 'pepper', 8], [/slid/i, 'snow', 190], [/vehicle|fuel/i, 'wheel', 28], [/food/i, 'food', 22],
+  [/squadmate/i, 'squad', 170], [/shield|bubble/i, 'shield', 222], [/revive|get back up/i, 'heart', 340],
+  [/heal/i, 'heal', 150], [/cloak/i, 'cloak', 268], [/vehicle|fuel/i, 'wheel', 28], [/footstep|reveal|mark/i, 'eye', 300], [/cooldown|recharge/i, 'clock', 205],
+  [/food/i, 'food', 22], [/ammo/i, 'ammo', 40], [/shock/i, 'bolt', 52], [/sprint|jump|faster/i, 'bolt', 48], [/upgrade/i, 'up', 280],
+  [/xp|sprite dust/i, 'star', 45], [/infinite/i, 'star', 190],
+];
+const hashOf = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+function spriteLook(s) {
+  const k = KEYS.find(([re]) => re.test(`${s.name} ${s.ability || ''}`));
+  const h = hashOf(s.name);
+  return { glyph: k ? k[1] : 'star', hue: k ? (k[2] + (h % 70) - 35 + 360) % 360 : h % 360, seed: h };
+}
+function spriteArt(s, halo) {
+  const { glyph, hue, seed } = spriteLook(s);
+  const top = ['', '<path d="M50 14 Q48 2 56 0" class="sa-line"/><circle cx="56" cy="1.5" r="3.5" class="sa-tip"/>',
+    '<path d="M28 26 L22 8 L40 20 Z" class="sa-body"/><path d="M72 26 L78 8 L60 20 Z" class="sa-body"/>',
+    '<path d="M36 18 Q30 4 42 8" class="sa-line"/><path d="M64 18 Q70 4 58 8" class="sa-line"/>'][seed % 4];
+  const eyeY = 48 + (seed % 3), look = (seed >> 3) % 3 - 1;
+  return `<svg class="sa" viewBox="-8 -6 116 112" role="img" aria-label="Illustration of ${esc(s.name)}">
+    ${halo ? '<circle cx="50" cy="54" r="50" class="sa-halo"/>' : ''}
+    <g class="sa-spark"><path d="M8 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M90 74l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z"/></g>
+    ${top}
+    <path class="sa-body" d="M50 14C77 14 90 34 90 57c0 23-17 36-40 36S10 80 10 57c0-23 13-43 40-43z"/>
+    <path class="sa-shine" d="M30 30c6-7 14-9 20-9-8 4-13 9-15 15z"/>
+    <ellipse cx="37" cy="${eyeY}" rx="8.5" ry="10" fill="#fff"/><ellipse cx="63" cy="${eyeY}" rx="8.5" ry="10" fill="#fff"/>
+    <circle cx="${38 + look * 2}" cy="${eyeY + 1}" r="4.6" fill="#13294B"/><circle cx="${64 + look * 2}" cy="${eyeY + 1}" r="4.6" fill="#13294B"/>
+    <circle cx="${39.5 + look * 2}" cy="${eyeY - 1}" r="1.6" fill="#fff"/><circle cx="${65.5 + look * 2}" cy="${eyeY - 1}" r="1.6" fill="#fff"/>
+    <ellipse cx="27" cy="${eyeY + 13}" rx="5" ry="3" class="sa-blush"/><ellipse cx="73" cy="${eyeY + 13}" rx="5" ry="3" class="sa-blush"/>
+    <circle cx="50" cy="77" r="12.5" fill="#fff"/><g transform="translate(40.4 67.4) scale(.8)"><path d="${GLYPHS[glyph]}" class="sa-glyph"/></g>
+  </svg>`;
+}
+const FORM_ICON = {
+  Standard: '<circle cx="12" cy="12" r="5"/>',
+  Infinite: '<path d="M7 8.5c-2 0-3.5 1.6-3.5 3.5S5 15.5 7 15.5c3 0 5-7 10-7 2 0 3.5 1.6 3.5 3.5S19 15.5 17 15.5c-5 0-7-7-10-7z" fill="none" stroke="currentColor" stroke-width="2.2"/>',
+  Unvaulted: '<path d="M7 11V8a5 5 0 0 1 9.6-2" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="5" y="11" width="14" height="10" rx="2"/>',
+  Frozen: '<path d="M11 2h2v20h-2zM2 11h20v2H2z"/>',
+};
+const formIcon = f => `<svg viewBox="0 0 24 24" aria-hidden="true" class="fi">${FORM_ICON[f] || FORM_ICON.Standard}</svg>`;
+
+const fmtShort = d => d.toLocaleDateString([], { month: 'short', day: 'numeric' });
 function spCard(s) {
-  const st = spState(s.name), have = s.forms.filter(f => st.forms[f]).length, any = have > 0;
-  const cls = ['sp-card', any ? 'is-found' : '', st.m ? 'is-mastered' : '', s.out ? '' : 'is-soon'].filter(Boolean).join(' ');
-  const when = s.out ? `Out since ${fmtDay(s.released)}` : `Arrives ${fmtDay(s.released)}`;
-  const forms = !s.out ? '' : `<p class="sp-lbl">Forms you have <span>${have}/${s.forms.length}</span></p>
-    <div class="sp-forms" role="group" aria-label="Forms of ${esc(s.name)} you have">${s.forms.map(f =>
-      `<button type="button" data-sp="${esc(s.name)}" data-form="${esc(f)}" aria-pressed="${!!st.forms[f]}">${st.forms[f] ? '✓ ' : ''}${esc(f)}</button>`).join('')}</div>
-    <button type="button" class="sp-master" data-sp="${esc(s.name)}" data-k="m" aria-pressed="${!!st.m}">${st.m ? '✓ Mastered' : 'Mastered'}</button>`;
-  return `<article class="${cls}">
-    <div class="sp-top"><h3>${esc(s.name)}</h3><span class="st">${s.status === 'returning' ? 'Returning' : 'New'}</span>${s.rarity ? `<span class="rar r-${esc(String(s.rarity).toLowerCase())}">${esc(s.rarity)}</span>` : ''}</div>
-    ${s.ability ? `<p class="sp-ab">${esc(s.ability)}</p>` : ''}
-    <p class="sp-when">${esc(when)}${s.returns.length ? ` · returned ${esc(s.returns.map(fmtDay).join(', '))}` : ''}${s.url ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">Epic notes</a>` : ''}</p>
-    ${forms}
+  const st = spState(s.name), have = s.forms.filter(f => st.forms[f]).length, any = have > 0, all = have === s.forms.length;
+  const cls = ['sc', any ? 'is-have' : '', all ? 'is-complete' : '', st.m ? 'is-mastered' : '', s.out ? '' : 'is-soon'].filter(Boolean).join(' ');
+  const halo = s.forms.includes('Infinite') && st.forms.Infinite;
+  const status = st.m ? 'Mastered' : all ? 'All forms' : any ? `${have} of ${s.forms.length} forms` : s.out ? 'Not found yet' : `Arrives ${fmtDay(s.released)}`;
+  return `<article class="${cls}" style="--sh:${spriteLook(s).hue}">
+    <div class="sc-art">
+      <span class="sc-tag ${s.status === 'returning' ? 'is-ret' : ''}">${s.status === 'returning' ? 'Returning' : 'New'}</span>
+      ${st.m ? '<span class="sc-crown" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></span>' : ''}
+      ${spriteArt(s, halo)}
+    </div>
+    <div class="sc-body">
+      <div class="sc-head"><h3>${esc(s.name)}</h3><span class="sc-status">${esc(status)}</span></div>
+      ${s.ability ? `<p class="sc-ab" title="${esc(s.ability)}">${esc(s.ability)}</p>` : ''}
+      ${s.out ? `<div class="sc-forms" role="group" aria-label="Forms of ${esc(s.name)} you have">${s.forms.map(f =>
+        `<button type="button" class="chip-f f-${esc(f.toLowerCase())}" data-sp="${esc(s.name)}" data-form="${esc(f)}" aria-pressed="${!!st.forms[f]}">${formIcon(f)}${esc(f)}</button>`).join('')}</div>
+      <button type="button" class="sc-master" data-sp="${esc(s.name)}" data-k="m" aria-pressed="${!!st.m}" aria-label="Mastered ${esc(s.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${GLYPHS.star}"/></svg>Mastered</button>` : ''}
+      <p class="sc-meta">${s.out ? 'Since ' + esc(fmtShort(s.released)) : 'Arrives ' + esc(fmtShort(s.released))}${s.returns.length ? ' · returned ' + esc(s.returns.map(fmtDay).join(', ')) : ''}${s.url ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">Epic notes</a>` : ''}</p>
+    </div>
   </article>`;
 }
 
+let spQuery = '';
 function renderSprites() {
   const all = spriteCatalog(), today = dayKey(new Date());
   const out = all.filter(s => s.out), soon = all.filter(s => !s.out);
+  const st = s => spState(s.name);
   const totalForms = out.reduce((n, s) => n + s.forms.length, 0);
-  const found = out.filter(s => s.forms.some(f => spState(s.name).forms[f])).length;
-  const forms = out.reduce((n, s) => n + s.forms.filter(f => spState(s.name).forms[f]).length, 0);
-  const mastered = out.filter(s => spState(s.name).m).length;
-  const pct = (n, d) => d ? Math.round(n / d * 100) : 0;
+  const found = out.filter(s => s.forms.some(f => st(s).forms[f])).length;
+  const forms = out.reduce((n, s) => n + s.forms.filter(f => st(s).forms[f]).length, 0);
+  const mastered = out.filter(s => st(s).m).length;
+  const pct = totalForms ? Math.round(forms / totalForms * 100) : 0;
+  const C2 = 2 * Math.PI * 52;
+  $('#spRing').innerHTML = `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="rg-bg"/><circle cx="60" cy="60" r="52" class="rg-fg" stroke-dasharray="${C2.toFixed(1)}" stroke-dashoffset="${(C2 * (1 - pct / 100)).toFixed(1)}" transform="rotate(-90 60 60)"/></svg><div class="rg-txt"><b>${pct}%</b><span>collected</span></div>`;
   $('#spStats').innerHTML = [['Sprites', found, out.length], ['Forms', forms, totalForms], ['Mastered', mastered, out.length]].map(([l, n, d]) =>
-    `<div class="sp-stat"><b>${n}<small>/${d}</small></b><span>${l}</span><div class="prog" role="progressbar" aria-label="${l}" aria-valuemin="0" aria-valuemax="${d}" aria-valuenow="${n}"><i style="width:${pct(n, d)}%"></i></div></div>`).join('');
+    `<div class="sp-stat"><b>${n}<small>/${d}</small></b><span>${l}</span></div>`).join('');
 
   const mm = curated().filter(e => e.kind === 'sprite-bonus' && dayKey(e.start) >= today).sort((a, b) => a.start - b.start)[0];
   const nextVar = VARIANTS.filter(v => !variantOut(v)).sort((a, b) => a.since.localeCompare(b.since))[0];
-  const nextSprite = soon[0];
-  const nextUp = [nextSprite && { label: nextSprite.name, d: nextSprite.released }, nextVar && { label: `${nextVar.name} variant`, d: parseLocal(nextVar.since) }].filter(Boolean).sort((a, b) => a.d - b.d)[0];
+  const nextUp = [soon[0] && { label: soon[0].name, d: soon[0].released }, nextVar && { label: `${nextVar.name} variant`, d: parseLocal(nextVar.since) }].filter(Boolean).sort((a, b) => a.d - b.d)[0];
   $('#spNext').innerHTML = [
-    mm ? (dayKey(mm.start) === today ? '<b>Mastery Monday is today</b>: 2x Sprite XP and Sprite Dust' : `Next Mastery Monday: <b>${esc(fmtDay(mm.start))}, ${esc(fmtTime(mm.start))}</b> (2x Sprite XP and Dust)`) : '',
-    nextUp ? `Next from Epic: <b>${esc(nextUp.label)}</b>, ${esc(fmtDay(nextUp.d))}` : 'Nothing new announced by Epic yet',
-  ].filter(Boolean).join(' · ');
+    mm ? (dayKey(mm.start) === today ? '<span class="pill pill-live">Mastery Monday today</span> 2x Sprite XP and Dust' : `<span class="pill">Mastery Monday</span> ${esc(fmtDay(mm.start))}, ${esc(fmtTime(mm.start))}`) : '',
+    nextUp ? `<span class="pill">Next from Epic</span> ${esc(nextUp.label)}, ${esc(fmtDay(nextUp.d))}` : '',
+  ].filter(Boolean).map(x => `<span class="sp-next-i">${x}</span>`).join('');
 
-  const st = s => spState(s.name);
-  const keep = s => spFilter === 'all'
+  const q = spQuery.trim().toLowerCase();
+  const keep = s => (!q || `${s.name} ${s.ability || ''}`.toLowerCase().includes(q)) && (spFilter === 'all'
     || (spFilter === 'todo' && !s.forms.some(f => st(s).forms[f]))
     || (spFilter === 'forms' && s.forms.some(f => st(s).forms[f]) && s.forms.some(f => !st(s).forms[f]))
-    || (spFilter === 'mastered' && st(s).m);
-  const grid = list => `<div class="sp-grid">${list.map(spCard).join('')}</div>`;
-  const section = (title, list, note) => list.length ? `<h2 class="sp-h">${title} <small>${list.length}</small></h2>${note ? `<p class="hint">${note}</p>` : ''}${grid(list)}` : '';
-  const newOnes = out.filter(s => s.status !== 'returning').filter(keep), back = out.filter(s => s.status === 'returning').filter(keep);
-  const guide = `<h2 class="sp-h">Variant types</h2><div class="sp-vgrid">${VARIANTS.map(v => `<div class="sp-vt${variantOut(v) ? '' : ' is-soon'}">
-      <p class="sp-vt-h"><b>${esc(v.name)}</b><span>${variantOut(v) ? 'Since ' + esc(fmtDay(parseLocal(v.since))) : 'Arrives ' + esc(fmtDay(parseLocal(v.since)))}</span></p>
-      <p>${esc(v.ability || '')}</p>${v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">Epic notes</a>` : ''}</div>`).join('')}</div>
-    <p class="hint">Infinite forms come with this season's new Sprites; Unvaulted forms with returning ones. Epic hasn't said which Sprites get a Frozen form yet, so it's added to Sprites once Epic does.</p>`;
-  let html = section('New this season', newOnes) + section('Returning', back, 'Epic says returning Sprites come back with their older variants too, but doesn\'t list which, so each one tracks its Standard and Unvaulted forms.') + (spFilter === 'all' ? section('Coming soon', soon) + guide : '');
-  if (!newOnes.length && !back.length && spFilter !== 'all') html = `<p class="empty sp-empty">${{ todo: 'You\'ve found every Sprite out so far.', forms: 'No partly collected Sprites: each one is either complete or still to find.', mastered: 'Nothing mastered yet. Tap Mastered on a Sprite to track it.' }[spFilter]}</p>`;
+    || (spFilter === 'mastered' && st(s).m));
+  const group = (title, list, note) => {
+    const shown = list.filter(keep); if (!shown.length) return '';
+    const f = list.reduce((n, s) => n + s.forms.filter(x => st(s).forms[x]).length, 0), t = list.reduce((n, s) => n + s.forms.length, 0);
+    return `<section class="sp-group"><div class="sp-gh"><h2>${title}</h2><span>${f}/${t} forms</span><div class="sp-gbar"><i style="width:${t ? f / t * 100 : 0}%"></i></div></div>${note ? `<p class="hint">${note}</p>` : ''}<div class="sp-grid">${shown.map(spCard).join('')}</div></section>`;
+  };
+  const guide = `<section class="sp-group"><div class="sp-gh"><h2>Variant types</h2></div><div class="sp-vgrid">${VARIANTS.map(v => `<div class="vt f-${esc(v.name.toLowerCase())}${variantOut(v) ? '' : ' is-soon'}">
+      <span class="vt-ic">${formIcon(v.name)}</span><div><p class="vt-h"><b>${esc(v.name)}</b><span>${variantOut(v) ? 'Since ' + esc(fmtDay(parseLocal(v.since))) : 'Arrives ' + esc(fmtDay(parseLocal(v.since)))}</span></p>
+      <p>${esc(v.ability || '')}</p>${v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">Epic notes</a>` : ''}</div></div>`).join('')}</div>
+      <p class="hint">Infinite forms come with this season's new Sprites and Unvaulted forms with returning ones. Epic hasn't said which Sprites get a Frozen form; they'll be added when it does.</p></section>`;
+  let html = group('New this season', out.filter(s => s.status !== 'returning'))
+    + group('Returning', out.filter(s => s.status === 'returning'), 'Epic says these come back with their older variants too, but doesn\'t list which, so each tracks its Standard and Unvaulted forms.')
+    + group('Coming soon', soon)
+    + (spFilter === 'all' && !q ? guide : '');
+  if (!html.replace(guide, '')) html = `<p class="sp-empty">${q ? `No Sprites match "${esc(spQuery)}".` : { todo: 'You\'ve found every Sprite out so far.', forms: 'No partly collected Sprites: each one is either complete or still to find.', mastered: 'Nothing mastered yet. Tap "Mark mastered" on a Sprite.' }[spFilter] || ''}</p>` + (spFilter === 'all' && !q ? guide : '');
   $('#spBody').innerHTML = html;
   $('#spFilter').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === spFilter)));
   $('#spCode').value = 'JT1:' + btoa(unescape(encodeURIComponent(JSON.stringify(spProgress))));
 }
+$('#spSearch').addEventListener('input', e => { spQuery = e.target.value; renderSprites(); });
 
 $('#spBody').addEventListener('click', e => {
   const b = e.target.closest('[data-sp]'); if (!b) return;

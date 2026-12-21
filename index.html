@@ -95,29 +95,38 @@
 </main>
 </div>
 
-<main id="view-sprites" class="wrap sp" hidden>
-  <section class="sp-head">
-    <div>
-      <h1>Sprite tracker</h1>
-      <p class="sp-src">Fortnite Infinite, Season 1. Only Sprites confirmed in Epic's official update notes.</p>
+<main id="view-sprites" class="sp" hidden>
+  <section class="sp-hero">
+    <div class="wrap sp-hero-in">
+      <div class="sp-ring" id="spRing" aria-hidden="true"></div>
+      <div class="sp-hero-txt">
+        <p class="sp-season">Fortnite Infinite · Season 1</p>
+        <h1>Sprite tracker</h1>
+        <div class="sp-stats" id="spStats"></div>
+        <p class="sp-next" id="spNext"></p>
+      </div>
     </div>
-    <div class="sp-stats" id="spStats"></div>
   </section>
-  <p class="sp-next" id="spNext"></p>
-  <div class="sp-filter" role="group" aria-label="Show Sprites" id="spFilter">
-    <button type="button" data-f="all" aria-pressed="true">All</button>
-    <button type="button" data-f="todo" aria-pressed="false">To find</button>
-    <button type="button" data-f="forms" aria-pressed="false">Missing forms</button>
-    <button type="button" data-f="mastered" aria-pressed="false">Mastered</button>
+  <div class="wrap sp-main">
+    <div class="sp-bar">
+      <div class="sp-filter" role="group" aria-label="Show Sprites" id="spFilter">
+        <button type="button" data-f="all" aria-pressed="true">All</button>
+        <button type="button" data-f="todo" aria-pressed="false">To find</button>
+        <button type="button" data-f="forms" aria-pressed="false">Missing forms</button>
+        <button type="button" data-f="mastered" aria-pressed="false">Mastered</button>
+      </div>
+      <label class="sp-search"><span class="sr">Search Sprites</span><input id="spSearch" type="search" placeholder="Search by name or ability" autocomplete="off"></label>
+    </div>
+    <div id="spBody"></div>
+    <details class="card sp-move">
+      <summary>Move your progress to another device</summary>
+      <p class="hint">Your checkmarks are saved on this device. To bring them to your phone or computer, copy this code there and paste it below.</p>
+      <div class="sp-move-row"><input id="spCode" readonly aria-label="Your progress code"><button type="button" id="spCopy">Copy code</button></div>
+      <form id="spImport" class="sp-move-row"><input id="spPaste" placeholder="Paste a progress code" aria-label="Paste a progress code" autocomplete="off"><button type="submit">Load</button></form>
+      <p class="hint" id="spMsg" role="status"></p>
+    </details>
+    <p class="sp-foot">Only Sprites and variants confirmed in Epic's official update notes. Sprite pictures are original illustrations, not Epic's artwork.</p>
   </div>
-  <div id="spBody"></div>
-  <details class="card sp-move">
-    <summary>Move your progress to another device</summary>
-    <p class="hint">Your checkmarks are saved on this device. To bring them to your phone or computer, copy this code there and paste it below.</p>
-    <div class="sp-move-row"><input id="spCode" readonly aria-label="Your progress code"><button type="button" id="spCopy">Copy code</button></div>
-    <form id="spImport" class="sp-move-row"><input id="spPaste" placeholder="Paste a progress code" aria-label="Paste a progress code" autocomplete="off"><button type="submit">Load</button></form>
-    <p class="hint" id="spMsg" role="status"></p>
-  </details>
 </main>
 
 <footer class="foot">
