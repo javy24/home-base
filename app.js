@@ -552,6 +552,15 @@ const FORM_ICON = {
 const formIcon = f => `<svg viewBox="0 0 24 24" aria-hidden="true" class="fi">${FORM_ICON[f] || FORM_ICON.Standard}</svg>`;
 
 const fmtShort = d => d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+// Official Sprite art saved in assets/sprites/ (listed in its manifest). Sprites without it keep their illustration.
+let SP_IMG = {};
+fetch('assets/sprites/manifest.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(m => {
+  if (!m || !m.sprites) return;
+  Object.entries(m.sprites).forEach(([n, e]) => { if (e && e.forms) SP_IMG[n] = e.forms; });
+  if (location.hash === '#sprites') renderSprites();
+}).catch(() => {});
+const spImgFile = f => /^[a-z0-9-]+\.(png|jpe?g|webp)$/.test(f || '') ? 'assets/sprites/' + f : '';
+
 function spCard(s) {
   const st = spState(s.name), have = s.forms.filter(f => st.forms[f]).length, any = have > 0, all = have === s.forms.length;
   const cls = ['sc', any ? 'is-have' : '', all ? 'is-complete' : '', st.m ? 'is-mastered' : '', s.out ? '' : 'is-soon'].filter(Boolean).join(' ');
@@ -561,7 +570,10 @@ function spCard(s) {
     <div class="sc-art">
       <span class="sc-tag ${s.status === 'returning' ? 'is-ret' : ''}">${s.status === 'returning' ? 'Returning' : 'New'}</span>
       ${st.m ? '<span class="sc-crown" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></span>' : ''}
-      ${spriteArt(s, halo)}
+      ${(() => {
+        const forms = SP_IMG[s.name] || {}, pick = (halo && forms.Infinite) || forms.Standard, src = pick && spImgFile(pick.file);
+        return src ? `<div class="sc-photo${halo ? ' has-halo' : ''}"><img src="${esc(src)}" alt="${esc(s.name)} Sprite" loading="lazy" width="512" height="512"></div>` : spriteArt(s, halo);
+      })()}
     </div>
     <div class="sc-body">
       <div class="sc-head"><h3>${esc(s.name)}</h3><span class="sc-status">${esc(status)}</span></div>
