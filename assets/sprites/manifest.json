@@ -1,6 +1,6 @@
 {
   "source": "Fortnite Wiki (fortnite.fandom.com), Epic Games in-game art",
-  "fetched": "2026-12-21T06:52:56.523Z",
+  "fetched": "2026-12-21T06:58:49.721Z",
   "sprites": {
     "Fin": {
       "name": "Fin",
@@ -576,5 +576,21 @@
         "File:Glitchy Kitty - Emoticon - Fortnite.png"
       ]
     }
-  }
+  },
+  "epic": [
+    {
+      "url": "https://communities.epicgames.com/thread/v44-00-fortnite-infinite-update-notes/iN80",
+      "status": 200,
+      "bytes": 174707,
+      "images": 18,
+      "withSprites": []
+    },
+    {
+      "url": "https://communities.epicgames.com/thread/v44-10-fortnite-battle-royale-update-notes/cnLF",
+      "status": 200,
+      "bytes": 160776,
+      "images": 18,
+      "withSprites": []
+    }
+  ]
 }
