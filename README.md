@@ -42,6 +42,19 @@ The live feeds only describe what's happening now; they drop events once they're
 
 `sources.js` holds the feed code used by both the page and the job, so they always agree.
 
+## Checks and tests
+
+Everything that changes the site is checked first:
+
+- `node scripts/validate.cjs` validates `config.js` (required fields, real dates, end after start, safe links,
+  weekly repeats that cross daylight saving must use `zone`) and the saved data. The data job runs it before saving.
+- `node --test tests/*.test.cjs`: unit tests for the feed code, history merging, time zones and validation.
+- `node tests/smoke.cjs`: loads the real page in a browser with every outside feed blocked and checks that it still
+  works, survives a broken config entry, and doesn't bring back cancelled events. Needs Playwright.
+- `.github/workflows/checks.yml` runs all three on every push, including the scheduled refresher's.
+
+The page itself skips invalid events and draws each section separately, so one bad entry or card can't blank it.
+
 ## Putting it on a domain
 
 Any static host works: drop this folder on Cloudflare Pages, Netlify, Vercel or GitHub Pages,
