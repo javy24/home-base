@@ -73,6 +73,8 @@ const VARIANT_PREFIX = /^File:(Galaxy|Gummy|Gold|Holofoil|Quack|Cube|Gem|Frozen|
     try {
       // Everything the wiki has that starts with the Sprite's name, or a variant prefix + name.
       const pre = [...new Set([...(await prefix(`${name} Sprite`)), ...(await prefix(`Infinite ${name}`))])];
+      // For review: anything at all starting with the name, and full-text hits mentioning it with "Sprite".
+      entry.wide = [...new Set([...(await prefix(name)), ...(await search(`"${name}" Sprite`))])].filter(t => t.toLowerCase().includes(name.toLowerCase())).slice(0, 40);
       entry.available = pre;
       for (const want of ['Standard', 'Infinite']) {
         const forced = overrides[want === 'Standard' ? name : `${name} (${want})`];
