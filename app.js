@@ -195,6 +195,17 @@ async function doLoadAll() {
 /* ---------- rendering ---------- */
 const visible = () => S.events.filter(e => isOn(e.cat));
 const color = c => (CATS[c] || CATS.mine).color;
+// Darker shade of a category color for white label text: same hue, darkened until it reaches 4.5:1 (WCAG AA).
+const labelCache = {};
+function labelColor(c) {
+  const hex = color(c);
+  if (labelCache[hex]) return labelCache[hex];
+  const lin = v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  const ratio = rgb => 1.05 / (0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]) + 0.05);
+  let rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  for (let k = 0; k < 40 && ratio(rgb) < 4.6; k++) rgb = rgb.map(v => Math.round(v * 0.96));
+  return (labelCache[hex] = '#' + rgb.map(v => v.toString(16).padStart(2, '0')).join(''));
+}
 const catName = c => (CATS[c] || CATS.mine).name;
 
 function upcoming() {
@@ -288,7 +299,7 @@ function renderCal() {
     const cats = [...new Set(evs.map(e => e.cat))];
     html += `<button type="button" class="cell${d.getMonth() !== m.getMonth() ? ' out' : ''}${k === today ? ' today' : ''}${k === S.sel ? ' sel' : ''}" data-k="${k}" aria-label="${esc(fmtLong(d))}, ${evs.length} event${evs.length === 1 ? '' : 's'}">`
       + `<span class="n">${d.getDate()}</span>`
-      + sorted.slice(0, 2).map(e => `<span class="mini" style="background:${color(e.cat)}">${favOf(e) ? '★ ' : ''}${esc(e.title)}</span>`).join('')
+      + sorted.slice(0, 2).map(e => `<span class="mini" style="background:${labelColor(e.cat)}">${favOf(e) ? '★ ' : ''}${esc(e.title)}</span>`).join('')
       + (evs.length > 2 ? `<span class="more">+${evs.length - 2} more</span>` : '')
       + `<span class="dots">${cats.slice(0, 4).map(c => `<i style="background:${color(c)}"></i>`).join('')}</span></button>`;
   }
