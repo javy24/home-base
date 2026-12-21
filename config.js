@@ -32,6 +32,13 @@ window.HB_CONFIG = {
     mine:     { name: 'My events',        color: '#64748B', on: true },
   },
 
+  // Fortnite Sprite variant types, as Epic describes them. Sprites list their variants by these names.
+  spriteVariants: [
+    { name: 'Infinite', since: '2026-12-05', ability: 'Gain Sprite Dust every few seconds while in Infinite POIs', url: 'https://communities.epicgames.com/thread/v44-00-fortnite-infinite-update-notes/iN80' },
+    { name: 'Unvaulted', since: '2026-12-05', ability: 'Gain Sprite XP slightly faster while a returning Sprite is equipped', url: 'https://communities.epicgames.com/thread/v44-00-fortnite-infinite-update-notes/iN80' },
+    { name: 'Frozen', since: '2026-12-24', ability: 'Increases the chance of finding legendary loot in every Chest you open', url: 'https://communities.epicgames.com/thread/v44-10-fortnite-battle-royale-update-notes/cnLF' },
+  ],
+
   // Events the live feeds don't cover.
   //   date / end: 'YYYY-MM-DD' (all day), 'YYYY-MM-DDTHH:MM' (your local time),
   //               or with a time zone, e.g. '2026-12-12T14:00-05:00' (Eastern; -06:00 is Central).
@@ -58,32 +65,44 @@ window.HB_CONFIG = {
       sub: 'Second session, same boost', url: 'https://communities.epicgames.com/thread/v44-10-fortnite-battle-royale-update-notes/cnLF' },
     { cat: 'fortnite', title: 'Palworld collab', date: '2026-12-17T19:00-05:00',
       sub: 'Depresso outfit and emote in the Item Shop at the 7 PM ET reset (Epic announced it on X, Dec 10)', url: 'https://beebom.com/fortnite-palworld-crossover-free-depresso-skin/' },
-    // Fortnite Sprites. kind: 'sprites' entries show in the Sprites section of the Fortnite card with their details.
-    // Only Sprites confirmed by Epic (patch notes, fortnite.com, @Fortnite / @FortniteStatus). No leaks or fan-site reports.
-    // sprites: name, rarity (if Epic gives it), what it does, and status: 'new' or 'returning'.
-    // Add variant: true for a variant (like Frozen) rather than a new Sprite. The Sprites tab is built from these entries.
-    { cat: 'fortnite', kind: 'sprites', title: 'Season launch: new Sprites', date: '2026-12-05',
+    // Fortnite Sprites. kind: 'sprites' entries are Sprite release days; the Sprites tab and the Fortnite card are built from them.
+    // Only what Epic confirms (update notes on communities.epicgames.com, fortnite.com, @Fortnite / @FortniteStatus).
+    // sprites: name, ability (Epic's wording), status: 'new' or 'returning', variants: forms besides the standard one,
+    //          by name from spriteVariants (top of this file). rarity only if Epic gives it.
+    { cat: 'fortnite', kind: 'sprites', title: 'Season launch: 9 new Sprites, 3 returning', date: '2026-12-05',
       sub: "From Epic's official v44.00 update notes", url: 'https://communities.epicgames.com/thread/v44-00-fortnite-infinite-update-notes/iN80',
       sprites: [
-        { name: 'Fin', ability: 'Once maxed, lets an Infinite equip two Infinite-rarity items. Eliminating other Infinites levels it up', status: 'new' },
-        { name: 'Nox', ability: 'Shorter cooldown and recharge times', status: 'new' },
-        { name: 'Dirk', ability: 'Crouch for a few seconds to cloak for a set time', status: 'new' },
-        { name: 'Stitchup', ability: 'Healing items heal more', status: 'new' },
-        { name: 'Fixem', ability: 'Vehicles you ride get extra health and use fuel more slowly', status: 'new' },
+        { name: 'Fin', ability: 'Once maxed, lets an Infinite equip two Infinite-rarity items. Eliminating other Infinites levels it up', status: 'new', variants: ['Infinite'] },
+        { name: 'Nox', ability: 'All cooldown and recharge times are reduced', status: 'new', variants: ['Infinite'] },
+        { name: 'Dirk', ability: 'Crouch for a few seconds to become cloaked', status: 'new', variants: ['Infinite'] },
+        { name: 'Stitchup', ability: 'Healing consumables heal more', status: 'new', variants: ['Infinite'] },
+        { name: 'Fixem', ability: 'Vehicles you ride have extra Health and use fuel more slowly', status: 'new', variants: ['Infinite'] },
+        { name: 'Maddival', ability: 'Spawn a Shield Bubble Jr. when your Shield breaks', status: 'new', variants: ['Infinite'] },
+        { name: 'Specks', ability: 'Sprites in your inventory gain a percentage of the Sprite XP you earn', status: 'new', variants: ['Infinite'] },
+        { name: 'Burdie', ability: 'Nearby squadmates get a portion of any healing consumable you use', status: 'new', variants: ['Infinite'] },
+        { name: 'Durrry', ability: 'Find food when looting containers, and food heals you more', status: 'new', variants: ['Infinite'] },
+        { name: 'Water', ability: 'Restores Shield while you are in water', status: 'returning', variants: ['Unvaulted'] },
+        { name: 'Ghost', ability: 'Temporary cloak after you reload', status: 'returning', variants: ['Unvaulted'] },
+        { name: 'Peeky Peely', ability: 'Marks nearby rare Sprites and enemies carrying them, but also reveals your location', status: 'returning', variants: ['Unvaulted'] },
       ] },
-    { cat: 'fortnite', kind: 'sprites', title: 'Winterfest update: new Sprites', date: '2026-12-17',
-      sub: "From Epic's official v44.10 update notes (Infinite variants of each too)", url: 'https://communities.epicgames.com/thread/v44-10-fortnite-battle-royale-update-notes/cnLF',
+    { cat: 'fortnite', kind: 'sprites', title: 'Sprites return: Air, Seven, Aura, Zero Point', date: '2026-12-12',
+      sub: "Epic's v44.00 update notes; back with their variants (Infinite Hours, Dec 12)", url: 'https://communities.epicgames.com/thread/v44-00-fortnite-infinite-update-notes/iN80',
       sprites: [
-        { name: 'Pepp', ability: 'Gain the Spicy Pepper effect and sprint faster', status: 'new' },
-        { name: 'Chiri', ability: 'Get back up faster and revive teammates quicker', status: 'new' },
-        { name: 'Snowbud', ability: 'Faster sliding', status: 'new' },
-        { name: 'Glitch', ability: 'Upgrades a random item in your inventory each time it levels up', status: 'new' },
+        { name: 'Air', ability: 'Move faster and jump higher while sprinting. No fall damage', status: 'returning', variants: ['Unvaulted'] },
+        { name: 'Seven', ability: 'Enemy footsteps are revealed to your squad', status: 'returning', variants: ['Unvaulted'] },
+        { name: 'Aura', ability: 'Gain a Shock Rock charge after dealing enough damage', status: 'returning', variants: ['Unvaulted'] },
+        { name: 'Zero Point', ability: 'Creates a Shield Bubble Jr. when you heal yourself', status: 'returning', variants: ['Unvaulted'] },
       ] },
-    { cat: 'fortnite', kind: 'sprites', title: 'Frozen Sprite Variant', date: '2026-12-24',
-      sub: "Announced in Epic's v44.10 update notes", url: 'https://communities.epicgames.com/thread/v44-10-fortnite-battle-royale-update-notes/cnLF',
+    { cat: 'fortnite', kind: 'sprites', title: 'Winterfest update: 4 new Sprites', date: '2026-12-17',
+      sub: "From Epic's official v44.10 update notes (with Infinite variants)", url: 'https://communities.epicgames.com/thread/v44-10-fortnite-battle-royale-update-notes/cnLF',
       sprites: [
-        { name: 'Frozen variant', variant: true, ability: 'Increases the chance of finding legendary loot in every Chest you open', status: 'new' },
+        { name: 'Pepp', ability: 'Gain the Spicy Pepper effect and sprint faster', status: 'new', variants: ['Infinite'] },
+        { name: 'Chiri', ability: 'Get back up faster and revive teammates quicker', status: 'new', variants: ['Infinite'] },
+        { name: 'Snowbud', ability: 'Faster sliding', status: 'new', variants: ['Infinite'] },
+        { name: 'Glitch', ability: 'Upgrades a random item in your inventory each time it levels up', status: 'new', variants: ['Infinite'] },
       ] },
+    { cat: 'fortnite', kind: 'sprites', title: 'Frozen Sprite variant arrives', date: '2026-12-24',
+      sub: "Announced in Epic's v44.10 update notes. Epic hasn't said which Sprites get a Frozen form", url: 'https://communities.epicgames.com/thread/v44-10-fortnite-battle-royale-update-notes/cnLF' },
     // Epic: "every Monday from 9 AM ET, earn 2x Sprite XP and 2x Sprite Dust all day long". Epic hasn't said when it ends,
     // so this only runs a few weeks ahead; the refresher extends it while Epic keeps running it.
     { cat: 'fortnite', kind: 'sprite-bonus', title: 'Mastery Monday', date: '2026-12-07T09:00', zone: 'America/New_York', repeat: 'weekly', until: '2027-01-11',

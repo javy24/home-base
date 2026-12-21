@@ -40,6 +40,23 @@ const ids = new Set();
   ids.add(key);
 });
 
+// Sprite variant types and the variants each Sprite lists
+const variantNames = new Set();
+(C.spriteVariants || []).forEach((v, i) => {
+  if (!v || typeof v.name !== 'string' || !v.name.trim()) errors.push(`spriteVariants ${i + 1}: missing name`);
+  else variantNames.add(v.name);
+  if (v && (typeof v.since !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v.since))) errors.push(`spriteVariants ${i + 1}: since must be YYYY-MM-DD`);
+  if (v && v.url !== undefined && !HB.safeUrl(v.url)) errors.push(`spriteVariants ${i + 1}: url must start with http(s)://`);
+});
+const spriteNames = new Map();
+(C.events || []).filter(e => e && e.kind === 'sprites' && Array.isArray(e.sprites)).forEach(e => e.sprites.forEach(sp => {
+  if (!sp) return;
+  if (sp.variants !== undefined && (!Array.isArray(sp.variants) || sp.variants.some(v => !variantNames.has(v))))
+    errors.push(`Sprite ${sp.name}: variants must be names from spriteVariants (${[...variantNames].join(', ')})`);
+  if (spriteNames.has(sp.name) && sp.status !== 'returning') warnings.push(`Sprite ${sp.name} is listed twice; later listings should be status 'returning'`);
+  spriteNames.set(sp.name, true);
+}));
+
 // data/events.json (written by the GitHub job)
 const dataFile = path.join(ROOT, 'data', 'events.json');
 if (fs.existsSync(dataFile)) {

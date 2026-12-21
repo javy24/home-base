@@ -34,9 +34,10 @@ its panel shows a message and the rest keeps working.
 
 ## Sprites tab
 
-`#sprites` (the Sprites tab) tracks Fortnite Sprites: which you've found and mastered, what's coming next, and the next
-Mastery Monday. It's built only from the `kind: 'sprites'` entries in `config.js` (Epic-confirmed); add `variant: true`
-for variants. Checkmarks are saved on each device; "Move your progress to another device" copies them over with a code.
+`#sprites` (the Sprites tab) tracks Fortnite Sprites: each Sprite's forms (Standard plus its variants such as Infinite or
+Unvaulted), which you've mastered, what's coming next, and the next Mastery Monday. It's built only from the
+`kind: 'sprites'` entries and `spriteVariants` in `config.js` (Epic-confirmed). Checkmarks are saved on each device;
+"Move your progress to another device" copies them over with a code.
 
 ## Saved data and history
 

@@ -80,12 +80,16 @@ async function open(browser, server, { viewport = { width: 1360, height: 900 }, 
     const { page, errors, ctx } = await open(browser, server);
     await page.goto(page.url().replace(/#.*$/, '') + '#sprites'); await page.waitForTimeout(500);
     check(await page.$eval('#view-home', e => e.hidden) && !(await page.$eval('#view-sprites', e => e.hidden)), 'sprites tab: #sprites shows the tracker');
-    const cards = await page.$$eval('.sp-card [data-k="f"]', x => x.length);
+    const cards = await page.$$eval('.sp-card [data-k="m"]', x => x.length);
     check(cards > 0, `sprites tab: ${cards} Sprites to track`);
+    check(await page.$$eval('.sp-card [data-form]:not([data-form="Standard"])', x => x.length) > 0, 'sprites tab: variant forms (Infinite / Unvaulted) are trackable');
     const first = await page.$eval('.sp-card [data-k="m"]', b => b.dataset.sp);
     await page.click(`[data-sp="${first}"][data-k="m"]`);
+    const variant = await page.$eval(`[data-sp="${first}"][data-form]:not([data-form="Standard"])`, b => b.dataset.form).catch(() => null);
+    if (variant) await page.click(`[data-sp="${first}"][data-form="${variant}"]`);
     await page.reload(); await page.waitForTimeout(500);
-    check(await page.$eval(`[data-sp="${first}"][data-k="f"]`, b => b.getAttribute('aria-pressed')) === 'true', 'sprites tab: Mastered also marks Found and survives a reload');
+    check(await page.$eval(`[data-sp="${first}"][data-form="Standard"]`, b => b.getAttribute('aria-pressed')) === 'true', 'sprites tab: Mastered also marks the Sprite as found and survives a reload');
+    if (variant) check(await page.$eval(`[data-sp="${first}"][data-form="${variant}"]`, b => b.getAttribute('aria-pressed')) === 'true', `sprites tab: ${variant} form check-off survives a reload`);
     check(errors.length === 0, 'sprites tab: no script errors');
     await ctx.close();
   }

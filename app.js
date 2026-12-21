@@ -453,66 +453,92 @@ function render() {
 }
 
 /* ---------- Sprites tab ---------- */
-// Built only from kind: 'sprites' entries in config.js (Epic-confirmed). Progress is saved on this device.
+// Built only from kind: 'sprites' entries and spriteVariants in config.js (Epic-confirmed). Progress is saved on this device:
+// { [sprite]: { forms: { Standard: 1, Infinite: 1, ... }, m: 1 } }
 const SP_KEY = 'hb:sprites';
-let spProgress = load(SP_KEY, {});
+const VARIANTS = C.spriteVariants || [];
+const spNorm = raw => {
+  const out = {};
+  Object.entries(raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}).forEach(([k, v]) => {
+    if (typeof k !== 'string' || k.length > 60 || !v || typeof v !== 'object') return;
+    const forms = {};
+    if (v.forms && typeof v.forms === 'object') Object.keys(v.forms).forEach(f => { if (v.forms[f] && f.length < 30) forms[f] = 1; });
+    if (v.f && !Object.keys(forms).length) forms.Standard = 1; // progress saved before forms existed
+    if (v.m && !Object.keys(forms).length) forms.Standard = 1;
+    if (Object.keys(forms).length || v.m) out[k] = { forms, m: v.m ? 1 : 0 };
+  });
+  return out;
+};
+let spProgress = spNorm(load(SP_KEY, {}));
 let spFilter = 'all';
-const spState = name => spProgress[name] || {};
+const spState = name => spProgress[name] || { forms: {}, m: 0 };
+const variantOut = v => !v.since || v.since <= dayKey(new Date());
 
 function spriteCatalog() {
   const today = dayKey(new Date()), byName = new Map();
   validEvents.filter(e => e.kind === 'sprites' && Array.isArray(e.sprites)).forEach(e => {
     const start = parseIn(e.date, e.zone);
     e.sprites.forEach(s => {
+      if (s.variant) return; // older entries that described a variant type as a Sprite
       const prev = byName.get(s.name);
-      const entry = { ...s, released: start, out: dayKey(start) <= today, url: e.url, drop: e.title, returns: prev ? prev.returns : [] };
-      if (!prev) byName.set(s.name, entry);
-      else if (s.status === 'returning') prev.returns.push(start);
+      if (prev) { if (s.status === 'returning' && start > prev.released) prev.returns.push(start); return; }
+      const forms = ['Standard', ...(s.variants || []).filter(n => VARIANTS.some(v => v.name === n && variantOut(v)))];
+      byName.set(s.name, { ...s, forms, released: start, out: dayKey(start) <= today, url: e.url, returns: [] });
     });
   });
   return [...byName.values()].sort((a, b) => a.released - b.released || a.name.localeCompare(b.name));
 }
 
 function spCard(s) {
-  const st = spState(s.name);
-  const cls = ['sp-card', st.f ? 'is-found' : '', st.m ? 'is-mastered' : '', s.out ? '' : 'is-soon'].filter(Boolean).join(' ');
+  const st = spState(s.name), have = s.forms.filter(f => st.forms[f]).length, any = have > 0;
+  const cls = ['sp-card', any ? 'is-found' : '', st.m ? 'is-mastered' : '', s.out ? '' : 'is-soon'].filter(Boolean).join(' ');
   const when = s.out ? `Out since ${fmtDay(s.released)}` : `Arrives ${fmtDay(s.released)}`;
-  const btns = !s.out ? '' : `<div class="sp-btns">
-      <button type="button" data-sp="${esc(s.name)}" data-k="f" aria-pressed="${!!st.f}">${st.f ? '✓ Found' : 'Found'}</button>
-      ${s.variant ? '' : `<button type="button" data-sp="${esc(s.name)}" data-k="m" aria-pressed="${!!st.m}">${st.m ? '✓ Mastered' : 'Mastered'}</button>`}
-    </div>`;
+  const forms = !s.out ? '' : `<p class="sp-lbl">Forms you have <span>${have}/${s.forms.length}</span></p>
+    <div class="sp-forms" role="group" aria-label="Forms of ${esc(s.name)} you have">${s.forms.map(f =>
+      `<button type="button" data-sp="${esc(s.name)}" data-form="${esc(f)}" aria-pressed="${!!st.forms[f]}">${st.forms[f] ? '✓ ' : ''}${esc(f)}</button>`).join('')}</div>
+    <button type="button" class="sp-master" data-sp="${esc(s.name)}" data-k="m" aria-pressed="${!!st.m}">${st.m ? '✓ Mastered' : 'Mastered'}</button>`;
   return `<article class="${cls}">
-    <div class="sp-top"><h3>${esc(s.name)}</h3>${s.rarity ? `<span class="rar r-${esc(String(s.rarity).toLowerCase())}">${esc(s.rarity)}</span>` : ''}</div>
+    <div class="sp-top"><h3>${esc(s.name)}</h3><span class="st">${s.status === 'returning' ? 'Returning' : 'New'}</span>${s.rarity ? `<span class="rar r-${esc(String(s.rarity).toLowerCase())}">${esc(s.rarity)}</span>` : ''}</div>
     ${s.ability ? `<p class="sp-ab">${esc(s.ability)}</p>` : ''}
     <p class="sp-when">${esc(when)}${s.returns.length ? ` · returned ${esc(s.returns.map(fmtDay).join(', '))}` : ''}${s.url ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">Epic notes</a>` : ''}</p>
-    ${btns}
+    ${forms}
   </article>`;
 }
 
 function renderSprites() {
-  const all = spriteCatalog();
-  const sprites = all.filter(s => !s.variant), variants = all.filter(s => s.variant);
-  const out = sprites.filter(s => s.out), soon = all.filter(s => !s.out);
-  const found = out.filter(s => spState(s.name).f).length, mastered = out.filter(s => spState(s.name).m).length;
+  const all = spriteCatalog(), today = dayKey(new Date());
+  const out = all.filter(s => s.out), soon = all.filter(s => !s.out);
+  const totalForms = out.reduce((n, s) => n + s.forms.length, 0);
+  const found = out.filter(s => s.forms.some(f => spState(s.name).forms[f])).length;
+  const forms = out.reduce((n, s) => n + s.forms.filter(f => spState(s.name).forms[f]).length, 0);
+  const mastered = out.filter(s => spState(s.name).m).length;
   const pct = (n, d) => d ? Math.round(n / d * 100) : 0;
-  $('#spStats').innerHTML = [['Found', found, out.length], ['Mastered', mastered, out.length]].map(([l, n, d]) =>
+  $('#spStats').innerHTML = [['Sprites', found, out.length], ['Forms', forms, totalForms], ['Mastered', mastered, out.length]].map(([l, n, d]) =>
     `<div class="sp-stat"><b>${n}<small>/${d}</small></b><span>${l}</span><div class="prog" role="progressbar" aria-label="${l}" aria-valuemin="0" aria-valuemax="${d}" aria-valuenow="${n}"><i style="width:${pct(n, d)}%"></i></div></div>`).join('');
 
-  const t = Date.now(), today = dayKey(new Date());
   const mm = curated().filter(e => e.kind === 'sprite-bonus' && dayKey(e.start) >= today).sort((a, b) => a.start - b.start)[0];
-  const nextDrop = soon[0];
+  const nextVar = VARIANTS.filter(v => !variantOut(v)).sort((a, b) => a.since.localeCompare(b.since))[0];
+  const nextSprite = soon[0];
+  const nextUp = [nextSprite && { label: nextSprite.name, d: nextSprite.released }, nextVar && { label: `${nextVar.name} variant`, d: parseLocal(nextVar.since) }].filter(Boolean).sort((a, b) => a.d - b.d)[0];
   $('#spNext').innerHTML = [
     mm ? (dayKey(mm.start) === today ? '<b>Mastery Monday is today</b>: 2x Sprite XP and Sprite Dust' : `Next Mastery Monday: <b>${esc(fmtDay(mm.start))}, ${esc(fmtTime(mm.start))}</b> (2x Sprite XP and Dust)`) : '',
-    nextDrop ? `Next from Epic: <b>${esc(nextDrop.name)}</b>, ${esc(fmtDay(nextDrop.released))}` : 'No upcoming Sprites announced by Epic yet',
+    nextUp ? `Next from Epic: <b>${esc(nextUp.label)}</b>, ${esc(fmtDay(nextUp.d))}` : 'Nothing new announced by Epic yet',
   ].filter(Boolean).join(' · ');
 
-  const keep = s => spFilter === 'all' || (spFilter === 'todo' && !spState(s.name).f) || (spFilter === 'found' && spState(s.name).f) || (spFilter === 'mastered' && spState(s.name).m);
-  const section = (title, list, note) => list.length ? `<h2 class="sp-h">${title}</h2>${note ? `<p class="hint">${note}</p>` : ''}<div class="sp-grid">${list.map(spCard).join('')}</div>` : '';
-  const shownOut = out.filter(keep), shownVar = variants.filter(s => s.out).filter(keep);
-  let html = section(`Out now <small>${shownOut.length}</small>`, shownOut)
-    + section('Variants', shownVar, 'Variants are tracked separately and don\'t count toward your total.')
-    + (spFilter === 'all' ? section('Coming soon', soon) : '');
-  if (!shownOut.length && !shownVar.length && spFilter !== 'all') html = `<p class="empty sp-empty">${spFilter === 'todo' ? 'You\'ve found every Sprite out so far.' : 'Nothing here yet. Tap Found or Mastered on a Sprite to track it.'}</p>`;
+  const st = s => spState(s.name);
+  const keep = s => spFilter === 'all'
+    || (spFilter === 'todo' && !s.forms.some(f => st(s).forms[f]))
+    || (spFilter === 'forms' && s.forms.some(f => st(s).forms[f]) && s.forms.some(f => !st(s).forms[f]))
+    || (spFilter === 'mastered' && st(s).m);
+  const grid = list => `<div class="sp-grid">${list.map(spCard).join('')}</div>`;
+  const section = (title, list, note) => list.length ? `<h2 class="sp-h">${title} <small>${list.length}</small></h2>${note ? `<p class="hint">${note}</p>` : ''}${grid(list)}` : '';
+  const newOnes = out.filter(s => s.status !== 'returning').filter(keep), back = out.filter(s => s.status === 'returning').filter(keep);
+  const guide = `<h2 class="sp-h">Variant types</h2><div class="sp-vgrid">${VARIANTS.map(v => `<div class="sp-vt${variantOut(v) ? '' : ' is-soon'}">
+      <p class="sp-vt-h"><b>${esc(v.name)}</b><span>${variantOut(v) ? 'Since ' + esc(fmtDay(parseLocal(v.since))) : 'Arrives ' + esc(fmtDay(parseLocal(v.since)))}</span></p>
+      <p>${esc(v.ability || '')}</p>${v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">Epic notes</a>` : ''}</div>`).join('')}</div>
+    <p class="hint">Infinite forms come with this season's new Sprites; Unvaulted forms with returning ones. Epic hasn't said which Sprites get a Frozen form yet, so it's added to Sprites once Epic does.</p>`;
+  let html = section('New this season', newOnes) + section('Returning', back, 'Epic says returning Sprites come back with their older variants too, but doesn\'t list which, so each one tracks its Standard and Unvaulted forms.') + (spFilter === 'all' ? section('Coming soon', soon) + guide : '');
+  if (!newOnes.length && !back.length && spFilter !== 'all') html = `<p class="empty sp-empty">${{ todo: 'You\'ve found every Sprite out so far.', forms: 'No partly collected Sprites: each one is either complete or still to find.', mastered: 'Nothing mastered yet. Tap Mastered on a Sprite to track it.' }[spFilter]}</p>`;
   $('#spBody').innerHTML = html;
   $('#spFilter').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === spFilter)));
   $('#spCode').value = 'JT1:' + btoa(unescape(encodeURIComponent(JSON.stringify(spProgress))));
@@ -520,12 +546,18 @@ function renderSprites() {
 
 $('#spBody').addEventListener('click', e => {
   const b = e.target.closest('[data-sp]'); if (!b) return;
-  const name = b.dataset.sp, st = { ...spState(name) };
-  if (b.dataset.k === 'f') { st.f = !st.f; if (!st.f) st.m = false; }
-  else { st.m = !st.m; if (st.m) st.f = true; }
-  if (st.f || st.m) spProgress[name] = { f: st.f ? 1 : 0, m: st.m ? 1 : 0 }; else delete spProgress[name];
+  const name = b.dataset.sp, cur = spState(name), st = { forms: { ...cur.forms }, m: cur.m };
+  if (b.dataset.form) {
+    if (st.forms[b.dataset.form]) delete st.forms[b.dataset.form]; else st.forms[b.dataset.form] = 1;
+    if (!Object.keys(st.forms).length) st.m = 0; // can't have mastered a Sprite you don't have
+  } else {
+    st.m = st.m ? 0 : 1;
+    if (st.m && !Object.keys(st.forms).length) st.forms.Standard = 1; // mastering means you have it
+  }
+  if (Object.keys(st.forms).length || st.m) spProgress[name] = st; else delete spProgress[name];
   save(SP_KEY, spProgress); renderSprites();
-  const again = document.querySelector(`[data-sp="${CSS.escape(name)}"][data-k="${b.dataset.k}"]`); if (again) again.focus();
+  const sel = b.dataset.form ? `[data-sp="${CSS.escape(name)}"][data-form="${CSS.escape(b.dataset.form)}"]` : `[data-sp="${CSS.escape(name)}"][data-k="m"]`;
+  const again = document.querySelector(sel); if (again) again.focus();
 });
 $('#spFilter').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; spFilter = b.dataset.f; renderSprites(); });
 $('#spCopy').addEventListener('click', async () => {
@@ -538,10 +570,7 @@ $('#spImport').addEventListener('submit', e => {
   try {
     const raw = $('#spPaste').value.trim();
     if (!raw.startsWith('JT1:')) throw new Error();
-    const data = JSON.parse(decodeURIComponent(escape(atob(raw.slice(4)))));
-    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error();
-    const clean = {};
-    Object.entries(data).forEach(([k, v]) => { if (typeof k === 'string' && k.length < 60 && v && typeof v === 'object') clean[k] = { f: v.f || v.m ? 1 : 0, m: v.m ? 1 : 0 }; });
+    const clean = spNorm(JSON.parse(decodeURIComponent(escape(atob(raw.slice(4))))));
     spProgress = clean; save(SP_KEY, spProgress); $('#spPaste').value = '';
     renderSprites(); $('#spMsg').textContent = `Loaded progress for ${Object.keys(clean).length} Sprites.`;
   } catch { $('#spMsg').textContent = "That code didn't work. Copy the whole code, starting with JT1:"; }
