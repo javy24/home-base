@@ -32,6 +32,12 @@ Then open http://localhost:8080.
 ESPN's endpoints are unofficial and could change or start blocking browsers. If a feed fails,
 its panel shows a message and the rest keeps working.
 
+## Sprites tab
+
+`#sprites` (the Sprites tab) tracks Fortnite Sprites: which you've found and mastered, what's coming next, and the next
+Mastery Monday. It's built only from the `kind: 'sprites'` entries in `config.js` (Epic-confirmed); add `variant: true`
+for variants. Checkmarks are saved on each device; "Move your progress to another device" copies them over with a code.
+
 ## Saved data and history
 
 The live feeds only describe what's happening now; they drop events once they're over. So the dashboard keeps its own memory:

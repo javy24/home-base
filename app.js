@@ -369,7 +369,7 @@ function spritesSection() {
     `<li><b>${esc(s.name)}</b>${s.rarity ? ` <span class="rar r-${esc(s.rarity.toLowerCase())}">${esc(s.rarity)}</span>` : ''}${s.status ? ` <span class="st st-${esc(s.status)}">${esc(tag[s.status] || s.status)}</span>` : ''}${s.ability ? `<small>${esc(s.ability)}</small>` : ''}</li>`).join('')}</ul>` : '';
   const head = e => `${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a>` : `<b>${esc(e.title)}</b>`}`;
   const whenTxt = e => (e.approx ? '≈ ' : '') + fmtDay(e.start) + (isAllDay(e) ? '' : ', ' + fmtTime(e.start));
-  let html = `<p class="sub">Sprites</p>`;
+  let html = `<p class="sub sp-link-row">Sprites <a href="#sprites">Open tracker</a></p>`;
   if (mm) html += `<p class="mm">${dayKey(mm.start) === today ? '<b>Mastery Monday today</b>' : `Next Mastery Monday: <b>${esc(fmtDay(mm.start))}, ${esc(fmtTime(mm.start))}</b>`} · 2x Sprite XP and Dust</p>`;
   html += next.map(e => `<div class="drop"><p class="drop-h">${head(e)}<time>${esc(whenTxt(e))}</time></p>${e.sub ? `<p class="empty">${esc(e.sub)}</p>` : ''}${list(e)}</div>`).join('');
   if (!next.length) html += '<p class="empty">No new Sprite drops announced yet.</p>';
@@ -452,6 +452,113 @@ function render() {
   }
 }
 
+/* ---------- Sprites tab ---------- */
+// Built only from kind: 'sprites' entries in config.js (Epic-confirmed). Progress is saved on this device.
+const SP_KEY = 'hb:sprites';
+let spProgress = load(SP_KEY, {});
+let spFilter = 'all';
+const spState = name => spProgress[name] || {};
+
+function spriteCatalog() {
+  const today = dayKey(new Date()), byName = new Map();
+  validEvents.filter(e => e.kind === 'sprites' && Array.isArray(e.sprites)).forEach(e => {
+    const start = parseIn(e.date, e.zone);
+    e.sprites.forEach(s => {
+      const prev = byName.get(s.name);
+      const entry = { ...s, released: start, out: dayKey(start) <= today, url: e.url, drop: e.title, returns: prev ? prev.returns : [] };
+      if (!prev) byName.set(s.name, entry);
+      else if (s.status === 'returning') prev.returns.push(start);
+    });
+  });
+  return [...byName.values()].sort((a, b) => a.released - b.released || a.name.localeCompare(b.name));
+}
+
+function spCard(s) {
+  const st = spState(s.name);
+  const cls = ['sp-card', st.f ? 'is-found' : '', st.m ? 'is-mastered' : '', s.out ? '' : 'is-soon'].filter(Boolean).join(' ');
+  const when = s.out ? `Out since ${fmtDay(s.released)}` : `Arrives ${fmtDay(s.released)}`;
+  const btns = !s.out ? '' : `<div class="sp-btns">
+      <button type="button" data-sp="${esc(s.name)}" data-k="f" aria-pressed="${!!st.f}">${st.f ? '✓ Found' : 'Found'}</button>
+      ${s.variant ? '' : `<button type="button" data-sp="${esc(s.name)}" data-k="m" aria-pressed="${!!st.m}">${st.m ? '✓ Mastered' : 'Mastered'}</button>`}
+    </div>`;
+  return `<article class="${cls}">
+    <div class="sp-top"><h3>${esc(s.name)}</h3>${s.rarity ? `<span class="rar r-${esc(String(s.rarity).toLowerCase())}">${esc(s.rarity)}</span>` : ''}</div>
+    ${s.ability ? `<p class="sp-ab">${esc(s.ability)}</p>` : ''}
+    <p class="sp-when">${esc(when)}${s.returns.length ? ` · returned ${esc(s.returns.map(fmtDay).join(', '))}` : ''}${s.url ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">Epic notes</a>` : ''}</p>
+    ${btns}
+  </article>`;
+}
+
+function renderSprites() {
+  const all = spriteCatalog();
+  const sprites = all.filter(s => !s.variant), variants = all.filter(s => s.variant);
+  const out = sprites.filter(s => s.out), soon = all.filter(s => !s.out);
+  const found = out.filter(s => spState(s.name).f).length, mastered = out.filter(s => spState(s.name).m).length;
+  const pct = (n, d) => d ? Math.round(n / d * 100) : 0;
+  $('#spStats').innerHTML = [['Found', found, out.length], ['Mastered', mastered, out.length]].map(([l, n, d]) =>
+    `<div class="sp-stat"><b>${n}<small>/${d}</small></b><span>${l}</span><div class="prog" role="progressbar" aria-label="${l}" aria-valuemin="0" aria-valuemax="${d}" aria-valuenow="${n}"><i style="width:${pct(n, d)}%"></i></div></div>`).join('');
+
+  const t = Date.now(), today = dayKey(new Date());
+  const mm = curated().filter(e => e.kind === 'sprite-bonus' && dayKey(e.start) >= today).sort((a, b) => a.start - b.start)[0];
+  const nextDrop = soon[0];
+  $('#spNext').innerHTML = [
+    mm ? (dayKey(mm.start) === today ? '<b>Mastery Monday is today</b>: 2x Sprite XP and Sprite Dust' : `Next Mastery Monday: <b>${esc(fmtDay(mm.start))}, ${esc(fmtTime(mm.start))}</b> (2x Sprite XP and Dust)`) : '',
+    nextDrop ? `Next from Epic: <b>${esc(nextDrop.name)}</b>, ${esc(fmtDay(nextDrop.released))}` : 'No upcoming Sprites announced by Epic yet',
+  ].filter(Boolean).join(' · ');
+
+  const keep = s => spFilter === 'all' || (spFilter === 'todo' && !spState(s.name).f) || (spFilter === 'found' && spState(s.name).f) || (spFilter === 'mastered' && spState(s.name).m);
+  const section = (title, list, note) => list.length ? `<h2 class="sp-h">${title}</h2>${note ? `<p class="hint">${note}</p>` : ''}<div class="sp-grid">${list.map(spCard).join('')}</div>` : '';
+  const shownOut = out.filter(keep), shownVar = variants.filter(s => s.out).filter(keep);
+  let html = section(`Out now <small>${shownOut.length}</small>`, shownOut)
+    + section('Variants', shownVar, 'Variants are tracked separately and don\'t count toward your total.')
+    + (spFilter === 'all' ? section('Coming soon', soon) : '');
+  if (!shownOut.length && !shownVar.length && spFilter !== 'all') html = `<p class="empty sp-empty">${spFilter === 'todo' ? 'You\'ve found every Sprite out so far.' : 'Nothing here yet. Tap Found or Mastered on a Sprite to track it.'}</p>`;
+  $('#spBody').innerHTML = html;
+  $('#spFilter').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === spFilter)));
+  $('#spCode').value = 'JT1:' + btoa(unescape(encodeURIComponent(JSON.stringify(spProgress))));
+}
+
+$('#spBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-sp]'); if (!b) return;
+  const name = b.dataset.sp, st = { ...spState(name) };
+  if (b.dataset.k === 'f') { st.f = !st.f; if (!st.f) st.m = false; }
+  else { st.m = !st.m; if (st.m) st.f = true; }
+  if (st.f || st.m) spProgress[name] = { f: st.f ? 1 : 0, m: st.m ? 1 : 0 }; else delete spProgress[name];
+  save(SP_KEY, spProgress); renderSprites();
+  const again = document.querySelector(`[data-sp="${CSS.escape(name)}"][data-k="${b.dataset.k}"]`); if (again) again.focus();
+});
+$('#spFilter').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; spFilter = b.dataset.f; renderSprites(); });
+$('#spCopy').addEventListener('click', async () => {
+  const code = $('#spCode').value;
+  try { await navigator.clipboard.writeText(code); $('#spMsg').textContent = 'Copied. Paste it on your other device.'; }
+  catch { $('#spCode').select(); $('#spMsg').textContent = 'Select the code above and copy it.'; }
+});
+$('#spImport').addEventListener('submit', e => {
+  e.preventDefault();
+  try {
+    const raw = $('#spPaste').value.trim();
+    if (!raw.startsWith('JT1:')) throw new Error();
+    const data = JSON.parse(decodeURIComponent(escape(atob(raw.slice(4)))));
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error();
+    const clean = {};
+    Object.entries(data).forEach(([k, v]) => { if (typeof k === 'string' && k.length < 60 && v && typeof v === 'object') clean[k] = { f: v.f || v.m ? 1 : 0, m: v.m ? 1 : 0 }; });
+    spProgress = clean; save(SP_KEY, spProgress); $('#spPaste').value = '';
+    renderSprites(); $('#spMsg').textContent = `Loaded progress for ${Object.keys(clean).length} Sprites.`;
+  } catch { $('#spMsg').textContent = "That code didn't work. Copy the whole code, starting with JT1:"; }
+});
+
+// Views: #sprites shows the Sprite tracker, anything else the dashboard.
+function route() {
+  const view = location.hash === '#sprites' ? 'sprites' : 'home';
+  $('#view-home').hidden = view !== 'home';
+  $('#view-sprites').hidden = view !== 'sprites';
+  document.querySelectorAll('.tabs a').forEach(a => { if (a.dataset.view === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.title = view === 'sprites' ? "Sprites · Javy's Tings" : "Javy's Tings";
+  if (view === 'sprites') { try { renderSprites(); } catch (err) { console.error('Sprites tab failed:', err); } }
+  else { try { layoutPanels(); layoutPanels(); } catch {} } // re-measure cards that were hidden
+}
+window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
+
 /* ---------- events ---------- */
 $('#chips').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
@@ -510,7 +617,8 @@ $('#refreshBtn').addEventListener('click', () => {
 /* ---------- go ---------- */
 try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone; $('#tz').textContent = tzName('long') || z.replace(/_/g, ' '); } catch {}
 rebuild(); render();
-loadAll();
+route();
+loadAll();  // route() runs before loadAll so a #sprites link opens straight on the tracker
 let lastW = 0;
 const panelsRO = new ResizeObserver(() => { const w = $('.panels').clientWidth; if (w !== lastW) { lastW = w; layoutPanels(); } });
 panelsRO.observe($('.panels'));

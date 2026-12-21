@@ -75,6 +75,21 @@ async function open(browser, server, { viewport = { width: 1360, height: 900 }, 
     await ctx.close();
   } else console.log('SKIP  ghost test (no upcoming Thunder games in saved data)');
 
+  // 4. Sprites tab: opens from its link, lists Epic's Sprites, and remembers Found / Mastered after a reload.
+  {
+    const { page, errors, ctx } = await open(browser, server);
+    await page.goto(page.url().replace(/#.*$/, '') + '#sprites'); await page.waitForTimeout(500);
+    check(await page.$eval('#view-home', e => e.hidden) && !(await page.$eval('#view-sprites', e => e.hidden)), 'sprites tab: #sprites shows the tracker');
+    const cards = await page.$$eval('.sp-card [data-k="f"]', x => x.length);
+    check(cards > 0, `sprites tab: ${cards} Sprites to track`);
+    const first = await page.$eval('.sp-card [data-k="m"]', b => b.dataset.sp);
+    await page.click(`[data-sp="${first}"][data-k="m"]`);
+    await page.reload(); await page.waitForTimeout(500);
+    check(await page.$eval(`[data-sp="${first}"][data-k="f"]`, b => b.getAttribute('aria-pressed')) === 'true', 'sprites tab: Mastered also marks Found and survives a reload');
+    check(errors.length === 0, 'sprites tab: no script errors');
+    await ctx.close();
+  }
+
   server.close();
   await browser.close();
   if (failures.length) { console.error(`\n${failures.length} check(s) failed.`); process.exit(1); }

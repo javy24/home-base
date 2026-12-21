@@ -61,6 +61,7 @@ window.HB_CONFIG = {
     // Fortnite Sprites. kind: 'sprites' entries show in the Sprites section of the Fortnite card with their details.
     // Only Sprites confirmed by Epic (patch notes, fortnite.com, @Fortnite / @FortniteStatus). No leaks or fan-site reports.
     // sprites: name, rarity (if Epic gives it), what it does, and status: 'new' or 'returning'.
+    // Add variant: true for a variant (like Frozen) rather than a new Sprite. The Sprites tab is built from these entries.
     { cat: 'fortnite', kind: 'sprites', title: 'Season launch: new Sprites', date: '2026-12-05',
       sub: "From Epic's official v44.00 update notes", url: 'https://communities.epicgames.com/thread/v44-00-fortnite-infinite-update-notes/iN80',
       sprites: [
@@ -81,7 +82,7 @@ window.HB_CONFIG = {
     { cat: 'fortnite', kind: 'sprites', title: 'Frozen Sprite Variant', date: '2026-12-24',
       sub: "Announced in Epic's v44.10 update notes", url: 'https://communities.epicgames.com/thread/v44-10-fortnite-battle-royale-update-notes/cnLF',
       sprites: [
-        { name: 'Frozen variant', ability: 'Increases the chance of finding legendary loot in every Chest you open', status: 'new' },
+        { name: 'Frozen variant', variant: true, ability: 'Increases the chance of finding legendary loot in every Chest you open', status: 'new' },
       ] },
     // Epic: "every Monday from 9 AM ET, earn 2x Sprite XP and 2x Sprite Dust all day long". Epic hasn't said when it ends,
     // so this only runs a few weeks ahead; the refresher extends it while Epic keeps running it.
