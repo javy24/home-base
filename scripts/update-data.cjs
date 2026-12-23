@@ -28,7 +28,7 @@ function readPrev() {
 // Everything except timestamps, to tell whether anything really changed.
 const contentOf = d => JSON.stringify({
   events: d.events.map(({ seen, ...e }) => e),
-  sources: Object.fromEntries(Object.entries(d.sources).map(([k, v]) => [k, { news: v.news, ios: v.ios }])),
+  sources: Object.fromEntries(Object.entries(d.sources).map(([k, v]) => [k, { news: v.news, ios: v.ios, team: v.team }])),
 });
 
 function write(d) {
@@ -50,7 +50,7 @@ function write(d) {
     try {
       const res = await fn(ctx);
       (res.events || []).forEach(e => { e.seen = now.getTime(); fetched.push(e); });
-      sources[k] = { updated: stamp, ok: true, ...(res.news ? { news: res.news } : {}), ...(res.ios !== undefined ? { ios: res.ios } : {}) };
+      sources[k] = { updated: stamp, ok: true, ...(res.news ? { news: res.news } : {}), ...(res.ios !== undefined ? { ios: res.ios } : {}), ...(res.team ? { team: res.team } : {}) };
       ok.push(k);
       console.log(`ok    ${k}: ${(res.events || []).length} events`);
     } catch (err) {

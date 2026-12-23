@@ -9,7 +9,7 @@ const NOW = new Date('2026-12-15T12:00:00Z');
 const iso = ms => new Date(NOW.getTime() + ms).toISOString();
 const ctx = (routes, F = {}) => ({
   now: NOW, F,
-  getJSON: async url => { const k = Object.keys(routes).find(r => url.includes(r)); if (!k) throw new Error('no fixture for ' + url); return routes[k]; },
+  getJSON: async url => { const k = Object.keys(routes).sort((a, b) => b.length - a.length).find(r => url.includes(r) && (r !== 'teams/25' || /teams\/25$/.test(url))); if (!k) throw new Error('no fixture for ' + url); return routes[k]; },
 });
 
 test('merge keeps 6 months of history and drops older', () => {
@@ -106,4 +106,14 @@ test('MLB: Red Sox filter in the request and TBD start times', async () => {
 test('links from feeds must be http(s)', () => {
   assert.equal(HB.safeUrl('javascript:alert(1)'), '');
   assert.equal(HB.safeUrl('https://ok.example'), 'https://ok.example');
+});
+
+test('team details: score, home/away, winner and record for results', async () => {
+  const { events } = await HB.sources.nba(ctx({ 'teams/25/schedule': { events: [{ id: '7', date: '2026-12-22T01:00Z',
+    competitions: [{ status: { type: { state: 'post', shortDetail: 'Final' } }, competitors: [
+      { homeAway: 'away', winner: false, score: { displayValue: '101' }, record: [{ type: 'total', summary: '12-18' }], team: { displayName: 'Utah Jazz', shortDisplayName: 'Jazz', abbreviation: 'UTA' } },
+      { homeAway: 'home', winner: true, score: { displayValue: '118' }, record: [{ type: 'total', summary: '24-6' }], team: { displayName: 'Oklahoma City Thunder', shortDisplayName: 'Thunder', abbreviation: 'OKC' } }] }] }] },
+    'teams/25': { team: { displayName: 'Oklahoma City Thunder', standingSummary: '1st in Northwest Division', record: { items: [{ type: 'total', summary: '24-6' }] } } } }, { nbaTeam: 25 }));
+  const okc = events[0].teams.find(t => t.abbr === 'OKC');
+  assert.deepEqual(okc, { name: 'Oklahoma City Thunder', short: 'Thunder', abbr: 'OKC', score: '118', home: true, winner: true, rec: '24-6' });
 });

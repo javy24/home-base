@@ -75,6 +75,14 @@ async function open(browser, server, { viewport = { width: 1360, height: 900 }, 
     await ctx.close();
   } else console.log('SKIP  ghost test (no upcoming Thunder games in saved data)');
 
+  // 4b. Today section renders its cards.
+  {
+    const { page, errors, ctx } = await open(browser, server);
+    check(await page.$$eval('#today .tcard', x => x.length) >= 2, 'today: On today and Results cards are drawn');
+    check(errors.length === 0, 'today: no script errors');
+    await ctx.close();
+  }
+
   // 4. Sprites tab: opens from its link, lists Epic's Sprites, and remembers Found / Mastered after a reload.
   {
     const { page, errors, ctx } = await open(browser, server);

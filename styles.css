@@ -394,3 +394,34 @@ details.drop summary{cursor:pointer;font-weight:600;min-height:32px;display:flex
 .sc-photo img{transition:opacity .15s}
 .spr-strip{display:flex;flex-wrap:wrap;gap:4px;width:100%;margin-top:4px}
 .spr-strip .spr-img{width:32px;height:32px}
+
+/* Today */
+.today{margin-bottom:20px}
+.live-banner{margin:0 0 12px;background:var(--soft);border-radius:12px;padding:10px 14px;font-weight:600}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.tcard h3{margin:0 0 8px;font-family:"Barlow Condensed",sans-serif;font-size:24px;display:flex;align-items:baseline;gap:8px}
+.tcard h3 small{font-family:Inter,sans-serif;font-size:13px;color:var(--mute);font-weight:500}
+.tlist{list-style:none;margin:0;padding:0}
+.ti{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.ti:first-child{border-top:0}
+.ti .dot{width:11px;height:11px;border-radius:3px;transform:rotate(45deg)}
+.ti a,.ti b{font-weight:600;text-decoration:none}
+.ti a:hover{text-decoration:underline}
+.ti small{display:block;color:var(--mute);font-size:12.5px}
+.ti-r{font-size:13.5px;color:var(--mute);text-align:right;white-space:nowrap}
+.ti-r small{display:block}
+.ti.fav a::before,.ti.fav b::before{content:"★ ";color:#B8860B}
+.wl{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;font-weight:700;font-size:13px;color:#fff;background:#566b86}
+.wl-W{background:#1F6E3D}.wl-L{background:#B42318}
+.wl.sm{width:20px;height:20px;font-size:11px;border-radius:5px;margin-right:6px;vertical-align:1px}
+.teams{list-style:none;margin:0;padding:0}
+.team{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.team:first-child{border-top:0}
+.team .dot{width:11px;height:11px;border-radius:3px;transform:rotate(45deg);margin-top:6px}
+.team-b p{margin:0}
+.team-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.team-h b{font-size:16px}
+.rec{font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:700}
+.muted{color:var(--mute);font-size:13px}
+.team-l,.team-n{font-size:14px;margin-top:3px!important}

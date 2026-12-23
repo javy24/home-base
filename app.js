@@ -169,6 +169,16 @@ function remember() {
   catch { S.hist = S.hist.filter(e => e.start && Date.parse(e.start) > Date.now() - 60 * 864e5); save('hb:hist', S.hist); }
 }
 
+async function loadSource(k, fresh) {
+  try {
+    const res = await sources[k]({ getJSON: fresh ? url => getJSON(url, 0.5) : getJSON, F, now: new Date() });
+    const t = Date.now();
+    (res.events || []).forEach(e => { e.seen = t; });
+    S.data[k] = { ...res, plain: res.events || [] };
+    delete S.errors[k];
+  } catch (err) { S.errors[k] = err.message || 'failed'; }
+}
+
 let loadingAll = null, lastLoad = 0;
 function loadAll() {
   if (!loadingAll) loadingAll = doLoadAll().finally(() => { loadingAll = null; lastLoad = Date.now(); });
@@ -178,16 +188,7 @@ async function doLoadAll() {
   $('#updated').textContent = 'Updating…';
   await loadSnapshot();
   rebuild(); render();
-  await Promise.all(Object.entries(sources).map(async ([k, fn]) => {
-    try {
-      const res = await fn({ getJSON, F, now: new Date() });
-      const t = Date.now();
-      (res.events || []).forEach(e => { e.seen = t; });
-      S.data[k] = { ...res, plain: res.events || [] };
-      delete S.errors[k];
-    } catch (err) { S.errors[k] = err.message || 'failed'; }
-    rebuild(); render();
-  }));
+  await Promise.all(Object.keys(sources).map(async k => { await loadSource(k); rebuild(); render(); }));
   remember();
   $('#updated').textContent = 'Updated ' + fmtTime(new Date()) + '.' + (S.snap.updated ? ` Saved data last changed ${ago(new Date(S.snap.updated))}.` : '');
 }
@@ -448,8 +449,67 @@ function layoutPanels() {
   box.replaceChildren(...cols);
 }
 
+/* ---------- Today: live now, on today, results, your teams ---------- */
+const GAME_CATS = ['nba', 'mlb', 'cfb', 'ufc'];
+const teamInfo = k => S.data[k]?.team || S.snap.sources[k]?.team || null;
+const nameHit = (t, fav) => !!fav && [t.name, t.short, t.abbr].some(n => n && n.toLowerCase().includes(fav));
+function myTeam(e) {
+  const fav = (prefs.fav[e.cat] || '').trim().toLowerCase(), t = e.teams || [];
+  const mine = t.find(x => nameHit(x, fav));
+  return mine ? { mine, opp: t.find(x => x !== mine) } : null;
+}
+function resultLine(e) {
+  const m = myTeam(e);
+  if (m && m.opp && m.mine.score !== '' && m.opp.score !== '') {
+    const won = m.mine.winner || (!m.opp.winner && +m.mine.score > +m.opp.score);
+    return { wl: won ? 'W' : 'L', text: `${m.mine.short || m.mine.name} ${m.mine.score}–${m.opp.score} ${m.mine.home ? 'vs' : 'at'} ${m.opp.short || m.opp.name}` };
+  }
+  return { wl: '', text: e.score || e.title };
+}
+function todayItem(e) {
+  const live = e.state === 'in';
+  const title = e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a>` : `<b>${esc(e.title)}</b>`;
+  const right = live ? `<span class="live-dot">● Live</span>${e.status ? `<small>${esc(e.status)}</small>` : ''}` : esc(isAllDay(e) ? 'All day' : timeRange(e));
+  return `<li class="ti${favOf(e) ? ' fav' : ''}"><i class="dot" style="background:${color(e.cat)}"></i><div>${title}<small>${esc(live && e.score ? e.score : [catName(e.cat), e.sub].filter(Boolean).join(' · '))}</small></div><span class="ti-r">${right}</span></li>`;
+}
+function renderToday() {
+  const now = Date.now(), today = dayKey(new Date()), vis = visible().filter(e => !e.marker);
+  const live = vis.filter(e => e.state === 'in' && !isLong(e));
+  const todays = vis.filter(e => dayKey(e.start) === today && e.state !== 'in' && e.state !== 'post' && !isLong(e) && (isAllDay(e) || e.start >= now - 36e5)).sort((a, b) => a.start - b.start);
+  const results = vis.filter(e => GAME_CATS.includes(e.cat) && e.state === 'post' && e.start > now - 40 * 36e5 && e.start <= now)
+    .sort((a, b) => (favOf(b) - favOf(a)) || (b.start - a.start)).slice(0, 6);
+  const nextAfter = vis.filter(e => dayKey(e.start) > today && !isLong(e) && e.state !== 'post').sort((a, b) => a.start - b.start)[0];
+
+  const onToday = `<div class="tcard"><h3>On today <small>${esc(fmtDay(new Date()))}</small></h3>${
+    live.length || todays.length ? `<ul class="tlist">${[...live, ...todays].slice(0, 7).map(todayItem).join('')}</ul>`
+    : `<p class="empty">Nothing else on today.${nextAfter ? ` Next: <b>${esc(nextAfter.title)}</b>, ${esc(fmtDay(nextAfter.start))}${isAllDay(nextAfter) ? '' : ' at ' + esc(fmtTime(nextAfter.start))}.` : ''}</p>`}</div>`;
+
+  const res = `<div class="tcard"><h3>Results <small>last day and a half</small></h3>${results.length ? `<ul class="tlist">${results.map(e => {
+    const r = resultLine(e);
+    return `<li class="ti"><span class="wl wl-${r.wl || 'n'}" aria-label="${r.wl === 'W' ? 'Win' : r.wl === 'L' ? 'Loss' : 'Final'}">${r.wl || 'F'}</span><div>${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(r.text)}</a>` : `<b>${esc(r.text)}</b>`}<small>${esc(catName(e.cat))} · ${esc(fmtDay(e.start))}</small></div></li>`;
+  }).join('')}</ul>` : '<p class="empty">No finals in the last day and a half.</p>'}</div>`;
+
+  // Your teams: one row per favorite with record, last result and next game.
+  const rows = [['nba', 'NBA'], ['cfb', 'College football'], ['mlb', 'MLB']].filter(([k]) => isOn(k) && (prefs.fav[k] || '').trim()).map(([k]) => {
+    const fav = prefs.fav[k].trim(), games = feed(k).filter(e => myTeam(e) || favOf(e)); // favOf: games saved before team details existed
+    const last = games.filter(e => e.state === 'post' && e.start <= now).sort((a, b) => b.start - a.start)[0];
+    const next = games.filter(e => e.state !== 'post' && (e.start > now - 4 * 36e5)).sort((a, b) => a.start - b.start)[0];
+    const info = k === 'nba' ? teamInfo('nba') : null;
+    const rec = info?.record || (last && myTeam(last)?.mine.rec) || (next && myTeam(next)?.mine.rec) || '';
+    const standing = info?.standing || '';
+    const lr = last ? resultLine(last) : null;
+    const nm = next ? myTeam(next) : null;
+    const nextTxt = next ? (next.state === 'in' ? `<span class="live-dot">● Live</span> ${esc(next.score || '')}` : `${nm && nm.opp ? (nm.mine.home ? 'vs ' : 'at ') + esc(nm.opp.short || nm.opp.name) : esc(next.title)}, ${esc(fmtDay(next.start))}${isAllDay(next) ? '' : ' ' + esc(fmtTime(next.start))}${next.sub ? ` <span class="muted">· ${esc(next.sub)}</span>` : ''}`) : (k === 'mlb' ? 'Offseason' : 'Nothing scheduled');
+    return `<li class="team"><i class="dot" style="background:${color(k)}"></i><div class="team-b"><p class="team-h"><b>${esc(fav)}</b>${rec ? `<span class="rec">${esc(rec)}</span>` : ''}${standing ? `<span class="muted">${esc(standing)}</span>` : ''}</p>
+      ${lr ? `<p class="team-l"><span class="wl wl-${lr.wl || 'n'} sm">${lr.wl || 'F'}</span>${esc(lr.text)} <span class="muted">· ${esc(fmtDay(last.start))}</span></p>` : ''}
+      <p class="team-n"><span class="muted">Next:</span> ${nextTxt}</p></div></li>`;
+  });
+  const teams = rows.length ? `<div class="tcard"><h3>Your teams</h3><ul class="teams">${rows.join('')}</ul></div>` : '';
+  $('#today').innerHTML = `${live.length ? `<p class="live-banner"><span class="live-dot">● Live now</span> ${live.slice(0, 3).map(e => esc(e.score || e.title)).join(' · ')}</p>` : ''}<div class="tgrid">${onToday}${res}${teams}</div>`;
+}
+
 function render() {
-  for (const [name, fn] of [['greeting', greeting], ['hero', renderHero], ['chips', renderChips], ['calendar', renderCal], ['day', renderDay], ['cards', renderPanels], ['layout', layoutPanels], ['layout', layoutPanels]]) {
+  for (const [name, fn] of [['greeting', greeting], ['hero', renderHero], ['today', renderToday], ['chips', renderChips], ['calendar', renderCal], ['day', renderDay], ['cards', renderPanels], ['layout', layoutPanels], ['layout', layoutPanels]]) {
     try { fn(); } catch (err) { console.error(`Render step "${name}" failed:`, err); }
   }
 }
@@ -766,6 +826,13 @@ const panelsRO = new ResizeObserver(() => { const w = $('.panels').clientWidth; 
 panelsRO.observe($('.panels'));
 setInterval(tick, 1000);
 setInterval(() => { if (!document.hidden) loadAll(); }, 5 * 6e4);
+setInterval(async () => {
+  if (document.hidden || loadingAll) return;
+  const cats = [...new Set(S.events.filter(e => e.state === 'in' && !e.end && GAME_CATS.includes(e.cat)).map(e => e.cat))];
+  if (!cats.length) return;
+  await Promise.all(cats.map(k => loadSource(k, true)));
+  rebuild(); render();
+}, 6e4);
 setInterval(() => { if (!document.hidden) { rebuild(); render(); } }, 6e4);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;

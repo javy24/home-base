@@ -29,6 +29,12 @@
       score: st.state && st.state !== 'pre' && home && away ? `${away.team?.abbreviation || nm(away)} ${sc(away)} – ${sc(home)} ${home.team?.abbreviation || nm(home)}` : '',
       url: safeUrl(e.links?.[0]?.href), tbd: e.timeValid === false,
       names: comp.flatMap(t => [t.team?.displayName, t.team?.shortDisplayName, t.team?.location, t.team?.abbreviation]).filter(Boolean),
+      // Per-team detail for results and records: name, score, home/away, winner and season record.
+      teams: [away, home].filter(Boolean).map(t => ({
+        name: t.team?.displayName || '', short: t.team?.shortDisplayName || '', abbr: t.team?.abbreviation || '',
+        score: String(sc(t) ?? ''), home: t.homeAway === 'home', winner: t.winner === true,
+        rec: ((Array.isArray(t.records) ? t.records : Array.isArray(t.record) ? t.record : []).find(r => r && (r.type === 'total' || r.name === 'overall' || r.name === 'All Splits')) || {}).summary || '',
+      })),
     };
   }
 
@@ -64,6 +70,8 @@
           start: g.gameDate, state, status: g.status?.detailedState,
           score: state !== 'pre' && A.score != null ? `${A.team.name} ${A.score} – ${H.score} ${H.team.name}` : '',
           tbd: !!g.status?.startTimeTBD, url: `https://www.mlb.com/gameday/${g.gamePk}`, names: [A.team.name, H.team.name],
+          teams: [[A, false], [H, true]].map(([t, home]) => ({ name: t.team.name, short: t.team.teamName || t.team.name, abbr: t.team.abbreviation || '',
+            score: t.score != null ? String(t.score) : '', home, winner: !!t.isWinner, rec: t.leagueRecord ? `${t.leagueRecord.wins}-${t.leagueRecord.losses}` : '' })),
         };
       });
       let news = [];
@@ -82,7 +90,13 @@
     async nba(ctx) {
       if (!ctx.F.nbaTeam) return { events: [] };
       const d = await ctx.getJSON(`${ESPN}basketball/nba/teams/${ctx.F.nbaTeam}/schedule`, 10);
-      return { events: (d.events || []).map(e => espnTeamGame(e, 'nba')) };
+      // Team record and standing (e.g. "24-6", "1st in Northwest Division").
+      let team = null;
+      try {
+        const t = (await ctx.getJSON(`${ESPN}basketball/nba/teams/${ctx.F.nbaTeam}`, 30)).team;
+        if (t) team = { name: t.displayName || '', record: ((t.record && t.record.items) || []).find(i => i.type === 'total')?.summary || t.record?.items?.[0]?.summary || '', standing: t.standingSummary || '' };
+      } catch {}
+      return { events: (d.events || []).map(e => espnTeamGame(e, 'nba')), team };
     },
     async ufc(ctx) {
       const d = await ctx.getJSON(`${ESPN}mma/ufc/scoreboard`);
