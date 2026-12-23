@@ -102,7 +102,9 @@ const VARIANT_PREFIX = /^File:(Galaxy|Gummy|Gold|Holofoil|Quack|Cube|Gem|Frozen|
   const REVIEW = path.join(OUT, 'review');
   fs.mkdirSync(REVIEW, { recursive: true });
   manifest.review = {};
-  const missing = names.filter(n => !(manifest.sprites[n] && manifest.sprites[n].forms && manifest.sprites[n].forms.Standard));
+  let curated = {}; try { curated = JSON.parse(fs.readFileSync(path.join(OUT, 'variants.json'), 'utf8')).sprites || {}; } catch {}
+  const isNew = n => (C.events || []).some(e => e.kind === 'sprites' && (e.sprites || []).some(x => x.name === n && x.status === 'new'));
+  const missing = names.filter(n => isNew(n) ? ['Standard', 'Infinite', 'Frozen'].some(f => !(curated[n] && curated[n][f])) : !(manifest.sprites[n] && manifest.sprites[n].forms && manifest.sprites[n].forms.Standard));
   for (const name of missing) {
     try {
       const q = async params => { const r = await fetch(GLOOP + '?' + new URLSearchParams({ format: 'json', ...params }), { headers: { 'user-agent': UA } }); return r.ok ? r.json() : {}; };
@@ -113,7 +115,9 @@ const VARIANT_PREFIX = /^File:(Galaxy|Gummy|Gold|Holofoil|Quack|Cube|Gem|Frozen|
       }
       const s2 = await q({ action: 'query', list: 'search', srnamespace: '6', srsearch: `${name} Sprite`, srlimit: '30' });
       (s2.query?.search || []).forEach(x => files.add(x.title));
-      const titles = [...files].filter(t => t.toLowerCase().includes(name.toLowerCase()) && /\.(png|webp|jpe?g)$/i.test(t)).slice(0, 25);
+      // Exact item file names first (Standard, Infinite, Frozen, Out of Time), so unrelated items can't crowd them out.
+      const exact = ['', 'Infinite ', 'Frozen '].map(p => `File:${p}${name} - Item - Fortnite.png`).concat(name === 'Nox' ? ['File:Nox (Out of Time) - Item - Fortnite.png'] : []);
+      const titles = [...new Set([...exact, ...[...files].filter(t => t.toLowerCase().includes(name.toLowerCase()) && /\.(png|webp|jpe?g)$/i.test(t))])].slice(0, 25);
       const got = [];
       for (let i = 0; i < titles.length; i += 20) {
         const d = await q({ action: 'query', titles: titles.slice(i, i + 20).join('|'), prop: 'imageinfo', iiprop: 'url|size|mime' });
