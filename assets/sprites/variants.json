@@ -146,6 +146,172 @@
         "file": "aura-gem.webp",
         "source": "Epic in-game icon (via fnsprites on GitHub)"
       }
+    },
+    "Fin": {
+      "Standard": {
+        "file": "fin.webp",
+        "source": "Epic in-game icon \"Fin - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      }
+    },
+    "Nox": {
+      "Standard": {
+        "file": "nox.webp",
+        "source": "Epic in-game icon \"Nox - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Infinite": {
+        "file": "nox-infinite.webp",
+        "source": "Epic in-game icon \"Infinite Nox - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Frozen": {
+        "file": "nox-frozen.webp",
+        "source": "Epic in-game icon \"Frozen Nox - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Out of Time": {
+        "file": "nox-out-of-time.webp",
+        "source": "Epic in-game icon \"Nox (Out of Time) - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      }
+    },
+    "Dirk": {
+      "Standard": {
+        "file": "dirk.webp",
+        "source": "Epic in-game icon \"Dirk - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Infinite": {
+        "file": "dirk-infinite.webp",
+        "source": "Epic in-game icon \"Infinite Dirk - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Frozen": {
+        "file": "dirk-frozen.webp",
+        "source": "Epic in-game icon \"Frozen Dirk - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      }
+    },
+    "Cammo": {
+      "Standard": {
+        "file": "cammo.webp",
+        "source": "Epic in-game icon \"Cammo - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Infinite": {
+        "file": "cammo-infinite.webp",
+        "source": "Epic in-game icon \"Infinite Cammo - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Frozen": {
+        "file": "cammo-frozen.webp",
+        "source": "Epic in-game icon \"Frozen Cammo - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      }
+    },
+    "Stitchup": {
+      "Standard": {
+        "file": "stitchup.webp",
+        "source": "Epic in-game icon \"Stitchup - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Infinite": {
+        "file": "stitchup-infinite.webp",
+        "source": "Epic in-game icon \"Infinite Stitchup - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Frozen": {
+        "file": "stitchup-frozen.webp",
+        "source": "Epic in-game icon \"Frozen Stitchup - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      }
+    },
+    "Fixem": {
+      "Standard": {
+        "file": "fixem.webp",
+        "source": "Epic in-game icon \"Fixem - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Infinite": {
+        "file": "fixem-infinite.webp",
+        "source": "Epic in-game icon \"Infinite Fixem - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Frozen": {
+        "file": "fixem-frozen.webp",
+        "source": "Epic in-game icon \"Frozen Fixem - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      }
+    },
+    "Maddival": {
+      "Standard": {
+        "file": "maddival.webp",
+        "source": "Epic in-game icon \"Maddival - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Infinite": {
+        "file": "maddival-infinite.webp",
+        "source": "Epic in-game icon \"Infinite Maddival - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Frozen": {
+        "file": "maddival-frozen.webp",
+        "source": "Epic in-game icon \"Frozen Maddival - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      }
+    },
+    "Specks": {
+      "Standard": {
+        "file": "specks.webp",
+        "source": "Epic in-game icon \"Specks - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Infinite": {
+        "file": "specks-infinite.webp",
+        "source": "Epic in-game icon \"Infinite Specks - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Frozen": {
+        "file": "specks-frozen.webp",
+        "source": "Epic in-game icon \"Frozen Specks - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      }
+    },
+    "Burdie": {
+      "Standard": {
+        "file": "burdie.webp",
+        "source": "Epic in-game icon \"Burdie - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Frozen": {
+        "file": "burdie-frozen.webp",
+        "source": "Epic in-game icon \"Frozen Burdie - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      }
+    },
+    "Durrry": {
+      "Standard": {
+        "file": "durrry.webp",
+        "source": "Epic in-game icon \"Durrry - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Infinite": {
+        "file": "durrry-infinite.webp",
+        "source": "Epic in-game icon \"Infinite Durrry - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Frozen": {
+        "file": "durrry-frozen.webp",
+        "source": "Epic in-game icon \"Frozen Durrry - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      }
+    },
+    "Pepp": {
+      "Standard": {
+        "file": "pepp.webp",
+        "source": "Epic in-game icon \"Pepp - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      }
+    },
+    "Chiri": {
+      "Standard": {
+        "file": "chiri.webp",
+        "source": "Epic in-game icon \"Chiri - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Infinite": {
+        "file": "chiri-infinite.webp",
+        "source": "Epic in-game icon \"Infinite Chiri - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Frozen": {
+        "file": "chiri-frozen.webp",
+        "source": "Epic in-game icon \"Frozen Chiri - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      }
+    },
+    "Snowbud": {
+      "Standard": {
+        "file": "snowbud.webp",
+        "source": "Epic in-game icon \"Snowbud - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Infinite": {
+        "file": "snowbud-infinite.webp",
+        "source": "Epic in-game icon \"Infinite Snowbud - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Frozen": {
+        "file": "snowbud-frozen.webp",
+        "source": "Epic in-game icon \"Frozen Snowbud - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      }
     }
   }
 }
