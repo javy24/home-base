@@ -15,13 +15,9 @@ const sandbox = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'config.js'), 'utf8'), sandbox);
 const C = sandbox.window.HB_CONFIG || {};
 
-async function getJSON(url, ttl, extraHeaders) {
-  const r = await fetch(url, { headers: { 'user-agent': 'personal-dashboard-data-job', accept: 'application/json', ...(extraHeaders || {}) }, signal: AbortSignal.timeout(20000) });
-  if (!r.ok) {
-    let msg = 'HTTP ' + r.status;
-    try { const j = await r.json(); if (j && j.error) msg += ': ' + j.error; } catch {}
-    throw new Error(msg);
-  }
+async function getJSON(url) {
+  const r = await fetch(url, { headers: { 'user-agent': 'personal-dashboard-data-job', accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
   return r.json();
 }
 
@@ -32,7 +28,7 @@ function readPrev() {
 // Everything except timestamps, to tell whether anything really changed.
 const contentOf = d => JSON.stringify({
   events: d.events.map(({ seen, ...e }) => e),
-  sources: Object.fromEntries(Object.entries(d.sources).map(([k, v]) => [k, { news: v.news, ios: v.ios, team: v.team, player: v.player, history: v.history }])),
+  sources: Object.fromEntries(Object.entries(d.sources).map(([k, v]) => [k, { news: v.news, ios: v.ios, team: v.team }])),
 });
 
 function write(d) {
@@ -46,7 +42,7 @@ function write(d) {
 (async () => {
   const now = new Date(), stamp = now.toISOString();
   const prev = readPrev();
-  const ctx = { getJSON, F: C.filters || {}, now, player: C.fortnitePlayer || {}, fnKey: process.env.FORTNITE_API_KEY || '' };
+  const ctx = { getJSON, F: C.filters || {}, now };
   const sources = { ...(prev.sources || {}) };
   const fetched = [], ok = [];
 
@@ -54,13 +50,7 @@ function write(d) {
     try {
       const res = await fn(ctx);
       (res.events || []).forEach(e => { e.seen = now.getTime(); fetched.push(e); });
-      sources[k] = { updated: stamp, ok: true, ...(res.news ? { news: res.news } : {}), ...(res.ios !== undefined ? { ios: res.ios } : {}), ...(res.team ? { team: res.team } : {}), ...(res.player ? { player: res.player } : {}) };
-      // Daily history of season totals, for a trend chart (one entry per day, about 4 months).
-      if (res.player && res.player.season) {
-        const day = stamp.slice(0, 10), h = (prev.sources?.[k]?.history || []).filter(x => x.day !== day);
-        h.push({ day, wins: res.player.season.wins, kills: res.player.season.kills, matches: res.player.season.matches });
-        sources[k].history = h.slice(-120);
-      }
+      sources[k] = { updated: stamp, ok: true, ...(res.news ? { news: res.news } : {}), ...(res.ios !== undefined ? { ios: res.ios } : {}), ...(res.team ? { team: res.team } : {}) };
       ok.push(k);
       console.log(`ok    ${k}: ${(res.events || []).length} events`);
     } catch (err) {

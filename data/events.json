@@ -291,11 +291,6 @@
         "buildid": "24C101",
         "releasedate": "2026-12-21T18:50:43Z"
       }
-    },
-    "fnstats": {
-      "ok": false,
-      "error": "no API key",
-      "failedAt": "2026-12-23T19:03:54.220Z"
     }
   },
   "events": [

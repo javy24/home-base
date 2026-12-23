@@ -117,21 +117,3 @@ test('team details: score, home/away, winner and record for results', async () =
   const okc = events[0].teams.find(t => t.abbr === 'OKC');
   assert.deepEqual(okc, { name: 'Oklahoma City Thunder', short: 'Thunder', abbr: 'OKC', score: '118', home: true, winner: true, rec: '24-6' });
 });
-
-test('Fortnite stats: season, lifetime, modes and Battle Pass level from fortnite-api.com', async () => {
-  const mk = (wins, matches) => ({ status: 200, data: { account: { id: 'x', name: 'javyjavy24' }, battlePass: { level: 87, progress: 40 },
-    stats: { all: { overall: { wins, matches, kills: 120, deaths: 80, kd: 1.5, winRate: 6.25, top10: 30, minutesPlayed: 900 }, solo: { wins: 2, matches: 40, kd: 1.2 }, squad: { wins: 3, matches: 40, kd: 1.8 } },
-      gamepad: { overall: { wins, matches } } } } });
-  let seenAuth = '';
-  const c = { now: NOW, F: {}, player: { name: 'javyjavy24', accountType: 'epic' }, fnKey: 'k',
-    getJSON: async (url, ttl, headers) => { seenAuth = headers && headers.authorization; return /timeWindow=season/.test(url) ? mk(5, 80) : mk(40, 900); } };
-  const { player } = await HB.sources.fnstats(c);
-  assert.equal(seenAuth, 'k');
-  assert.equal(player.name, 'javyjavy24');
-  assert.equal(player.level, 87);
-  assert.equal(player.season.wins, 5);
-  assert.equal(player.lifetime.wins, 40);
-  assert.deepEqual(Object.keys(player.seasonModes), ['solo', 'squad']);
-  assert.ok(HB.sources.fnstats.serverOnly, 'never runs in the browser');
-  await assert.rejects(HB.sources.fnstats({ ...c, fnKey: '' }), /no API key/);
-});

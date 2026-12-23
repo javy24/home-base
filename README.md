@@ -66,10 +66,3 @@ The page itself skips invalid events and draws each section separately, so one b
 
 Any static host works: drop this folder on Cloudflare Pages, Netlify, Vercel or GitHub Pages,
 then point your domain at it in that host's settings.
-
-## My Fortnite
-
-The Home tab's **My Fortnite** card shows the season and lifetime stats of the player in `fortnitePlayer` (config.js),
-from fortnite-api.com. The page never calls that service: the GitHub data job does, with the API key saved as the
-repository secret `FORTNITE_API_KEY`, and stores the result (plus one daily snapshot for the wins chart) in
-`data/events.json`. The player's stats must be public in Fortnite (Show on Career Leaderboard).

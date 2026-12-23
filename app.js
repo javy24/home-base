@@ -188,7 +188,7 @@ async function doLoadAll() {
   $('#updated').textContent = 'Updating…';
   await loadSnapshot();
   rebuild(); render();
-  await Promise.all(Object.keys(sources).filter(k => !sources[k].serverOnly).map(async k => { await loadSource(k); rebuild(); render(); }));
+  await Promise.all(Object.keys(sources).map(async k => { await loadSource(k); rebuild(); render(); }));
   remember();
   $('#updated').textContent = 'Updated ' + fmtTime(new Date()) + '.' + (S.snap.updated ? ` Saved data last changed ${ago(new Date(S.snap.updated))}.` : '');
 }
@@ -380,42 +380,6 @@ function spritesSection() {
   return html;
 }
 
-// My Fortnite: stats saved by the data job (it holds the API key; the page never sees it).
-function fnStatsCard() {
-  const P = C.fortnitePlayer || {}, src = S.snap.sources.fnstats || {}, p = src.player;
-  const n = (v, d = 0) => (v == null ? '–' : Number(v).toLocaleString([], { maximumFractionDigits: d, minimumFractionDigits: d }));
-  if (!P.name) return '<p class="empty">Add your Epic name to fortnitePlayer in config.js.</p>';
-  if (!p) {
-    const err = String(src.error || '');
-    const why = /no API key/i.test(err) || !src.error ? 'needs its API key'
-      : /not public|private|403/i.test(err) ? 'is private in Fortnite'
-      : /not found|404/i.test(err) ? `couldn't find the account "${esc(P.name)}"` : 'couldn\'t load yet';
-    return `<p class="fs-name">${esc(P.name)}</p><p class="empty">Your stats ${why}. To turn them on:</p><ol class="fs-steps">
-      <li>In Fortnite: Settings, Account and Privacy, turn on <b>Show on Career Leaderboard</b>.</li>
-      <li>Get a free API key at <a href="https://dash.fortnite-api.com/" target="_blank" rel="noopener">dash.fortnite-api.com</a>.</li>
-      <li>In your GitHub repository: Settings, Secrets and variables, Actions, add a secret named <b>FORTNITE_API_KEY</b>.</li></ol>
-      <p class="empty">Stats appear after the next data update.</p>`;
-  }
-  const s = p.season || {}, l = p.lifetime || {};
-  const tile = (label, v) => `<div class="fs-tile"><b>${v}</b><span>${label}</span></div>`;
-  const hist = (src.history || []).slice(-30);
-  const daily = hist.map((h, i) => i ? Math.max(0, h.wins - hist[i - 1].wins) : null).slice(1);
-  const max = Math.max(1, ...daily);
-  const chart = daily.length >= 2 ? `<p class="sub">Wins per day <small>last ${daily.length} days</small></p><div class="fs-chart" role="img" aria-label="Wins per day: ${daily.join(', ')}">${daily.map((w, i) =>
-    `<span style="height:${Math.max(4, w / max * 100)}%" title="${esc(hist[i + 1].day)}: ${w} win${w === 1 ? '' : 's'}"></span>`).join('')}</div>` : '';
-  const modes = Object.entries(p.seasonModes || {});
-  const label = { solo: 'Solo', duo: 'Duos', trio: 'Trios', squad: 'Squads' };
-  return `<div class="fs-head"><p class="fs-name">${esc(p.name)}</p>${p.level != null ? `<span class="fs-lvl" title="Battle Pass level">Level <b>${n(p.level)}</b></span>` : ''}</div>
-    <p class="sub">This season</p>
-    <div class="fs-tiles">${tile('Wins', n(s.wins))}${tile('Win rate', n(s.winRate, 1) + '%')}${tile('K/D', n(s.kd, 2))}${tile('Kills', n(s.kills))}${tile('Matches', n(s.matches))}${tile('Top 10', n(s.top10))}</div>
-    ${modes.length ? `<table class="fs-modes"><thead><tr><th scope="col">Mode</th><th scope="col">Wins</th><th scope="col">K/D</th><th scope="col">Matches</th></tr></thead><tbody>${modes.map(([m, v]) =>
-      `<tr><th scope="row">${label[m] || m}</th><td>${n(v.wins)}</td><td>${n(v.kd, 2)}</td><td>${n(v.matches)}</td></tr>`).join('')}</tbody></table>` : ''}
-    ${chart}
-    <p class="sub">Lifetime</p>
-    <p class="fs-life">${n(l.wins)} wins · ${n(l.kills)} kills · ${n(l.kd, 2)} K/D · ${n(l.matches)} matches</p>
-    <p class="empty fs-foot">Updated ${src.updated ? esc(ago(new Date(src.updated))) : ''} from fortnite-api.com</p>`;
-}
-
 function renderPanels() {
   const card = (id, fn) => { try { fn(); } catch (err) { console.error(`Card ${id} failed:`, err); const el = $('#' + id); if (el) el.innerHTML = '<p class="err">This card hit an error. The rest of the page is fine.</p>'; } };
   document.querySelectorAll('.panel').forEach(p => { p.style.setProperty('--c', color(p.dataset.cat)); p.classList.toggle('hidden', !isOn(p.dataset.cat)); });
@@ -430,7 +394,6 @@ function renderPanels() {
     $('#p-mlb').innerHTML = html;
   });
 
-  card('p-fnstats', () => { $('#p-fnstats').innerHTML = fnStatsCard(); });
   card('p-nba', () => { $('#p-nba').innerHTML = gamesPanel('nba', 10, 'No Thunder games in the next 10 days.'); });
   card('p-cfb', () => { $('#p-cfb').innerHTML = gamesPanel('cfb', 21, 'No games in the next 3 weeks.'); });
 

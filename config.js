@@ -32,11 +32,6 @@ window.HB_CONFIG = {
     mine:     { name: 'My events',        color: '#64748B', on: true },
   },
 
-  // Your Fortnite stats (My Fortnite card). accountType: 'epic', 'psn' or 'xbl'. Your stats must be public in Fortnite
-  // (Settings > Account and Privacy > Show on Career Leaderboard), and the data job needs a fortnite-api.com key
-  // saved as the GitHub secret FORTNITE_API_KEY.
-  fortnitePlayer: { name: 'javyjavy24', accountType: 'epic' },
-
   // Fortnite Sprite variant types. Effects as Epic describes them; which Sprites have which variant comes from the game
   // files (v44.10). bonus: true is an effect, not a separate collectible form. look: true only changes the look.
   spriteVariants: [
