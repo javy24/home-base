@@ -133,6 +133,22 @@ const VARIANT_PREFIX = /^File:(Galaxy|Gummy|Gold|Holofoil|Quack|Cube|Gem|Frozen|
     } catch (err) { manifest.review[name] = { error: String(err.message) }; console.log(`gloop FAIL ${name}: ${err.message}`); }
   }
 
+  // SpriteCatch: Burdie's page shows its Infinite form, which neither wiki has yet. Save its Burdie images for review.
+  try {
+    const page = 'https://spritecatch.com/sprites/burdie/';
+    const html = await (await fetch(page, { headers: { 'user-agent': UA, accept: 'text/html' } })).text();
+    const srcs = [...new Set([...html.matchAll(/(?:src|srcset|data-src)="([^"]+)"/gi)].flatMap(m => m[1].split(',').map(x => x.trim().split(' ')[0])).filter(u => /burdie/i.test(u) && /\.(png|webp|jpe?g)(\?|$)/i.test(u)))];
+    manifest.spritecatch = [];
+    for (const u of srcs.slice(0, 12)) {
+      const url = new URL(u, page).href, r = await fetch(url, { headers: { 'user-agent': UA } });
+      if (!r.ok) continue;
+      const file = 'burdie--spritecatch-' + slug(url.split('/').pop().split('?')[0]).slice(0, 60) + '.' + ((r.headers.get('content-type') || 'image/png').split('/')[1] || 'png').replace('jpeg', 'jpg');
+      fs.writeFileSync(path.join(REVIEW, file), Buffer.from(await r.arrayBuffer()));
+      manifest.spritecatch.push({ url, file });
+    }
+    console.log(`scatch burdie: ${manifest.spritecatch.length} images from ${srcs.length} found`);
+  } catch (err) { console.log(`scatch FAIL: ${err.message}`); }
+
   // Epic's own update notes: list every image with the text around it, for Sprites the wiki doesn't have yet.
   const notes = [...new Set((C.events || []).filter(e => e.kind === 'sprites' && e.url).map(e => e.url))];
   manifest.epic = [];
