@@ -151,6 +151,14 @@
       "Standard": {
         "file": "fin.webp",
         "source": "Epic in-game icon \"Fin - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Infinite": {
+        "file": "fin-infinite.webp",
+        "source": "Epic in-game icon \"Infinite Fin - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Frozen": {
+        "file": "fin-frozen.webp",
+        "source": "Epic in-game icon \"Frozen Fin - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
       }
     },
     "Nox": {
@@ -283,6 +291,14 @@
       "Standard": {
         "file": "pepp.webp",
         "source": "Epic in-game icon \"Pepp - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Infinite": {
+        "file": "pepp-infinite.webp",
+        "source": "Epic in-game icon \"Infinite Pepp - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Frozen": {
+        "file": "pepp-frozen.webp",
+        "source": "Epic in-game icon \"Frozen Pepp - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
       }
     },
     "Chiri": {
@@ -311,6 +327,20 @@
       "Frozen": {
         "file": "snowbud-frozen.webp",
         "source": "Epic in-game icon \"Frozen Snowbud - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      }
+    },
+    "Glitch": {
+      "Standard": {
+        "file": "glitch.webp",
+        "source": "Epic in-game icon \"Glitch - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Infinite": {
+        "file": "glitch-infinite.webp",
+        "source": "Epic in-game icon \"Infinite Glitch - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
+      },
+      "Frozen": {
+        "file": "glitch-frozen.webp",
+        "source": "Epic in-game icon \"Frozen Glitch - Item - Fortnite.png\" (via fortnite.weirdgloop.org)"
       }
     }
   }
