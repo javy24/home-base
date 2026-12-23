@@ -380,3 +380,17 @@ details.drop summary{cursor:pointer;font-weight:600;min-height:32px;display:flex
 .vbtn.f-infinite[aria-pressed=true]{border-color:#5B3A8E}.vbtn.f-infinite .vbtn-ok{background:#5B3A8E}
 .vbtn.f-frozen[aria-pressed=true]{border-color:#1B6E8C}.vbtn.f-frozen .vbtn-ok{background:#1B6E8C}
 .vt.f-looks .vt-ic{background:#8A5A00}
+
+/* Real art in the Home card and variant guide */
+.spr li{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}
+.spr li>b,.spr li>span,.spr li>small{grid-column:2}
+.spr-img{grid-row:1 / span 3;width:40px;height:40px;object-fit:contain}
+.vt-img{flex:none;width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(19,41,75,.2))}
+.vt.wide{grid-column:1/-1}
+.vt-strip{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.vt-strip figure{margin:0;text-align:center;width:72px}
+.vt-strip img{width:64px;height:64px;object-fit:contain}
+.vt-strip figcaption{font-size:12px;color:var(--mute);font-weight:600}
+.sc-photo img{transition:opacity .15s}
+.spr-strip{display:flex;flex-wrap:wrap;gap:4px;width:100%;margin-top:4px}
+.spr-strip .spr-img{width:32px;height:32px}

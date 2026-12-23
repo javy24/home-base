@@ -365,15 +365,17 @@ function spritesSection() {
   const next = drops.filter(e => !isPast(e)).slice(0, 3);
   const mm = fn.find(e => e.kind === 'sprite-bonus' && dayKey(e.start) >= today);
   const tag = { new: 'New', returning: 'Returning' };
+  const thumb = n => { const f = spImgFile(SP_IMG[n]?.Standard?.file); return f ? `<img class="spr-img" src="${esc(f)}" alt="" loading="lazy" width="40" height="40">` : ''; };
   const list = e => e.sprites?.length ? `<ul class="spr">${e.sprites.map(s =>
-    `<li><b>${esc(s.name)}</b>${s.rarity ? ` <span class="rar r-${esc(s.rarity.toLowerCase())}">${esc(s.rarity)}</span>` : ''}${s.status ? ` <span class="st st-${esc(s.status)}">${esc(tag[s.status] || s.status)}</span>` : ''}${s.ability ? `<small>${esc(s.ability)}</small>` : ''}</li>`).join('')}</ul>` : '';
+    `<li>${thumb(s.name)}<b>${esc(s.name)}</b>${s.rarity ? ` <span class="rar r-${esc(s.rarity.toLowerCase())}">${esc(s.rarity)}</span>` : ''}${s.status ? ` <span class="st st-${esc(s.status)}">${esc(tag[s.status] || s.status)}</span>` : ''}${s.ability ? `<small>${esc(s.ability)}</small>` : ''}</li>`).join('')}</ul>` : '';
   const head = e => `${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a>` : `<b>${esc(e.title)}</b>`}`;
   const whenTxt = e => (e.approx ? '≈ ' : '') + fmtDay(e.start) + (isAllDay(e) ? '' : ', ' + fmtTime(e.start));
   let html = `<p class="sub sp-link-row">Sprites <a href="#sprites">Open tracker</a></p>`;
   if (mm) html += `<p class="mm">${dayKey(mm.start) === today ? '<b>Mastery Monday today</b>' : `Next Mastery Monday: <b>${esc(fmtDay(mm.start))}, ${esc(fmtTime(mm.start))}</b>`} · 2x Sprite XP and Dust</p>`;
   html += next.map(e => `<div class="drop"><p class="drop-h">${head(e)}<time>${esc(whenTxt(e))}</time></p>${e.sub ? `<p class="empty">${esc(e.sub)}</p>` : ''}${list(e)}</div>`).join('');
   if (!next.length) html += '<p class="empty">No new Sprite drops announced yet.</p>';
-  html += recent.map(e => `<details class="drop"><summary>Out now: ${esc(e.title)} <span class="empty">· ${esc(fmtDay(e.start))}</span></summary>${list(e)}</details>`).join('');
+  const strip = e => (e.sprites || []).map(s => thumb(s.name)).join('');
+  html += recent.map(e => `<details class="drop"><summary><span>Out now: ${esc(e.title)} <span class="empty">· ${esc(fmtDay(e.start))}</span></span>${strip(e) ? `<span class="spr-strip" aria-hidden="true">${strip(e)}</span>` : ''}</summary>${list(e)}</details>`).join('');
   return html;
 }
 
@@ -559,7 +561,7 @@ Promise.all(['assets/sprites/manifest.json', 'assets/sprites/variants.json'].map
     // Standard art from the wiki manifest, every other variant from the hand-checked list.
     Object.entries((wiki && wiki.sprites) || {}).forEach(([n, e]) => { if (e && e.forms && e.forms.Standard) (SP_IMG[n] ||= {}).Standard = e.forms.Standard; });
     Object.entries((curated && curated.sprites) || {}).forEach(([n, forms]) => Object.assign(SP_IMG[n] ||= {}, forms));
-    if (location.hash === '#sprites') renderSprites();
+    if (location.hash === '#sprites') renderSprites(); else { try { renderPanels(); layoutPanels(); layoutPanels(); } catch {} }
   });
 const spImgFile = f => /^[a-z0-9-]+\.(png|jpe?g|webp)$/.test(f || '') ? 'assets/sprites/' + f : '';
 
@@ -573,7 +575,7 @@ function spCard(s) {
       <span class="sc-tag ${s.status === 'returning' ? 'is-ret' : ''}">${s.status === 'returning' ? 'Returning' : 'New'}</span>
       ${st.m ? '<span class="sc-crown" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></span>' : ''}
       ${(() => {
-        const src = spImgFile(SP_IMG[s.name]?.Standard?.file);
+        const pv = spPreview[s.name], src = spImgFile(SP_IMG[s.name]?.[pv]?.file) || spImgFile(SP_IMG[s.name]?.Standard?.file);
         return src ? `<div class="sc-photo${halo ? ' has-halo' : ''}"><img src="${esc(src)}" alt="${esc(s.name)} Sprite" loading="lazy" width="512" height="512"></div>` : spriteArt(s, halo);
       })()}
     </div>
@@ -593,6 +595,7 @@ function spCard(s) {
 }
 
 let spQuery = '';
+const spPreview = {}; // Sprite name -> variant shown in the big picture (last tapped)
 function renderSprites() {
   const all = spriteCatalog(), today = dayKey(new Date());
   const out = all.filter(s => s.out), soon = all.filter(s => !s.out);
@@ -627,9 +630,10 @@ function renderSprites() {
   };
   const looks = VARIANTS.filter(v => v.look).map(v => v.name);
   const guide = `<section class="sp-group"><div class="sp-gh"><h2>Variant types</h2></div><div class="sp-vgrid">${VARIANTS.filter(v => !v.look).map(v => `<div class="vt f-${esc(v.name.toLowerCase())}${variantOut(v) ? '' : ' is-soon'}">
-      <span class="vt-ic">${formIcon(v.name)}</span><div><p class="vt-h"><b>${esc(v.name)}</b><span>${variantOut(v) ? 'Since ' + esc(fmtDay(parseLocal(v.since))) : 'Arrives ' + esc(fmtDay(parseLocal(v.since)))}</span></p>
+      ${(() => { const ex = { Infinite: 'nox-infinite.webp', Frozen: 'nox-frozen.webp', 'Out of Time': 'nox-out-of-time.webp' }[v.name]; return ex ? `<img class="vt-img" src="assets/sprites/${ex}" alt="${esc(v.name)} Nox" loading="lazy" width="64" height="64">` : `<span class="vt-ic">${formIcon(v.name)}</span>`; })()}<div><p class="vt-h"><b>${esc(v.name)}</b><span>${variantOut(v) ? 'Since ' + esc(fmtDay(parseLocal(v.since))) : 'Arrives ' + esc(fmtDay(parseLocal(v.since)))}</span></p>
       <p>${esc(v.ability || '')}${v.bonus ? ' (a bonus on returning Sprites, not a separate variant to collect)' : ''}</p>${v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">Epic notes</a>` : ''}</div></div>`).join('')}
-      ${looks.length ? `<div class="vt f-looks"><span class="vt-ic">${formIcon('Standard')}</span><div><p class="vt-h"><b>Collectible looks</b><span>Returning Sprites</span></p><p>${esc(looks.join(', '))}. They change how a Sprite looks, not what it does. Which Sprite has which look comes from the game files.</p></div></div>` : ''}</div>
+      ${looks.length ? `<div class="vt f-looks wide"><div><p class="vt-h"><b>Collectible looks</b><span>Returning Sprites</span></p><p>They change how a Sprite looks, not what it does. Which Sprite has which look comes from the game files.</p>
+        <div class="vt-strip">${looks.map(l => { const f = (SP_IMG['Water']?.[l] || SP_IMG['Zero Point']?.[l])?.file; const who = SP_IMG['Water']?.[l] ? 'Water' : 'Zero Point'; return `<figure>${f ? `<img src="${esc(spImgFile(f))}" alt="${esc(l)} ${who}" loading="lazy" width="64" height="64">` : ''}<figcaption>${esc(l)}</figcaption></figure>`; }).join('')}</div></div></div>` : ''}</div>
       <p class="hint">New Sprites come in Standard, Infinite and (from Dec 24) Frozen. Returning Sprites come back with their collectible looks.</p></section>`;
   let html = group('New this season', out.filter(s => s.status !== 'returning'))
     + group('Returning', out.filter(s => s.status === 'returning'), 'Back with their collectible looks from past seasons, as listed in the game files.')
@@ -641,10 +645,21 @@ function renderSprites() {
   $('#spCode').value = 'JT1:' + btoa(unescape(encodeURIComponent(JSON.stringify(spProgress))));
 }
 $('#spSearch').addEventListener('input', e => { spQuery = e.target.value; renderSprites(); });
+// Hovering or focusing a variant shows it in the card's big picture; leaving shows the last tapped one again.
+const spShow = (btn, form) => {
+  const card = btn.closest('.sc'), img = card && card.querySelector('.sc-photo img'); if (!img) return;
+  const name = btn.dataset.sp, f = spImgFile(SP_IMG[name]?.[form]?.file) || spImgFile(SP_IMG[name]?.Standard?.file);
+  if (f && img.getAttribute('src') !== f) img.setAttribute('src', f);
+  img.alt = `${form && form !== 'Standard' ? form + ' ' : ''}${name} Sprite`;
+};
+$('#spBody').addEventListener('mouseover', e => { const b = e.target.closest('.vbtn'); if (b) spShow(b, b.dataset.form); });
+$('#spBody').addEventListener('focusin', e => { const b = e.target.closest('.vbtn'); if (b) spShow(b, b.dataset.form); });
+$('#spBody').addEventListener('mouseout', e => { const b = e.target.closest('.vbtn'); if (b && !b.contains(e.relatedTarget)) spShow(b, spPreview[b.dataset.sp] || 'Standard'); });
 
 $('#spBody').addEventListener('click', e => {
   const b = e.target.closest('[data-sp]'); if (!b) return;
   const name = b.dataset.sp, cur = spState(name), st = { forms: { ...cur.forms }, m: cur.m };
+  if (b.dataset.form) spPreview[name] = b.dataset.form;
   if (b.dataset.form) {
     if (st.forms[b.dataset.form]) delete st.forms[b.dataset.form]; else st.forms[b.dataset.form] = 1;
     if (!Object.keys(st.forms).length) st.m = 0; // can't have mastered a Sprite you don't have
