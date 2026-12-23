@@ -425,3 +425,23 @@ details.drop summary{cursor:pointer;font-weight:600;min-height:32px;display:flex
 .rec{font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:700}
 .muted{color:var(--mute);font-size:13px}
 .team-l,.team-n{font-size:14px;margin-top:3px!important}
+
+/* My Fortnite */
+.fs-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.fs-name{margin:0;font-family:"Barlow Condensed",sans-serif;font-size:26px;font-weight:700}
+.fs-lvl{background:#5B3A8E;color:#fff;border-radius:99px;padding:4px 12px;font-size:13px}
+.fs-lvl b{font-size:16px}
+.fs-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fs-tile{background:var(--soft);border-radius:12px;padding:10px 12px}
+.fs-tile b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:28px;line-height:1.05}
+.fs-tile span{font-size:12.5px;color:var(--mute)}
+.fs-modes{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+.fs-modes th,.fs-modes td{text-align:right;padding:6px 4px;border-top:1px solid var(--line)}
+.fs-modes th:first-child,.fs-modes thead th:first-child{text-align:left}
+.fs-modes thead th{color:var(--mute);font-weight:600;font-size:12.5px;border-top:0}
+.fs-chart{display:flex;align-items:flex-end;gap:3px;height:70px;padding:4px 0;border-bottom:1px solid var(--line)}
+.fs-chart span{flex:1;background:#8B5CF6;border-radius:3px 3px 0 0;min-width:3px}
+.fs-life{margin:0;font-size:14.5px}
+.fs-steps{margin:6px 0 8px;padding-left:20px;font-size:14px}
+.fs-steps li{margin:4px 0}
+.fs-foot{font-size:12.5px;margin-top:8px}

@@ -25,6 +25,8 @@ jobs:
           node-version: 20
       - name: Fetch feeds and merge
         run: node scripts/update-data.cjs
+        env:
+          FORTNITE_API_KEY: ${{ secrets.FORTNITE_API_KEY }}
       - name: Validate before saving
         run: node scripts/validate.cjs
       - name: Save if anything changed

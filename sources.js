@@ -153,6 +153,33 @@
         ios: fw ? { version: fw.version, buildid: fw.buildid, releasedate: fw.releasedate } : null };
     },
   };
+  // Your Fortnite stats (fortnite-api.com). Needs an API key, so only the GitHub data job runs it
+  // (key from the FORTNITE_API_KEY secret); the page reads the saved result.
+  const pickStats = o => o ? {
+    wins: o.wins || 0, matches: o.matches || 0, kills: o.kills || 0, deaths: o.deaths || 0, kd: o.kd || 0, winRate: o.winRate || 0,
+    top10: o.top10 || 0, top25: o.top25 || 0, minutes: o.minutesPlayed || 0, killsPerMatch: o.killsPerMatch || 0, score: o.score || 0,
+  } : null;
+  sources.fnstats = async ctx => {
+    const P = ctx.player || {};
+    if (!P.name) return { events: [] };
+    if (!ctx.fnKey) throw new Error('no API key');
+    const get = async win => {
+      const url = `https://fortnite-api.com/v2/stats/br/v2?name=${encodeURIComponent(P.name)}&accountType=${encodeURIComponent(P.accountType || 'epic')}&timeWindow=${win}&image=none`;
+      const d = await ctx.getJSON(url, 60, { authorization: ctx.fnKey });
+      if (!d || d.status !== 200 || !d.data) throw new Error(d && d.error ? d.error : 'no stats');
+      return d.data;
+    };
+    const [season, life] = await Promise.all([get('season'), get('lifetime')]);
+    const modes = o => Object.fromEntries(['solo', 'duo', 'trio', 'squad'].map(m => [m, pickStats(o && o[m])]).filter(([, v]) => v));
+    return { events: [], player: {
+      name: season.account?.name || P.name, level: season.battlePass?.level ?? null, progress: season.battlePass?.progress ?? null,
+      season: pickStats(season.stats?.all?.overall), seasonModes: modes(season.stats?.all),
+      lifetime: pickStats(life.stats?.all?.overall), lifetimeModes: modes(life.stats?.all),
+      input: Object.fromEntries(['keyboardMouse', 'gamepad', 'touch'].map(k => [k, pickStats(season.stats?.[k]?.overall)]).filter(([, v]) => v)),
+    } };
+  };
+  sources.fnstats.serverOnly = true;
+
   const hn = h => ({ title: h.title, url: safeUrl(h.url), objectID: h.objectID, points: h.points, num_comments: h.num_comments, created_at: h.created_at });
 
   // Merge newly fetched events into what we already know. Keeps about 6 months of history.
