@@ -496,7 +496,7 @@ function renderToday() {
     const next = games.filter(e => e.state !== 'post' && (e.start > now - 4 * 36e5)).sort((a, b) => a.start - b.start)[0];
     const info = k === 'nba' ? teamInfo('nba') : null;
     const rec = info?.record || (last && myTeam(last)?.mine.rec) || (next && myTeam(next)?.mine.rec) || '';
-    const standing = info?.standing || '';
+    const standing = (info?.standing || '').replace(/Conference Division$/, 'Conference'); // ESPN sometimes says 'Western Conference Division'
     const lr = last ? resultLine(last) : null;
     const nm = next ? myTeam(next) : null;
     const nextTxt = next ? (next.state === 'in' ? `<span class="live-dot">● Live</span> ${esc(next.score || '')}` : `${nm && nm.opp ? (nm.mine.home ? 'vs ' : 'at ') + esc(nm.opp.short || nm.opp.name) : esc(next.title)}, ${esc(fmtDay(next.start))}${isAllDay(next) ? '' : ' ' + esc(fmtTime(next.start))}${next.sub ? ` <span class="muted">· ${esc(next.sub)}</span>` : ''}`) : (k === 'mlb' ? 'Offseason' : 'Nothing scheduled');
