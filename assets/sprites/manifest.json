@@ -295,9 +295,9 @@
         "File:Air Jordan 10 Retro OG 'Double Nickel' (Featured) - Kicks - Fortnite.png",
         "File:Air Jordan 10 Retro OG 'Double Nickel' (Render) - Kicks - Fortnite.webm",
         "File:Air Jordan 10 Retro OG 'Double Nickel' - Kicks - Fortnite.png",
-        "File:Air Jordan 10 Retro OG ‘Shadow’ (Featured) - Kicks - Fortnite.png",
-        "File:Air Jordan 10 Retro OG ‘Shadow’ (Render) - Kicks - Fortnite.webm",
-        "File:Air Jordan 10 Retro OG ‘Shadow’ - Kicks - Fortnite.png",
+        "File:Air Jordan 10 Retro OG \u2018Shadow\u2019 (Featured) - Kicks - Fortnite.png",
+        "File:Air Jordan 10 Retro OG \u2018Shadow\u2019 (Render) - Kicks - Fortnite.webm",
+        "File:Air Jordan 10 Retro OG \u2018Shadow\u2019 - Kicks - Fortnite.png",
         "File:Air Jordan 11 'Black-Gym Red' (Featured) - Kicks - Fortnite.png",
         "File:Air Jordan 11 'Black-Gym Red' (Render) - Kicks - Fortnite.webm",
         "File:Air Jordan 11 'Black-Gym Red' - Kicks - Fortnite.png",
@@ -582,81 +582,5 @@
         "File:Glitchy Kitty - Emoticon - Fortnite.png"
       ]
     }
-  },
-  "review": {
-    "Burdie": [
-      {
-        "file": "burdie--burdies-promo-fortnite-jpg.jpg",
-        "title": "File:Burdies - Promo - Fortnite.jpg",
-        "page": "https://fortnite.weirdgloop.org/w/File:Burdies_-_Promo_-_Fortnite.jpg",
-        "width": 1920,
-        "height": 1080
-      },
-      {
-        "file": "burdie--burdie-item-fortnite-png.png",
-        "title": "File:Burdie - Item - Fortnite.png",
-        "page": "https://fortnite.weirdgloop.org/w/File:Burdie_-_Item_-_Fortnite.png",
-        "width": 512,
-        "height": 512
-      },
-      {
-        "file": "burdie--burdie-ability-item-fortnite-png.png",
-        "title": "File:Burdie (Ability) - Item - Fortnite.png",
-        "page": "https://fortnite.weirdgloop.org/w/File:Burdie_(Ability)_-_Item_-_Fortnite.png",
-        "width": 128,
-        "height": 128
-      },
-      {
-        "file": "burdie--burdies-location-fortnite-png.png",
-        "title": "File:Burdies - Location - Fortnite.png",
-        "page": "https://fortnite.weirdgloop.org/w/File:Burdies_-_Location_-_Fortnite.png",
-        "width": 1920,
-        "height": 1080
-      },
-      {
-        "file": "burdie--burdies-top-view-location-fortnite-png.png",
-        "title": "File:Burdies (Top View) - Location - Fortnite.png",
-        "page": "https://fortnite.weirdgloop.org/w/File:Burdies_(Top_View)_-_Location_-_Fortnite.png",
-        "width": 2560,
-        "height": 1440
-      },
-      {
-        "file": "burdie--frozen-burdie-item-fortnite-png.png",
-        "title": "File:Frozen Burdie - Item - Fortnite.png",
-        "page": "https://fortnite.weirdgloop.org/w/File:Frozen_Burdie_-_Item_-_Fortnite.png",
-        "width": 512,
-        "height": 512
-      }
-    ]
-  },
-  "spritecatch": [
-    {
-      "url": "https://img.spritecatch.com/sprites/burdie/base-e40a79f2.png",
-      "file": "burdie--spritecatch-base-e40a79f2-png.png"
-    },
-    {
-      "url": "https://img.spritecatch.com/sprites/burdie/infinite-57f7c172.png",
-      "file": "burdie--spritecatch-infinite-57f7c172-png.png"
-    },
-    {
-      "url": "https://img.spritecatch.com/sprites/burdie/frozen-61651240.png",
-      "file": "burdie--spritecatch-frozen-61651240-png.png"
-    }
-  ],
-  "epic": [
-    {
-      "url": "https://communities.epicgames.com/thread/v44-00-fortnite-infinite-update-notes/iN80",
-      "status": 200,
-      "bytes": 174707,
-      "images": 18,
-      "withSprites": []
-    },
-    {
-      "url": "https://communities.epicgames.com/thread/v44-10-fortnite-battle-royale-update-notes/cnLF",
-      "status": 200,
-      "bytes": 160779,
-      "images": 18,
-      "withSprites": []
-    }
-  ]
+  }
 }
