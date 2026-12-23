@@ -66,7 +66,11 @@ const VARIANT_PREFIX = /^File:(Galaxy|Gummy|Gold|Holofoil|Quack|Cube|Gem|Frozen|
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  for (const f of fs.readdirSync(OUT)) if (/\.(png|jpe?g|webp)$/.test(f)) fs.unlinkSync(path.join(OUT, f)); // start clean
+  // Only replace images this job made last time (listed in its manifest); hand-checked variant art (variants.json) stays.
+  try {
+    const old = JSON.parse(fs.readFileSync(path.join(OUT, 'manifest.json'), 'utf8'));
+    Object.values(old.sprites || {}).forEach(e => Object.values(e.forms || {}).forEach(f => { if (f && /^[a-z0-9-]+\.(png|jpe?g|webp)$/.test(f.file || '')) { try { fs.unlinkSync(path.join(OUT, f.file)); } catch {} } }));
+  } catch {}
   const manifest = { source: 'Fortnite Wiki (fortnite.fandom.com), Epic Games in-game art', fetched: new Date().toISOString(), sprites: {} };
   for (const name of names) {
     const entry = { name, forms: {}, available: [] };

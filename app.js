@@ -482,7 +482,7 @@ function spriteCatalog() {
       if (s.variant) return; // older entries that described a variant type as a Sprite
       const prev = byName.get(s.name);
       if (prev) { if (s.status === 'returning' && start > prev.released) prev.returns.push(start); return; }
-      const forms = ['Standard', ...(s.variants || []).filter(n => VARIANTS.some(v => v.name === n && variantOut(v)))];
+      const forms = ['Standard', ...(s.variants || []).filter(n => VARIANTS.some(v => v.name === n && variantOut(v) && !v.bonus))];
       byName.set(s.name, { ...s, forms, released: start, out: dayKey(start) <= today, url: e.url, returns: [] });
     });
   });
@@ -554,11 +554,13 @@ const formIcon = f => `<svg viewBox="0 0 24 24" aria-hidden="true" class="fi">${
 const fmtShort = d => d.toLocaleDateString([], { month: 'short', day: 'numeric' });
 // Official Sprite art saved in assets/sprites/ (listed in its manifest). Sprites without it keep their illustration.
 let SP_IMG = {};
-fetch('assets/sprites/manifest.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(m => {
-  if (!m || !m.sprites) return;
-  Object.entries(m.sprites).forEach(([n, e]) => { if (e && e.forms) SP_IMG[n] = e.forms; });
-  if (location.hash === '#sprites') renderSprites();
-}).catch(() => {});
+Promise.all(['assets/sprites/manifest.json', 'assets/sprites/variants.json'].map(u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)))
+  .then(([wiki, curated]) => {
+    // Standard art from the wiki manifest, every other variant from the hand-checked list.
+    Object.entries((wiki && wiki.sprites) || {}).forEach(([n, e]) => { if (e && e.forms && e.forms.Standard) (SP_IMG[n] ||= {}).Standard = e.forms.Standard; });
+    Object.entries((curated && curated.sprites) || {}).forEach(([n, forms]) => Object.assign(SP_IMG[n] ||= {}, forms));
+    if (location.hash === '#sprites') renderSprites();
+  });
 const spImgFile = f => /^[a-z0-9-]+\.(png|jpe?g|webp)$/.test(f || '') ? 'assets/sprites/' + f : '';
 
 function spCard(s) {
@@ -571,15 +573,19 @@ function spCard(s) {
       <span class="sc-tag ${s.status === 'returning' ? 'is-ret' : ''}">${s.status === 'returning' ? 'Returning' : 'New'}</span>
       ${st.m ? '<span class="sc-crown" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></span>' : ''}
       ${(() => {
-        const forms = SP_IMG[s.name] || {}, pick = (halo && forms.Infinite) || forms.Standard, src = pick && spImgFile(pick.file);
+        const src = spImgFile(SP_IMG[s.name]?.Standard?.file);
         return src ? `<div class="sc-photo${halo ? ' has-halo' : ''}"><img src="${esc(src)}" alt="${esc(s.name)} Sprite" loading="lazy" width="512" height="512"></div>` : spriteArt(s, halo);
       })()}
     </div>
     <div class="sc-body">
       <div class="sc-head"><h3>${esc(s.name)}</h3><span class="sc-status">${esc(status)}</span></div>
       ${s.ability ? `<p class="sc-ab" title="${esc(s.ability)}">${esc(s.ability)}</p>` : ''}
-      ${s.out ? `<div class="sc-forms" role="group" aria-label="Forms of ${esc(s.name)} you have">${s.forms.map(f =>
-        `<button type="button" class="chip-f f-${esc(f.toLowerCase())}" data-sp="${esc(s.name)}" data-form="${esc(f)}" aria-pressed="${!!st.forms[f]}">${formIcon(f)}${esc(f)}</button>`).join('')}</div>
+      ${s.out ? `<p class="sc-vlabel">Variants <span>${have}/${s.forms.length}</span></p><div class="sc-vars" role="group" aria-label="Variants of ${esc(s.name)} you have">${s.forms.map(f => {
+        const src = spImgFile(SP_IMG[s.name]?.[f]?.file);
+        return `<button type="button" class="vbtn f-${esc(f.toLowerCase().replace(/[^a-z]+/g, '-'))}" data-sp="${esc(s.name)}" data-form="${esc(f)}" aria-pressed="${!!st.forms[f]}" aria-label="${esc(f)} ${esc(s.name)}" title="${esc(f)}">`
+          + (src ? `<img src="${esc(src)}" alt="" loading="lazy" width="96" height="96">` : `<span class="vbtn-ic">${formIcon(f)}</span>`)
+          + `<span class="vbtn-n">${esc(f)}</span>${st.forms[f] ? '<span class="vbtn-ok" aria-hidden="true">✓</span>' : ''}</button>`;
+      }).join('')}</div>
       <button type="button" class="sc-master" data-sp="${esc(s.name)}" data-k="m" aria-pressed="${!!st.m}" aria-label="Mastered ${esc(s.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${GLYPHS.star}"/></svg>Mastered</button>` : ''}
       <p class="sc-meta">${s.out ? 'Since ' + esc(fmtShort(s.released)) : 'Arrives ' + esc(fmtShort(s.released))}${s.returns.length ? ' · returned ' + esc(s.returns.map(fmtDay).join(', ')) : ''}${s.url ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">Epic notes</a>` : ''}</p>
     </div>
@@ -619,12 +625,14 @@ function renderSprites() {
     const f = list.reduce((n, s) => n + s.forms.filter(x => st(s).forms[x]).length, 0), t = list.reduce((n, s) => n + s.forms.length, 0);
     return `<section class="sp-group"><div class="sp-gh"><h2>${title}</h2><span>${f}/${t} forms</span><div class="sp-gbar"><i style="width:${t ? f / t * 100 : 0}%"></i></div></div>${note ? `<p class="hint">${note}</p>` : ''}<div class="sp-grid">${shown.map(spCard).join('')}</div></section>`;
   };
-  const guide = `<section class="sp-group"><div class="sp-gh"><h2>Variant types</h2></div><div class="sp-vgrid">${VARIANTS.map(v => `<div class="vt f-${esc(v.name.toLowerCase())}${variantOut(v) ? '' : ' is-soon'}">
+  const looks = VARIANTS.filter(v => v.look).map(v => v.name);
+  const guide = `<section class="sp-group"><div class="sp-gh"><h2>Variant types</h2></div><div class="sp-vgrid">${VARIANTS.filter(v => !v.look).map(v => `<div class="vt f-${esc(v.name.toLowerCase())}${variantOut(v) ? '' : ' is-soon'}">
       <span class="vt-ic">${formIcon(v.name)}</span><div><p class="vt-h"><b>${esc(v.name)}</b><span>${variantOut(v) ? 'Since ' + esc(fmtDay(parseLocal(v.since))) : 'Arrives ' + esc(fmtDay(parseLocal(v.since)))}</span></p>
-      <p>${esc(v.ability || '')}</p>${v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">Epic notes</a>` : ''}</div></div>`).join('')}</div>
-      <p class="hint">Infinite forms come with this season's new Sprites and Unvaulted forms with returning ones. Epic hasn't said which Sprites get a Frozen form; they'll be added when it does.</p></section>`;
+      <p>${esc(v.ability || '')}${v.bonus ? ' (a bonus on returning Sprites, not a separate variant to collect)' : ''}</p>${v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">Epic notes</a>` : ''}</div></div>`).join('')}
+      ${looks.length ? `<div class="vt f-looks"><span class="vt-ic">${formIcon('Standard')}</span><div><p class="vt-h"><b>Collectible looks</b><span>Returning Sprites</span></p><p>${esc(looks.join(', '))}. They change how a Sprite looks, not what it does. Which Sprite has which look comes from the game files.</p></div></div>` : ''}</div>
+      <p class="hint">New Sprites come in Standard, Infinite and (from Dec 24) Frozen. Returning Sprites come back with their collectible looks.</p></section>`;
   let html = group('New this season', out.filter(s => s.status !== 'returning'))
-    + group('Returning', out.filter(s => s.status === 'returning'), 'Epic says these come back with their older variants too, but doesn\'t list which, so each tracks its Standard and Unvaulted forms.')
+    + group('Returning', out.filter(s => s.status === 'returning'), 'Back with their collectible looks from past seasons, as listed in the game files.')
     + group('Coming soon', soon)
     + (spFilter === 'all' && !q ? guide : '');
   if (!html.replace(guide, '')) html = `<p class="sp-empty">${q ? `No Sprites match "${esc(spQuery)}".` : { todo: 'You\'ve found every Sprite out so far.', forms: 'No partly collected Sprites: each one is either complete or still to find.', mastered: 'Nothing mastered yet. Tap "Mark mastered" on a Sprite.' }[spFilter] || ''}</p>` + (spFilter === 'all' && !q ? guide : '');

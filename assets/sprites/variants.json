@@ -1,0 +1,151 @@
+{
+  "note": "Variant art curated by hand and checked by eye. Standard art is listed in manifest.json.",
+  "sprites": {
+    "Water": {
+      "Gold": {
+        "file": "water-gold.webp",
+        "source": "Epic in-game icon T_Icon_BR_Creature_Sprite_Water_Gold_ui_L.webp (via FNFest-TR/sprites on GitHub)"
+      },
+      "Gummy": {
+        "file": "water-gummy.webp",
+        "source": "Epic in-game icon T_Icon_BR_Creature_Sprite_Water_Candy_ui_L.webp (via FNFest-TR/sprites on GitHub)"
+      },
+      "Galaxy": {
+        "file": "water-galaxy.webp",
+        "source": "Epic in-game icon T_Icon_BR_Creature_Sprite_Water_Galaxy_ui_L.webp (via FNFest-TR/sprites on GitHub)"
+      },
+      "Holofoil": {
+        "file": "water-holofoil.webp",
+        "source": "Epic in-game icon T_Icon_BR_Creature_Sprite_Water_Holofoil_ui_L.webp (via FNFest-TR/sprites on GitHub)"
+      },
+      "Gem": {
+        "file": "water-gem.webp",
+        "source": "Epic in-game icon T_Icon_BR_Creature_Sprite_Water_Gem_ui_L.webp (via FNFest-TR/sprites on GitHub)"
+      },
+      "Quack": {
+        "file": "water-quack.webp",
+        "source": "Epic in-game icon T_Icon_BR_Creature_Sprite_Water_Quack_ui_L.webp (via FNFest-TR/sprites on GitHub)"
+      }
+    },
+    "Ghost": {
+      "Gold": {
+        "file": "ghost-gold.webp",
+        "source": "Epic in-game icon T_Icon_BR_Creature_Sprite_Ghost_Gold_L.webp (via FNFest-TR/sprites on GitHub)"
+      },
+      "Gummy": {
+        "file": "ghost-gummy.webp",
+        "source": "Epic in-game icon T_Icon_BR_Creature_Sprite_Ghost_Candy_L.webp (via FNFest-TR/sprites on GitHub)"
+      },
+      "Galaxy": {
+        "file": "ghost-galaxy.webp",
+        "source": "Epic in-game icon T_Icon_BR_Creature_Sprite_Ghost_Galaxy_L.webp (via FNFest-TR/sprites on GitHub)"
+      },
+      "Holofoil": {
+        "file": "ghost-holofoil.webp",
+        "source": "Epic in-game icon T_Icon_BR_Creature_Sprite_Ghost_Holo_L.webp (via FNFest-TR/sprites on GitHub)"
+      }
+    },
+    "Peeky Peely": {
+      "Gold": {
+        "file": "peeky-peely-gold.webp",
+        "source": "Epic in-game icon T_Icon_BR_Creature_Sprite_Peely_Gold_ui_L.webp (via FNFest-TR/sprites on GitHub)"
+      },
+      "Gummy": {
+        "file": "peeky-peely-gummy.webp",
+        "source": "Epic in-game icon T_Icon_BR_Creature_Sprite_Peely_Candy_ui_L.webp (via FNFest-TR/sprites on GitHub)"
+      },
+      "Galaxy": {
+        "file": "peeky-peely-galaxy.webp",
+        "source": "Epic in-game icon T_Icon_BR_Creature_Sprite_Peely_Galaxy_ui_L.webp (via FNFest-TR/sprites on GitHub)"
+      },
+      "Holofoil": {
+        "file": "peeky-peely-holofoil.webp",
+        "source": "Epic in-game icon T_Icon_BR_Creature_Sprite_Peely_Holofoil_ui_L.webp (via FNFest-TR/sprites on GitHub)"
+      }
+    },
+    "Air": {
+      "Gold": {
+        "file": "air-gold.webp",
+        "source": "Epic in-game icon T_Icon_BR_Air_Gold_L.webp (via FNFest-TR/sprites on GitHub)"
+      },
+      "Gummy": {
+        "file": "air-gummy.webp",
+        "source": "Epic in-game icon T_Icon_BR_Air_Candy_L.webp (via FNFest-TR/sprites on GitHub)"
+      },
+      "Galaxy": {
+        "file": "air-galaxy.webp",
+        "source": "Epic in-game icon T_Icon_BR_Air_Galaxy_L.webp (via FNFest-TR/sprites on GitHub)"
+      },
+      "Holofoil": {
+        "file": "air-holofoil.webp",
+        "source": "Epic in-game icon T_Icon_BR_Air_Holo_L.webp (via FNFest-TR/sprites on GitHub)"
+      }
+    },
+    "Seven": {
+      "Gold": {
+        "file": "seven-gold.webp",
+        "source": "Epic in-game icon T_Icon_BR_Creature_Sprite_Seven_Gold_ui_L.webp (via FNFest-TR/sprites on GitHub)"
+      },
+      "Gummy": {
+        "file": "seven-gummy.webp",
+        "source": "Epic in-game icon T_Icon_BR_Creature_Sprite_Seven_Candy_ui_L.webp (via FNFest-TR/sprites on GitHub)"
+      },
+      "Galaxy": {
+        "file": "seven-galaxy.webp",
+        "source": "Epic in-game icon T_Icon_BR_Creature_Sprite_Seven_Galaxy_ui_L.webp (via FNFest-TR/sprites on GitHub)"
+      },
+      "Holofoil": {
+        "file": "seven-holofoil.webp",
+        "source": "Epic in-game icon T_Icon_BR_Creature_Sprite_Seven_Holofoil_ui_L.webp (via FNFest-TR/sprites on GitHub)"
+      }
+    },
+    "Zero Point": {
+      "Gold": {
+        "file": "zero-point-gold.webp",
+        "source": "Epic in-game icon T_Icon_BR_Creature_Sprite_ZeroPoint_Gold_ui_L.webp (via FNFest-TR/sprites on GitHub)"
+      },
+      "Gummy": {
+        "file": "zero-point-gummy.webp",
+        "source": "Epic in-game icon T_Icon_BR_Creature_Sprite_ZeroPoint_Candy_ui_L.webp (via FNFest-TR/sprites on GitHub)"
+      },
+      "Galaxy": {
+        "file": "zero-point-galaxy.webp",
+        "source": "Epic in-game icon T_Icon_BR_Creature_Sprite_ZeroPoint_Galaxy_ui_L.webp (via FNFest-TR/sprites on GitHub)"
+      },
+      "Holofoil": {
+        "file": "zero-point-holofoil.webp",
+        "source": "Epic in-game icon T_Icon_BR_Creature_Sprite_ZeroPoint_Holofoil_ui_L.webp (via FNFest-TR/sprites on GitHub)"
+      },
+      "Gem": {
+        "file": "zero-point-gem.webp",
+        "source": "Epic in-game icon T_Icon_BR_Creature_Sprite_ZeroPoint_Gem_ui_L.webp (via FNFest-TR/sprites on GitHub)"
+      },
+      "Cube": {
+        "file": "zero-point-cube.webp",
+        "source": "Epic in-game icon T_Icon_BR_Creature_Sprite_ZeroPoint_Cube_ui_L.webp (via FNFest-TR/sprites on GitHub)"
+      },
+      "Quack": {
+        "file": "zero-point-quack.webp",
+        "source": "Epic in-game icon T_Icon_BR_Creature_Sprite_ZeroPoint_Quack_ui_L.webp (via FNFest-TR/sprites on GitHub)"
+      }
+    },
+    "Aura": {
+      "Gold": {
+        "file": "aura-gold.webp",
+        "source": "Epic in-game icon (via fnsprites on GitHub)"
+      },
+      "Gummy": {
+        "file": "aura-gummy.webp",
+        "source": "Epic in-game icon (via fnsprites on GitHub)"
+      },
+      "Galaxy": {
+        "file": "aura-galaxy.webp",
+        "source": "Epic in-game icon (via fnsprites on GitHub)"
+      },
+      "Gem": {
+        "file": "aura-gem.webp",
+        "source": "Epic in-game icon (via fnsprites on GitHub)"
+      }
+    }
+  }
+}
