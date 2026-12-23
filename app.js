@@ -495,7 +495,8 @@ function renderToday() {
     const last = games.filter(e => e.state === 'post' && e.start <= now).sort((a, b) => b.start - a.start)[0];
     const next = games.filter(e => e.state !== 'post' && (e.start > now - 4 * 36e5)).sort((a, b) => a.start - b.start)[0];
     const info = k === 'nba' ? teamInfo('nba') : null;
-    const rec = info?.record || (last && myTeam(last)?.mine.rec) || (next && myTeam(next)?.mine.rec) || '';
+    let rec = info?.record || (last && myTeam(last)?.mine.rec) || (next && myTeam(next)?.mine.rec) || '';
+    if (/^0-0(-0)?$/.test(rec)) rec = ''; // no games played yet
     const standing = (info?.standing || '').replace(/Conference Division$/, 'Conference'); // ESPN sometimes says 'Western Conference Division'
     const lr = last ? resultLine(last) : null;
     const nm = next ? myTeam(next) : null;
