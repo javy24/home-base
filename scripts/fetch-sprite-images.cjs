@@ -96,6 +96,39 @@ const VARIANT_PREFIX = /^File:(Galaxy|Gummy|Gold|Holofoil|Quack|Cube|Gem|Frozen|
     } catch (err) { console.log(`FAIL  ${name}: ${err.message}`); entry.error = String(err.message); }
     manifest.sprites[name] = entry;
   }
+  // Second wiki (fortnite.weirdgloop.org): download every candidate for Sprites without art into assets/sprites/review/
+  // (not used by the site). Each candidate is checked by eye before it's added to variants.json.
+  const GLOOP = 'https://fortnite.weirdgloop.org/api.php';
+  const REVIEW = path.join(OUT, 'review');
+  fs.mkdirSync(REVIEW, { recursive: true });
+  manifest.review = {};
+  const missing = names.filter(n => !(manifest.sprites[n] && manifest.sprites[n].forms && manifest.sprites[n].forms.Standard));
+  for (const name of missing) {
+    try {
+      const q = async params => { const r = await fetch(GLOOP + '?' + new URLSearchParams({ format: 'json', ...params }), { headers: { 'user-agent': UA } }); return r.ok ? r.json() : {}; };
+      const files = new Set();
+      for (const p of [name, `${name} Sprite`, `Infinite ${name}`, `Frozen ${name}`, `${name} (`]) {
+        const d = await q({ action: 'query', list: 'allimages', aiprefix: p, ailimit: '50' });
+        (d.query?.allimages || []).forEach(x => files.add('File:' + x.name.replace(/_/g, ' ')));
+      }
+      const s2 = await q({ action: 'query', list: 'search', srnamespace: '6', srsearch: `${name} Sprite`, srlimit: '30' });
+      (s2.query?.search || []).forEach(x => files.add(x.title));
+      const titles = [...files].filter(t => t.toLowerCase().includes(name.toLowerCase()) && /\.(png|webp|jpe?g)$/i.test(t)).slice(0, 25);
+      const got = [];
+      for (let i = 0; i < titles.length; i += 20) {
+        const d = await q({ action: 'query', titles: titles.slice(i, i + 20).join('|'), prop: 'imageinfo', iiprop: 'url|size|mime' });
+        for (const pg of Object.values(d.query?.pages || {})) {
+          const ii = pg.imageinfo && pg.imageinfo[0]; if (!ii) continue;
+          const file = `${slug(name)}--${slug(pg.title.replace(/^File:/, '')).slice(0, 70)}.${(ii.mime || 'image/png').split('/')[1].replace('jpeg', 'jpg')}`;
+          const r = await fetch(ii.url, { headers: { 'user-agent': UA } });
+          if (r.ok) { fs.writeFileSync(path.join(REVIEW, file), Buffer.from(await r.arrayBuffer())); got.push({ file, title: pg.title, page: ii.descriptionurl, width: ii.width, height: ii.height }); }
+        }
+      }
+      manifest.review[name] = got;
+      console.log(`gloop ${name}: ${got.length} candidate images`);
+    } catch (err) { manifest.review[name] = { error: String(err.message) }; console.log(`gloop FAIL ${name}: ${err.message}`); }
+  }
+
   // Epic's own update notes: list every image with the text around it, for Sprites the wiki doesn't have yet.
   const notes = [...new Set((C.events || []).filter(e => e.kind === 'sprites' && e.url).map(e => e.url))];
   manifest.epic = [];
