@@ -63,7 +63,7 @@ window.HB_CONFIG = {
     { cat: 'fortnite', title: 'Infinite Hours (evening)', date: '2026-12-12T21:00-05:00', end: '2026-12-12T23:00-05:00',
       sub: 'Second session, same boosts', url: 'https://www.fortnite.com/news' },
     { cat: 'fortnite', title: 'Winterfest', date: '2026-12-17', end: '2027-01-08',
-      sub: "Live with v44.10: Crackshot's Cabin returns with 14 presents to unwrap, through Jan 8", url: 'https://communities.epicgames.com/thread/v44-10-fortnite-battle-royale-update-notes/cnLF' },
+      sub: "Live with v44.10: Crackshot's Cabin returns with 14 presents to unwrap. Ends Jan 8 at 9 AM ET (Epic support page)", url: 'https://www.epicgames.com/help/fortnite-battle-royale-c-34254770/gameplay-c-33726977/when-is-winterfest-2026-a19672315' },
     { cat: 'fortnite', title: 'Double XP Day', date: '2026-12-19T09:00-05:00', end: '2026-12-20T09:00-05:00',
       sub: 'Battle Royale, First Person and Reload (Epic v44.10 update notes)', url: 'https://communities.epicgames.com/thread/v44-10-fortnite-battle-royale-update-notes/cnLF' },
     { cat: 'fortnite', title: 'Infinite Hours', date: '2026-12-19T14:00-05:00', end: '2026-12-19T16:00-05:00',
@@ -110,7 +110,7 @@ window.HB_CONFIG = {
         { name: 'Glitch', ability: 'Upgrades a random item in your inventory each time it levels up', status: 'new', variants: ['Infinite', 'Frozen'] },
       ] },
     { cat: 'fortnite', kind: 'sprites', title: 'Frozen Sprite variant arrives', date: '2026-12-24',
-      sub: "Announced in Epic's v44.10 update notes. Epic hasn't said which Sprites get a Frozen form", url: 'https://communities.epicgames.com/thread/v44-10-fortnite-battle-royale-update-notes/cnLF' },
+      sub: "Out now: Epic's in-game news says Frozen Sprite variants have arrived. Epic hasn't posted a list of which Sprites get one", url: 'https://communities.epicgames.com/thread/v44-10-fortnite-battle-royale-update-notes/cnLF' },
     // Epic: "every Monday from 9 AM ET, earn 2x Sprite XP and 2x Sprite Dust all day long". Epic hasn't said when it ends,
     // so this only runs a few weeks ahead; the refresher extends it while Epic keeps running it.
     { cat: 'fortnite', kind: 'sprite-bonus', title: 'Mastery Monday', date: '2026-12-07T09:00', zone: 'America/New_York', repeat: 'weekly', until: '2027-01-11',
