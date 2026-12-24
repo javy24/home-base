@@ -290,7 +290,8 @@ function byDay(list) { const m = {}; list.forEach(e => (m[dayKey(e.start)] ||= [
 
 function renderCal() {
   const m = S.month;
-  $('#monthLabel').textContent = m.toLocaleDateString([], { month: 'long', year: 'numeric' });
+  const label = month => esc(m.toLocaleDateString([], { month, year: 'numeric' }));
+  $('#monthLabel').innerHTML = `<span class="m-long">${label('long')}</span><span class="m-short">${label('short')}</span>`; // short name on phones
   const start = addDays(m, -m.getDay()), today = dayKey(new Date()), map = byDay(visible());
   let html = '';
   for (let i = 0; i < 42; i++) {

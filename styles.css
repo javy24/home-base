@@ -476,3 +476,6 @@ section.today{margin-top:20px}
 @media(min-width:701px) and (max-height:850px){.hello{display:none}.hero{padding:10px 0 8px}.chips{margin-top:6px}main.wrap{padding-top:12px}}
 @media(max-width:700px){.chips{margin-top:8px}.hero .kicker{font-size:14px}main.wrap{padding-top:10px}}
 @media(max-width:700px){.cal-h{margin-bottom:4px}.cal-h h2{font-size:22px;white-space:nowrap}.cal-h .ghost{padding:0 12px;font-size:14px;flex:none}.cal-h .icon{flex:none}}
+@media(max-width:700px){.cal-h{gap:4px}.cal-h h2{font-size:20px;margin-left:0}.cal-h .icon{width:36px;min-width:36px;padding:0}.cal-h .ghost{padding:0 10px}}
+.m-short{display:none}
+@media(max-width:480px){.m-long{display:none}.m-short{display:inline}.cal-h h2{font-size:24px}}
