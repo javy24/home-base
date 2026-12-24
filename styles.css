@@ -396,7 +396,7 @@ details.drop summary{cursor:pointer;font-weight:600;min-height:32px;display:flex
 .spr-strip .spr-img{width:32px;height:32px}
 
 /* Today */
-.today{margin-bottom:20px}
+section.today{margin-bottom:20px}
 .live-banner{margin:0 0 12px;background:var(--soft);border-radius:12px;padding:10px 14px;font-weight:600}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
 .tcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
@@ -425,3 +425,54 @@ details.drop summary{cursor:pointer;font-weight:600;min-height:32px;display:flex
 .rec{font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:700}
 .muted{color:var(--mute);font-size:13px}
 .team-l,.team-n{font-size:14px;margin-top:3px!important}
+
+/* Compact banner, so the calendar is on the first screen */
+.hero{padding:16px 0 14px}
+.hero-in{grid-template-columns:minmax(0,1fr) auto;gap:8px 28px;align-items:center}
+.hello{margin:0 0 6px;font-size:15px}
+.hero .kicker{display:inline;font-size:16px}
+.hero h1{font-size:clamp(26px,3vw,36px);line-height:1.1}
+.hero .meta{margin-top:4px;font-size:15px}
+.count{margin-top:0}
+.count div{padding:7px 12px;min-width:62px}
+.count b{font-size:28px}
+.count span{font-size:12px}
+.count .live{font-size:22px;padding:8px 14px;display:grid;place-items:center}
+.chips{margin-top:12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:3px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:34px;padding:0 11px;font-size:13px;gap:6px}
+main.wrap{padding-top:16px}
+.side{display:grid;gap:20px;min-width:0}
+.queue-box{background:var(--card)}
+.queue-box h2{margin:0 0 4px}
+.queue li{border-top-color:var(--line)}
+.queue small,.queue time{color:var(--mute)}
+section.today{margin-top:20px}
+@media(min-width:701px){.cell{min-height:clamp(62px,calc((100vh - 400px)/5),92px)}}
+@media(max-width:700px){
+  .hero{padding:10px 0}
+  .hello{display:none}
+  .hero .meta{font-size:13.5px}
+  .hero h1{font-size:24px}
+  .hero-in{gap:8px 12px}
+  .count{gap:5px;flex-wrap:nowrap}
+  .count div{min-width:0;padding:6px 8px}
+  .count b{font-size:20px}
+  .count span{font-size:11px}
+  .count .live{font-size:17px;padding:6px 10px}
+}
+.count .live{background:#D2291A}
+@media(min-width:701px){
+  .cell{position:relative;padding:4px 5px;gap:2px}
+  .cell .more{position:absolute;top:5px;right:6px;padding:0}
+  .cell.today .n{width:22px;height:22px;margin:-1px 0 0 -1px}
+  .cell .n{line-height:20px}
+  .cal{padding-top:12px;padding-bottom:14px}
+  .cal-h{margin-bottom:2px}
+  .cal-h h2{font-size:26px}
+  .cal-h button{min-height:36px}
+  .dow span{padding:2px 0}
+}
+@media(min-width:701px) and (max-height:850px){.hello{display:none}.hero{padding:10px 0 8px}.chips{margin-top:6px}main.wrap{padding-top:12px}}
+@media(max-width:700px){.chips{margin-top:8px}.hero .kicker{font-size:14px}main.wrap{padding-top:10px}}
+@media(max-width:700px){.cal-h{margin-bottom:4px}.cal-h h2{font-size:22px;white-space:nowrap}.cal-h .ghost{padding:0 12px;font-size:14px;flex:none}.cal-h .icon{flex:none}}

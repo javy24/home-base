@@ -42,18 +42,13 @@
       <p class="kicker">Next up</p>
       <h1 id="nextTitle">Loading your schedule…</h1>
       <p id="nextMeta" class="meta"></p>
-      <div class="count" id="count" aria-live="off"></div>
     </div>
-    <div class="queue-box">
-      <p class="kicker">After that</p>
-      <ol class="queue" id="queue"></ol>
-    </div>
+    <div class="count" id="count" aria-live="off"></div>
   </div>
   <div class="wrap"><div class="chips" id="chips" role="group" aria-label="Show categories"></div></div>
 </section>
 
 <main class="wrap">
-  <section class="today" id="today" aria-label="Today"></section>
   <section class="calrow">
     <div class="card cal">
       <div class="cal-h">
@@ -65,6 +60,7 @@
       <div class="dow"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
       <div class="grid" id="grid"></div>
     </div>
+    <div class="side">
     <div class="card day">
       <h2 id="dayLabel"></h2>
       <ul id="dayList" class="list"></ul>
@@ -81,7 +77,13 @@
         </form>
       </details>
     </div>
+    <div class="card queue-box">
+      <h2>After that</h2>
+      <ol class="queue" id="queue"></ol>
+    </div>
+    </div>
   </section>
+  <section class="today" id="today" aria-label="Today"></section>
 
   <section class="panels">
     <article class="card panel" data-cat="fortnite"><h2>Fortnite</h2><div class="body" id="p-fortnite"></div></article>
