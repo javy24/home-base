@@ -479,3 +479,9 @@ section.today{margin-top:20px}
 @media(max-width:700px){.cal-h{gap:4px}.cal-h h2{font-size:20px;margin-left:0}.cal-h .icon{width:36px;min-width:36px;padding:0}.cal-h .ghost{padding:0 10px}}
 .m-short{display:none}
 @media(max-width:480px){.m-long{display:none}.m-short{display:inline}.cal-h h2{font-size:24px}}
+.fav-tag{display:none}
+@media(max-width:700px){.fav-tag{display:block;font-size:11px;line-height:15px;font-weight:700;color:#fff;border-radius:4px;padding:0 4px;max-width:100%;overflow:hidden}.cell{gap:2px}}
+.hidden-note{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#FFF3D6;color:#4A3200;border:1px solid #E5B94E;border-radius:12px;padding:8px 8px 8px 14px;margin-bottom:12px;font-size:14px}
+.hidden-note[hidden]{display:none}
+.hidden-note button{flex:none;min-height:36px;padding:0 14px;background:#4A3200;color:#fff;border-radius:9px;font-size:14px}
+@media(max-width:700px){.fav-tag{padding:0 2px;font-size:10.5px;letter-spacing:-.1px}}

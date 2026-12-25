@@ -288,6 +288,17 @@ function renderChips() {
 
 function byDay(list) { const m = {}; list.forEach(e => (m[dayKey(e.start)] ||= []).push(e)); return m; }
 
+// Short team name for the small phone calendar, e.g. "OKC".
+const favTag = e => myTeam(e)?.mine.abbr || (prefs.fav[e.cat] || '').trim().split(' ')[0].slice(0, 7);
+
+// Say plainly when a category filter is hiding events, with one tap to bring them back.
+function renderHidden() {
+  const off = Object.keys(CATS).filter(k => !isOn(k) && CATS[k].on !== false && S.events.some(e => e.cat === k && e.start >= Date.now() - 864e5));
+  const el = $('#hiddenNote');
+  el.hidden = !off.length;
+  el.innerHTML = off.length ? `<span><b>Hidden from your calendar:</b> ${off.map(k => esc(catName(k))).join(', ')}</span><button type="button" id="showAll">Show all</button>` : '';
+}
+
 function renderCal() {
   const m = S.month;
   const label = month => esc(m.toLocaleDateString([], { month, year: 'numeric' }));
@@ -303,6 +314,7 @@ function renderCal() {
       + `<span class="n">${d.getDate()}</span>`
       + sorted.slice(0, 2).map(e => `<span class="mini" style="background:${labelColor(e.cat)}">${favOf(e) ? '★ ' : ''}${esc(e.title)}</span>`).join('')
       + (evs.length > 2 ? `<span class="more">+${evs.length - 2} more</span>` : '')
+      + sorted.filter(favOf).slice(0, 2).map(e => `<span class="fav-tag" style="background:${labelColor(e.cat)}">${esc(favTag(e))}</span>`).join('')
       + `<span class="dots">${cats.slice(0, 4).map(c => `<i style="background:${color(c)}"></i>`).join('')}</span></button>`;
   }
   $('#grid').innerHTML = html;
@@ -511,7 +523,7 @@ function renderToday() {
 }
 
 function render() {
-  for (const [name, fn] of [['greeting', greeting], ['hero', renderHero], ['today', renderToday], ['chips', renderChips], ['calendar', renderCal], ['day', renderDay], ['cards', renderPanels], ['layout', layoutPanels], ['layout', layoutPanels]]) {
+  for (const [name, fn] of [['greeting', greeting], ['hero', renderHero], ['today', renderToday], ['chips', renderChips], ['hidden', renderHidden], ['calendar', renderCal], ['day', renderDay], ['cards', renderPanels], ['layout', layoutPanels], ['layout', layoutPanels]]) {
     try { fn(); } catch (err) { console.error(`Render step "${name}" failed:`, err); }
   }
 }
@@ -764,6 +776,11 @@ function route() {
 window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
 
 /* ---------- events ---------- */
+$('#hiddenNote').addEventListener('click', e => {
+  if (!e.target.closest('#showAll')) return;
+  prefs.off = prefs.off.filter(k => CATS[k]?.on === false);
+  save('hb:prefs', prefs); render();
+});
 $('#chips').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
   const k = b.dataset.cat;

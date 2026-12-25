@@ -82,6 +82,10 @@ async function open(browser, server, { viewport = { width: 1360, height: 900 }, 
     await page.setViewportSize({ width: 1440, height: 800 });
     check(await page.evaluate(() => { scrollTo(0, 0); return document.querySelector('.cal').getBoundingClientRect().bottom <= innerHeight; }), 'calendar: the whole month is visible without scrolling');
     check(await page.evaluate(() => { const c = document.querySelector('.cell.today'), n = c.nextElementSibling || c.previousElementSibling, p = c.previousElementSibling || n; const t = x => Math.round(x.getBoundingClientRect().top); return [t(n), t(p)].includes(t(c)); }), "calendar: today's square lines up with its week");
+    await page.click('.chip[data-cat="nba"]');
+    check(/NBA/.test(await page.textContent('#hiddenNote')) && await page.isVisible('#showAll'), 'filters: hiding a category shows a notice');
+    await page.click('#showAll');
+    check(await page.isHidden('#hiddenNote') && await page.getAttribute('.chip[data-cat="nba"]', 'aria-pressed') === 'true', 'filters: "Show all" brings it back');
     check(errors.length === 0, 'today: no script errors');
     await ctx.close();
   }
