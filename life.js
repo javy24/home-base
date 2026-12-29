@@ -240,19 +240,6 @@ function runSky() {
   requestAnimationFrame(frame);
 }
 
-/* ---------- Sprite of the day ---------- */
-const dayNum = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
-function todaysSprite() {
-  const list = A.sprites().filter(s => s.out && A.spriteImg(s.name)); return list.length ? list[dayNum() % list.length] : null;
-}
-function paintSprite() {
-  const s = todaysSprite(), card = $('#sotd');
-  if (!s) { card.innerHTML = '<h2>Sprite of the day</h2><p class="empty">Loading…</p>'; return; }
-  const src = A.spriteImg(s.name);
-  if (card.dataset.k === s.name + s.have) return; card.dataset.k = s.name + s.have;
-  card.innerHTML = `<h2>Sprite of the day</h2><div class="sotd-b"><img src="${esc(src)}" alt="${esc(s.name)} Sprite" width="112" height="112"><div><b>${esc(s.name)}</b><p>${esc(s.ability || '')}</p><p class="sotd-h">${s.have ? 'In your collection' : 'Not in your collection yet'}</p></div></div><a class="more-l" href="#sprites">Open the tracker</a>`;
-}
-
 /* ---------- Your call: pick winners, graded automatically ---------- */
 let picks = load('hb:picks', {}); if (!picks || typeof picks !== 'object' || Array.isArray(picks)) picks = {};
 const winnerOf = e => { const [a, b] = e.teams || []; if (!a || !b) return ''; if (a.winner !== b.winner) return a.winner ? a.name : b.name; const x = parseFloat(a.score), y = parseFloat(b.score); return x > y ? a.name : y > x ? b.name : ''; };
@@ -348,7 +335,7 @@ root.classList.add('sky-on'); topBar();
 addEventListener('scroll', topBar, { passive: true }); addEventListener('hashchange', topBar);
 
 function refresh() {
-  guard('Picks', () => { gradePicks(); paintPicks(); }); guard('Sprite of the day', paintSprite); guard('Celebration', celebrate);
+  guard('Picks', () => { gradePicks(); paintPicks(); }); guard('Celebration', celebrate);
   // A live score in the browser tab while your team plays.
   guard('Title', () => { if (location.hash === '#sprites') return; const g = A.visible().find(e => A.favOf(e) && e.state === 'in' && e.score); document.title = g ? `${g.score} · Javy's Tings` : "Javy's Tings"; });
 }

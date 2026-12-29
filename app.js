@@ -256,7 +256,7 @@ function renderHero() {
   $('#nextTitle').innerHTML = soon.url ? `<a href="${esc(soon.url)}" target="_blank" rel="noopener">${esc(soon.title)}</a>` : esc(soon.title);
   $('#nextMeta').innerHTML = esc([catName(soon.cat), isAllDay(soon) ? fmtLong(soon.start) : `${fmtLong(soon.start)}, ${timeRange(soon)} ${tzShort}`, soon.score || tidySub(soon)].filter(Boolean).join(' · '));
   tick();
-  const rest = up.filter(e => e !== soon).slice(0, 6);
+  const rest = up.filter(e => e !== soon).slice(0, 8);
   $('#queue').innerHTML = rest.map(e => `<li class="${favOf(e) ? 'fav' : ''}"><i class="tag" style="background:${color(e.cat)}"></i><div>${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a>` : `<b>${esc(e.title)}</b>`}<small>${esc(catName(e.cat))}</small></div><time>${when(e, true)}</time></li>`).join('') || '<li><div>Nothing else coming up.</div></li>';
 }
 
@@ -832,9 +832,7 @@ $('#refreshBtn').addEventListener('click', () => {
 });
 
 // What life.js (sky, weather, picks) is allowed to use.
-window.HB_APP = { S, $, esc, load, save, fmtTime, fmtDay, dayKey, visible, favOf, myTeam, resultLine, isAllDay, color, onRender: [],
-  sprites: () => spriteCatalog().map(s => ({ ...s, have: Object.keys(spState(s.name).forms).length > 0 })),
-  spriteImg: n => spImgFile(SP_IMG[n]?.Standard?.file) };
+window.HB_APP = { S, $, esc, load, save, fmtTime, fmtDay, dayKey, visible, favOf, myTeam, resultLine, isAllDay, color, onRender: [] };
 
 /* ---------- go ---------- */
 try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone; $('#tz').textContent = tzName('long') || z.replace(/_/g, ' '); } catch {}
