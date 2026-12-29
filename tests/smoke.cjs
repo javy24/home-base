@@ -75,6 +75,27 @@ async function open(browser, server, { viewport = { width: 1360, height: 900 }, 
     await ctx.close();
   } else console.log('SKIP  ghost test (no upcoming Thunder games in saved data)');
 
+  // 4a. The alive layer: weather down, picks, grading, sidekick, animations off.
+  {
+    const { page, errors, ctx } = await open(browser, server);
+    check(/National Weather Service|forecast/.test(await page.textContent('#wxCard')), 'weather: says so when the forecast is unavailable');
+    const graded = await page.evaluate(() => {
+      const A = window.HB_APP, H = 36e5, now = Date.now(), T = (name, score, winner) => ({ name, short: name, abbr: name.slice(0, 3), score, winner, rec: '' });
+      A.S.events.push({ id: 'tw', cat: 'nba', title: 'A at Thunder', start: new Date(now - 5 * H), state: 'post', names: ['Thunder'], teams: [T('A', '90', false), T('Thunder', '101', true)], score: '90 - 101' });
+      A.S.events.push({ id: 'tn', cat: 'nba', title: 'B at Thunder', start: new Date(now + H), state: 'pre', names: ['Thunder'], teams: [T('B', '', false), T('Thunder', '', false)] });
+      A.onRender.forEach(f => f()); return document.querySelector('#picks').textContent;
+    });
+    check(/B/.test(graded) && await page.$$eval('[data-pick="tn"]', x => x.length) === 2, 'picks: upcoming game can be picked');
+    await page.click('[data-pick="tn"][data-team="Thunder"]');
+    check(await page.getAttribute('[data-pick="tn"][data-team="Thunder"]', 'aria-pressed') === 'true', 'picks: a pick is saved');
+    await page.evaluate(() => { const A = window.HB_APP, e = A.S.events.find(x => x.id === 'tn'); e.start = new Date(Date.now() - 3 * 36e5); e.state = 'post'; e.teams[0].score = '88'; e.teams[1].score = '99'; e.teams[1].winner = true; A.onRender.forEach(f => f()); });
+    check(/1-0/.test(await page.textContent('.pk-rec')), 'picks: a right pick is graded as a win');
+    await page.click('#buddy');
+    check((await page.textContent('#buddySay')).length > 5, 'sidekick: talks when clicked');
+    check(errors.length === 0, `alive layer: no script errors${errors.length ? ' (' + errors.join('; ') + ')' : ''}`);
+    await ctx.close();
+  }
+
   // 4b. Today section renders its cards.
   {
     const { page, errors, ctx } = await open(browser, server);

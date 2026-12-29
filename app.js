@@ -526,6 +526,7 @@ function render() {
   for (const [name, fn] of [['greeting', greeting], ['hero', renderHero], ['today', renderToday], ['chips', renderChips], ['hidden', renderHidden], ['calendar', renderCal], ['day', renderDay], ['cards', renderPanels], ['layout', layoutPanels], ['layout', layoutPanels]]) {
     try { fn(); } catch (err) { console.error(`Render step "${name}" failed:`, err); }
   }
+  if (window.HB_APP) window.HB_APP.onRender.forEach(fn => { try { fn(); } catch (err) { console.error('Extra render step failed:', err); } });
 }
 
 /* ---------- Sprites tab ---------- */
@@ -636,6 +637,7 @@ Promise.all(['assets/sprites/manifest.json', 'assets/sprites/variants.json'].map
     Object.entries((wiki && wiki.sprites) || {}).forEach(([n, e]) => { if (e && e.forms && e.forms.Standard) (SP_IMG[n] ||= {}).Standard = e.forms.Standard; });
     Object.entries((curated && curated.sprites) || {}).forEach(([n, forms]) => Object.assign(SP_IMG[n] ||= {}, forms));
     if (location.hash === '#sprites') renderSprites(); else { try { renderPanels(); layoutPanels(); layoutPanels(); } catch {} }
+    if (window.HB_APP) window.HB_APP.onRender.forEach(fn => { try { fn(); } catch {} });
   });
 const spImgFile = f => /^[a-z0-9-]+\.(png|jpe?g|webp)$/.test(f || '') ? 'assets/sprites/' + f : '';
 
@@ -834,6 +836,11 @@ $('#refreshBtn').addEventListener('click', () => {
   try { Object.keys(sessionStorage).filter(k => k.startsWith('hb:http:')).forEach(k => sessionStorage.removeItem(k)); } catch {}
   loadAll();
 });
+
+// What life.js (sky, weather, sidekick, picks) is allowed to use.
+window.HB_APP = { S, $, esc, load, save, fmtTime, fmtDay, dayKey, visible, favOf, myTeam, resultLine, isAllDay, color, onRender: [],
+  sprites: () => spriteCatalog().map(s => ({ ...s, have: Object.keys(spState(s.name).forms).length > 0 })),
+  spriteImg: n => spImgFile(SP_IMG[n]?.Standard?.file) };
 
 /* ---------- go ---------- */
 try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone; $('#tz').textContent = tzName('long') || z.replace(/_/g, ' '); } catch {}

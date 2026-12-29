@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://site.api.espn.com https://statsapi.mlb.com https://raw.githubusercontent.com https://fortnite-api.com https://hn.algolia.com https://api.ipsw.me; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://site.api.espn.com https://statsapi.mlb.com https://raw.githubusercontent.com https://fortnite-api.com https://hn.algolia.com https://api.ipsw.me https://api.weather.gov; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Javy's Tings</title>
 <meta name="description" content="A personal dashboard of upcoming games, fights, Fortnite events and tech news.">
@@ -36,6 +36,7 @@
 
 <div id="view-home">
 <section class="hero">
+  <canvas id="sky" aria-hidden="true"></canvas>
   <div class="wrap hero-in">
     <div class="next">
       <p class="hello" id="hello"></p>
@@ -43,14 +44,18 @@
       <h1 id="nextTitle">Loading your schedule…</h1>
       <p id="nextMeta" class="meta"></p>
     </div>
+    <button class="wx-chip" id="wxChip" type="button" hidden></button>
+    <div class="buddy-w"><button class="buddy" id="buddy" type="button" hidden><img alt="" width="84" height="84"></button><p class="buddy-say" id="buddySay" role="status"></p></div>
     <div class="count" id="count" aria-live="off"></div>
   </div>
   <div class="wrap"><div class="chips" id="chips" role="group" aria-label="Show categories"></div></div>
 </section>
 
 <main class="wrap">
+  <div class="hidden-note wx-alert" id="wxAlert" role="alert" hidden></div>
   <div class="hidden-note" id="hiddenNote" role="status" hidden></div>
   <section class="calrow">
+    <div class="side left">
     <div class="card cal">
       <div class="cal-h">
         <button id="prevBtn" class="icon" type="button" aria-label="Previous month">‹</button>
@@ -60,6 +65,9 @@
       </div>
       <div class="dow"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
       <div class="grid" id="grid"></div>
+    </div>
+    <article class="card wx" id="wxCard" aria-label="Weather"><h2>Weather</h2></article>
+    <article class="card sotd" id="sotd"></article>
     </div>
     <div class="side">
     <div class="card day">
@@ -78,6 +86,7 @@
         </form>
       </details>
     </div>
+    <article class="card picks" id="picks" aria-label="Your call: pick winners"></article>
     <div class="card queue-box">
       <h2>After that</h2>
       <ol class="queue" id="queue"></ol>
@@ -133,8 +142,9 @@
   </div>
 </main>
 
+<div class="cal-pop" id="calPop" aria-hidden="true"></div>
 <footer class="foot">
-  <div class="wrap">Data: MLB Stats API, ESPN, Leek Duck (via ScrapedDuck), Hacker News, fortnite-api.com, ipsw.me. Times shown in <span id="tz">your time zone</span>. <span id="updated"></span></div>
+  <div class="wrap">Data: MLB Stats API, ESPN, Leek Duck (via ScrapedDuck), Hacker News, fortnite-api.com, ipsw.me, National Weather Service. Sprite art belongs to Epic Games. Times shown in <span id="tz">your time zone</span>. <span id="updated"></span></div>
 </footer>
 
 <dialog id="settings">
@@ -144,6 +154,7 @@
     <label>MLB team<input name="mlb" autocomplete="off"></label>
     <label>College football team<input name="cfb" autocomplete="off"></label>
     <label>NBA team<input name="nba" autocomplete="off"></label>
+    <label class="chk"><input name="anim" type="checkbox"> Animations (sky, sidekick, glow)</label>
     <div class="dlg-b">
       <button value="cancel" class="ghost dark" type="submit" formnovalidate>Cancel</button>
       <button value="save" type="submit">Save</button>
@@ -154,5 +165,6 @@
 <script src="config.js"></script>
 <script src="sources.js"></script>
 <script src="app.js"></script>
+<script src="life.js"></script>
 </body>
 </html>

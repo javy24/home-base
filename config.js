@@ -32,6 +32,9 @@ window.HB_CONFIG = {
     mine:     { name: 'My events',        color: '#64748B', on: true },
   },
 
+  // Weather and the sky in the banner. Any US location works (National Weather Service).
+  weather: { name: 'Tulsa', lat: 36.154, lon: -95.9928 },
+
   // Fortnite Sprite variant types. Effects as Epic describes them; which Sprites have which variant comes from the game
   // files (v44.10). bonus: true is an effect, not a separate collectible form. look: true only changes the look.
   spriteVariants: [
