@@ -831,7 +831,7 @@ $('#refreshBtn').addEventListener('click', () => {
   loadAll();
 });
 
-// What life.js (sky, weather, sidekick, picks) is allowed to use.
+// What life.js (sky, weather, picks) is allowed to use.
 window.HB_APP = { S, $, esc, load, save, fmtTime, fmtDay, dayKey, visible, favOf, myTeam, resultLine, isAllDay, color, onRender: [],
   sprites: () => spriteCatalog().map(s => ({ ...s, have: Object.keys(spState(s.name).forms).length > 0 })),
   spriteImg: n => spImgFile(SP_IMG[n]?.Standard?.file) };

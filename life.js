@@ -1,4 +1,4 @@
-// The "alive" layer: Tulsa sky, weather, Sprite sidekick, daily picks and mouse effects.
+// The "alive" layer: Tulsa sky, weather, daily picks and mouse effects.
 // Everything here is optional: if any part fails, the calendar and cards in app.js still work.
 (() => {
 const A = window.HB_APP, C = window.HB_CONFIG;
@@ -46,7 +46,7 @@ async function loadWeather() {
       alerts: (a.features || []).map(f => f.properties || {}).map(x => ({ event: x.event, headline: x.headline, severity: x.severity, ends: x.ends || x.expires })) };
     wxErr = ''; save('hb:wx', WX);
   } catch (err) { wxErr = err.message || 'failed'; }
-  paintWeather(); sayBriefing();
+  paintWeather();
 }
 const hoursNow = () => (WX?.hours || []).filter(p => Date.parse(p.end) > Date.now());
 const nowWx = () => hoursNow()[0] || null;
@@ -240,36 +240,15 @@ function runSky() {
   requestAnimationFrame(frame);
 }
 
-/* ---------- Sprite sidekick ---------- */
+/* ---------- Sprite of the day ---------- */
 const dayNum = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 function todaysSprite() {
   const list = A.sprites().filter(s => s.out && A.spriteImg(s.name)); return list.length ? list[dayNum() % list.length] : null;
 }
-let said = 0, bubbleTimer = 0, briefed = false;
-function lines() {
-  const out = [], now = Date.now(), ev = A.visible();
-  const game = ev.filter(e => A.favOf(e) && (e.state === 'in' || (e.state !== 'post' && e.start > now))).sort((a, b) => a.start - b.start)[0];
-  const won = ev.filter(e => A.favOf(e) && e.state === 'post' && e.start > now - 48 * 36e5).sort((a, b) => b.start - a.start)[0];
-  if (game) out.push(game.state === 'in' ? `${game.title} is live${game.score ? `: ${game.score}` : ''}!` : dayKey(game.start) === dayKey(new Date()) ? `Game day! ${game.title}, ${fmtTime(game.start)}.` : `Next one: ${game.title}, ${fmtDay(game.start)}.`);
-  const p = nowWx(); if (p) out.push(`${p.temp}° in ${PLACE.name}. ${wearLine()}`);
-  if (won) { const r = A.resultLine(won); if (r.wl) out.push(r.wl === 'W' ? `${r.text}. Love to see it.` : `${r.text}. We'll get the next one.`); }
-  const rec = pickRecord(), open = openPicks().filter(e => !picks[e.id]).length;
-  if (open) out.push(`${open} game${open > 1 ? 's' : ''} waiting for your pick.`);
-  else if (rec.w + rec.l) out.push(`You're ${rec.w}-${rec.l} on your picks${rec.streak > 1 ? `, ${rec.streak} in a row` : ''}.`);
-  const s = todaysSprite(); if (s) out.push(`I'm ${s.name}, today's Sprite. Come back tomorrow for someone new.`);
-  return out;
-}
-function say(text, ms = 6500) {
-  const b = $('#buddySay'); b.textContent = text; b.classList.add('on'); clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => b.classList.remove('on'), ms);
-}
-function sayBriefing() { if (briefed || !A.sprites().length || !todaysSprite()) return; const l = lines(); if (!l.length) return; briefed = true; said = 1; setTimeout(() => say(l[0]), 700); }
 function paintSprite() {
-  const s = todaysSprite(), card = $('#sotd'), bud = $('#buddy');
-  if (!s) { bud.hidden = true; card.innerHTML = '<h2>Sprite of the day</h2><p class="empty">Loading…</p>'; return; }
+  const s = todaysSprite(), card = $('#sotd');
+  if (!s) { card.innerHTML = '<h2>Sprite of the day</h2><p class="empty">Loading…</p>'; return; }
   const src = A.spriteImg(s.name);
-  bud.hidden = false;
-  const img = bud.querySelector('img'); if (img.getAttribute('src') !== src) img.src = src;
-  bud.setAttribute('aria-label', `${s.name}, today's Sprite. Hear an update`);
   if (card.dataset.k === s.name + s.have) return; card.dataset.k = s.name + s.have;
   card.innerHTML = `<h2>Sprite of the day</h2><div class="sotd-b"><img src="${esc(src)}" alt="${esc(s.name)} Sprite" width="112" height="112"><div><b>${esc(s.name)}</b><p>${esc(s.ability || '')}</p><p class="sotd-h">${s.have ? 'In your collection' : 'Not in your collection yet'}</p></div></div><a class="more-l" href="#sprites">Open the tracker</a>`;
 }
@@ -279,7 +258,7 @@ let picks = load('hb:picks', {}); if (!picks || typeof picks !== 'object' || Arr
 const winnerOf = e => { const [a, b] = e.teams || []; if (!a || !b) return ''; if (a.winner !== b.winner) return a.winner ? a.name : b.name; const x = parseFloat(a.score), y = parseFloat(b.score); return x > y ? a.name : y > x ? b.name : ''; };
 function gradePicks() {
   let ch = false;
-  S.events.forEach(e => { const p = picks[e.id]; if (p && !p.r && e.state === 'post') { const w = winnerOf(e); if (w) { p.r = w === p.pick ? 'W' : 'L'; p.final = e.score || ''; ch = true; if (p.r === 'W') setTimeout(() => { confetti(); say(`You called it: ${p.short}!`); }, 1200); } } });
+  S.events.forEach(e => { const p = picks[e.id]; if (p && !p.r && e.state === 'post') { const w = winnerOf(e); if (w) { p.r = w === p.pick ? 'W' : 'L'; p.final = e.score || ''; ch = true; if (p.r === 'W') setTimeout(confetti, 1200); } } });
   if (ch) save('hb:picks', picks);
 }
 function pickRecord() {
@@ -317,19 +296,18 @@ function celebrate() {
   const wins = A.visible().filter(e => A.favOf(e) && e.state === 'post' && Date.now() - e.start < 36 * 36e5 && A.resultLine(e).wl === 'W');
   const fresh = wins.filter(e => !(partied || []).includes(e.id)); if (!fresh.length) return;
   partied = [...(partied || []), ...fresh.map(e => e.id)].slice(-40); save('hb:partied', partied);
-  setTimeout(() => { confetti(); say(`${A.resultLine(fresh[fresh.length - 1]).text}. That's a win!`, 8000); }, 1500);
+  setTimeout(confetti, 1500);
 }
 
-/* ---------- mouse: glow on cards, sky parallax, sidekick lean, calendar preview ---------- */
+/* ---------- mouse: glow on cards, sky parallax, calendar preview ---------- */
 function mouse() {
-  const hero = $('.hero'), bud = $('#buddy'), pop = $('#calPop'); let ev = null, queued = false;
+  const hero = $('.hero'), pop = $('#calPop'); let ev = null, queued = false;
   const GLOW = '.card,.tcard';
   const apply = () => {
     queued = false; if (!ev || !moving()) return; const { clientX: x, clientY: y } = ev;
     sky.tx = x / innerWidth - 0.5; sky.ty = y / innerHeight - 0.5;
     const r = hero.getBoundingClientRect(), inside = y > r.top && y < r.bottom; sky.px = inside ? x - r.left : -1; sky.py = y - r.top;
     document.querySelectorAll('#view-home ' + GLOW).forEach(c => { const b = c.getBoundingClientRect(), near = x > b.left - 120 && x < b.right + 120 && y > b.top - 120 && y < b.bottom + 120; if (near) { c.style.setProperty('--gx', x - b.left + 'px'); c.style.setProperty('--gy', y - b.top + 'px'); } c.classList.toggle('lit', near); });
-    if (!bud.hidden) { const b = bud.getBoundingClientRect(), dx = clamp((x - b.left - b.width / 2) / 400, -1, 1), dy = clamp((y - b.top - b.height / 2) / 300, -1, 1); bud.style.setProperty('--lean', dx * 16 + 'deg'); bud.style.setProperty('--sx', dx * 6 + 'px'); bud.style.setProperty('--sy', dy * 4 + 'px'); }
   };
   addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; ev = e; if (!queued) { queued = true; requestAnimationFrame(apply); } }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { sky.px = -1; sky.tx = sky.ty = 0; document.querySelectorAll('.lit').forEach(c => c.classList.remove('lit')); });
@@ -350,11 +328,10 @@ function mouse() {
 
 /* ---------- wiring ---------- */
 $('#wxChip').addEventListener('click', () => $('#wxCard').scrollIntoView({ behavior: moving() ? 'smooth' : 'auto', block: 'center' }));
-$('#buddy').addEventListener('click', () => { const l = lines(); if (l.length) say(l[said++ % l.length]); const i = $('#buddy img'); if (moving()) i.animate([{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(2px) scale(1.12,.86)', offset: 0.2 }, { transform: 'translateY(-20px) scale(.94,1.08) rotate(8deg)', offset: 0.55 }, { transform: 'translateY(0) scale(1.08,.92)', offset: 0.85 }, { transform: 'none' }], { duration: 560, easing: 'ease-out' }); });
 $('#picks').addEventListener('click', e => {
   const b = e.target.closest('[data-pick]'); if (!b) return; const g = S.events.find(x => x.id === b.dataset.pick); if (!g || g.start <= Date.now()) return paintPicks();
   const t = g.teams.find(x => x.name === b.dataset.team); if (!t) return;
-  if (picks[g.id]?.pick === t.name) delete picks[g.id]; else { picks[g.id] = { pick: t.name, short: t.short || t.name, title: g.title, start: +g.start }; say(A.myTeam(g) && !A.favOf({ ...g, names: [t.name] }) ? `${t.short}? Against your own team? Bold.` : `Locked in: ${t.short}.`, 3500); }
+  if (picks[g.id]?.pick === t.name) delete picks[g.id]; else { picks[g.id] = { pick: t.name, short: t.short || t.name, title: g.title, start: +g.start }; }
   save('hb:picks', picks); paintPicks();
 });
 const dlg = $('#settings'), box = $('#settingsForm').anim;
@@ -371,7 +348,7 @@ root.classList.add('sky-on'); topBar();
 addEventListener('scroll', topBar, { passive: true }); addEventListener('hashchange', topBar);
 
 function refresh() {
-  guard('Picks', () => { gradePicks(); paintPicks(); }); guard('Sprite of the day', paintSprite); if (WX || wxErr) guard('Briefing', sayBriefing); guard('Celebration', celebrate);
+  guard('Picks', () => { gradePicks(); paintPicks(); }); guard('Sprite of the day', paintSprite); guard('Celebration', celebrate);
   // A live score in the browser tab while your team plays.
   guard('Title', () => { if (location.hash === '#sprites') return; const g = A.visible().find(e => A.favOf(e) && e.state === 'in' && e.score); document.title = g ? `${g.score} · Javy's Tings` : "Javy's Tings"; });
 }

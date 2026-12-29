@@ -75,7 +75,7 @@ async function open(browser, server, { viewport = { width: 1360, height: 900 }, 
     await ctx.close();
   } else console.log('SKIP  ghost test (no upcoming Thunder games in saved data)');
 
-  // 4a. The alive layer: weather down, picks, grading, sidekick, animations off.
+  // 4a. The alive layer: weather down, picks, grading, animations off.
   {
     const { page, errors, ctx } = await open(browser, server);
     check(/National Weather Service|forecast/.test(await page.textContent('#wxCard')), 'weather: says so when the forecast is unavailable');
@@ -90,8 +90,6 @@ async function open(browser, server, { viewport = { width: 1360, height: 900 }, 
     check(await page.getAttribute('[data-pick="tn"][data-team="Thunder"]', 'aria-pressed') === 'true', 'picks: a pick is saved');
     await page.evaluate(() => { const A = window.HB_APP, e = A.S.events.find(x => x.id === 'tn'); e.start = new Date(Date.now() - 3 * 36e5); e.state = 'post'; e.teams[0].score = '88'; e.teams[1].score = '99'; e.teams[1].winner = true; A.onRender.forEach(f => f()); });
     check(/1-0/.test(await page.textContent('.pk-rec')), 'picks: a right pick is graded as a win');
-    await page.click('#buddy');
-    check((await page.textContent('#buddySay')).length > 5, 'sidekick: talks when clicked');
     check(errors.length === 0, `alive layer: no script errors${errors.length ? ' (' + errors.join('; ') + ')' : ''}`);
     await ctx.close();
   }
