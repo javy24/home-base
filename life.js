@@ -101,7 +101,7 @@ function paintWeather() {
       <p class="wx-say">${esc(wearLine())}<small>${esc([hilo, p.wind && `Wind ${p.wind}`].filter(Boolean).join(' · '))}</small></p></div>
     <div class="wx-chart" id="wxChart"><p class="sub">Next 24 hours</p>
       <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Temperature over the next 24 hours, from ${temps[0]} degrees now, high ${hi}, low ${lo}">
-        <path class="wx-area" d="${line}L${x(hrs.length - 1).toFixed(1)} ${bot + 12}L${x(0)} ${bot + 12}Z"/><path class="wx-line" d="${line}"/>
+        <defs><linearGradient id="wxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="g0"/><stop offset="1" class="g1"/></linearGradient></defs><path class="wx-area" d="${line}L${x(hrs.length - 1).toFixed(1)} ${bot + 12}L${x(0)} ${bot + 12}Z"/><path class="wx-line" d="${line}"/>
         ${[[iHi, -10], [iLo, 20]].filter(([i], k) => !k || iLo !== iHi).map(([i, dy]) => `<circle class="wx-dot" cx="${x(i)}" cy="${y(temps[i])}" r="4"/><text class="wx-lab" x="${x(i)}" y="${y(temps[i]) + dy}" text-anchor="${anchor(i)}">${temps[i]}°</text>`).join('')}
         ${hrs.map((h, i) => i % 4 === 0 ? `<text class="wx-ax" x="${x(i)}" y="${H - 6}" text-anchor="${anchor(i)}">${i ? esc(hr(new Date(h.start))) : 'Now'}</text>` : '').join('')}
         <g class="wx-cross" hidden><path d="M0 ${top - 8}V${bot + 12}"/><circle r="5"/></g></svg>
@@ -211,7 +211,7 @@ function drawSky(cv, now, dt) {
     else if (b.k === 'dome') g.ellipse(bx + bw / 2, H, bw / 2, bh, 0, Math.PI, 0);
     else g.rect(bx, by, bw, bh);
     g.fill();
-    if (!b.far && b.x > 0.42 && b.k !== 'dome' && night > 0.05) { let k = 0; const y0 = by + (b.k === 'box' ? 6 : bh * 0.3); g.fillStyle = '#FFD98A'; for (let yy = y0; yy < H - 4; yy += 8) for (let xx = bx + 4; xx < bx + bw - 4; xx += 7) { const v = b.win[k++ % 60]; if (v > 0.45) { g.globalAlpha = night * (0.35 + v * 0.45) * (v > 0.93 ? 0.6 + 0.4 * Math.sin(t * 0.7 + k) : 1); g.fillRect(xx, yy, 2.6, 3.6); } } }
+    if (!b.far && b.x > 0.5 && b.k !== 'dome' && night > 0.05) { let k = 0; const y0 = by + (b.k === 'box' ? 6 : bh * 0.3); g.fillStyle = '#FFD98A'; for (let yy = y0; yy < H - 4; yy += 8) for (let xx = bx + 4; xx < bx + bw - 4; xx += 7) { const v = b.win[k++ % 60]; if (v > 0.45) { g.globalAlpha = night * (0.35 + v * 0.45) * (v > 0.93 ? 0.6 + 0.4 * Math.sin(t * 0.7 + k) : 1); g.fillRect(xx, yy, 2.6, 3.6); } } }
   });
   // rain, snow, fog, soft lightning
   if (w.kind === 'rain' || w.kind === 'storm') { g.globalAlpha = 0.34; g.strokeStyle = '#D5E8FA'; g.lineWidth = 1; g.beginPath(); drops.forEach(d => { d.y += dt * d.v * 2.6; if (d.y > 1) { d.y = -0.1; d.x = Math.random(); } const x = d.x * W - px * 14, y = d.y * H; g.moveTo(x, y); g.lineTo(x - 3 + px * 3, y + 12); }); g.stroke(); }
@@ -362,6 +362,13 @@ const setAnim = () => { document.documentElement.classList.toggle('still', !anim
 $('#settingsBtn').addEventListener('click', () => { box.checked = animOn; });
 dlg.addEventListener('close', () => { if (dlg.returnValue === 'save') { animOn = box.checked; save('hb:anim', animOn); setAnim(); } });
 setAnim();
+
+// The sky runs up behind the header; once you scroll, the header becomes frosted glass.
+const root = document.documentElement, bar = $('.bar');
+new ResizeObserver(() => root.style.setProperty('--barh', bar.offsetHeight + 'px')).observe(bar);
+const topBar = () => bar.classList.toggle('clear', location.hash !== '#sprites' && scrollY < 12);
+root.classList.add('sky-on'); topBar();
+addEventListener('scroll', topBar, { passive: true }); addEventListener('hashchange', topBar);
 
 function refresh() {
   guard('Picks', () => { gradePicks(); paintPicks(); }); guard('Sprite of the day', paintSprite); if (WX || wxErr) guard('Briefing', sayBriefing); guard('Celebration', celebrate);

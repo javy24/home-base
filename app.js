@@ -229,7 +229,7 @@ function when(e, withDay) {
 
 function evItem(e, withDay) {
   const title = e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a>` : `<b>${esc(e.title)}</b>`;
-  const sub = e.score ? `<span class="score">${esc(e.score)}</span>${e.sub ? ' · ' + esc(e.sub) : ''}` : esc([catName(e.cat), e.sub].filter(Boolean).join(' · '));
+  const sub = e.score ? `<span class="score">${esc(e.score)}</span>${e.sub ? ' · ' + esc(tidySub(e)) : ''}` : esc([withDay ? '' : catName(e.cat), tidySub(e)].filter(Boolean).join(' · '));
   return `<li class="ev${favOf(e) ? ' fav' : ''}"><i class="dot" style="background:${color(e.cat)}"></i><div>${title}<small>${sub}</small>`
     + (e.mine ? `<button class="del" type="button" data-del="${esc(e.id)}" aria-label="Remove ${esc(e.title)}">Remove</button>` : '')
     + `</div><time>${when(e, withDay)}</time></li>`;
@@ -254,7 +254,7 @@ function renderHero() {
     return;
   }
   $('#nextTitle').innerHTML = soon.url ? `<a href="${esc(soon.url)}" target="_blank" rel="noopener">${esc(soon.title)}</a>` : esc(soon.title);
-  $('#nextMeta').innerHTML = esc([catName(soon.cat), isAllDay(soon) ? fmtLong(soon.start) : `${fmtLong(soon.start)}, ${timeRange(soon)} ${tzShort}`, soon.score || soon.sub].filter(Boolean).join(' · '));
+  $('#nextMeta').innerHTML = esc([catName(soon.cat), isAllDay(soon) ? fmtLong(soon.start) : `${fmtLong(soon.start)}, ${timeRange(soon)} ${tzShort}`, soon.score || tidySub(soon)].filter(Boolean).join(' · '));
   tick();
   const rest = up.filter(e => e !== soon).slice(0, 6);
   $('#queue').innerHTML = rest.map(e => `<li class="${favOf(e) ? 'fav' : ''}"><i class="tag" style="background:${color(e.cat)}"></i><div>${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a>` : `<b>${esc(e.title)}</b>`}<small>${esc(catName(e.cat))}</small></div><time>${when(e, true)}</time></li>`).join('') || '<li><div>Nothing else coming up.</div></li>';
@@ -291,6 +291,11 @@ function byDay(list) { const m = {}; list.forEach(e => (m[dayKey(e.start)] ||= [
 // Short team name for the small phone calendar, e.g. "OKC".
 const favTag = e => myTeam(e)?.mine.abbr || (prefs.fav[e.cat] || '').trim().split(' ')[0].slice(0, 7);
 
+// "OKC vs MIL" fits a calendar square; "Bucks at Thunder" doesn't.
+const shortTitle = e => { const m = favOf(e) && myTeam(e); return m && m.mine.abbr && m.opp?.abbr ? `${m.mine.abbr} ${m.mine.home ? 'vs' : 'at'} ${m.opp.abbr}` : e.title; };
+// Game channels can run to five names; the first two that aren't team apps or sites are enough.
+const tidySub = e => { const p = String(e.sub || '').split(', '); if (e.cat !== 'nba' || p.length < 3) return e.sub; const tv = p.filter(x => !/\bapp$|\.com$|\+$/i.test(x)); return (tv.length ? tv : p).slice(0, 2).join(', '); };
+
 // Say plainly when a category filter is hiding events, with one tap to bring them back.
 function renderHidden() {
   const off = Object.keys(CATS).filter(k => !isOn(k) && CATS[k].on !== false && S.events.some(e => e.cat === k && e.start >= Date.now() - 864e5));
@@ -312,7 +317,7 @@ function renderCal() {
     const cats = [...new Set(evs.map(e => e.cat))];
     html += `<button type="button" class="cell${d.getMonth() !== m.getMonth() ? ' out' : ''}${k === today ? ' today' : ''}${k === S.sel ? ' sel' : ''}" data-k="${k}" aria-label="${esc(fmtLong(d))}, ${evs.length} event${evs.length === 1 ? '' : 's'}">`
       + `<span class="n">${d.getDate()}</span>`
-      + sorted.slice(0, 2).map(e => `<span class="mini" style="background:${labelColor(e.cat)}">${favOf(e) ? '★ ' : ''}${esc(e.title)}</span>`).join('')
+      + sorted.slice(0, 2).map(e => `<span class="mini${favOf(e) ? ' mine' : ''}" style="--c:${color(e.cat)};--s:${labelColor(e.cat)}">${esc(shortTitle(e))}</span>`).join('')
       + (evs.length > 2 ? `<span class="more">+${evs.length - 2} more</span>` : '')
       + sorted.filter(favOf).slice(0, 2).map(e => `<span class="fav-tag" style="background:${labelColor(e.cat)}">${esc(favTag(e))}</span>`).join('')
       + `<span class="dots">${cats.slice(0, 4).map(c => `<i style="background:${color(c)}"></i>`).join('')}</span></button>`;
@@ -322,7 +327,8 @@ function renderCal() {
 
 function renderDay() {
   const d = parseLocal(S.sel);
-  $('#dayLabel').textContent = S.sel === dayKey(new Date()) ? `Today, ${fmtDay(d)}` : fmtLong(d);
+  $('#dayLabel').textContent = S.sel === dayKey(new Date()) ? 'Today' : d.toLocaleDateString([], { weekday: 'long' });
+  $('#dayDate').textContent = d.toLocaleDateString([], { month: 'long', day: 'numeric' });
   const evs = visible().filter(e => dayKey(e.start) === S.sel).sort((a, b) => (favOf(b) - favOf(a)) || (a.start - b.start));
   $('#dayList').innerHTML = evs.map(e => evItem(e)).join('') || '<li class="empty">Nothing on this day.</li>';
   const f = $('#addForm'); if (!f.date.value || f.dataset.auto) { f.date.value = S.sel; f.dataset.auto = '1'; }
@@ -479,23 +485,11 @@ function resultLine(e) {
   }
   return { wl: '', text: e.score || e.title };
 }
-function todayItem(e) {
-  const live = e.state === 'in';
-  const title = e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a>` : `<b>${esc(e.title)}</b>`;
-  const right = live ? `<span class="live-dot">● Live</span>${e.status ? `<small>${esc(e.status)}</small>` : ''}` : esc(isAllDay(e) ? 'All day' : timeRange(e));
-  return `<li class="ti${favOf(e) ? ' fav' : ''}"><i class="dot" style="background:${color(e.cat)}"></i><div>${title}<small>${esc(live && e.score ? e.score : [catName(e.cat), e.sub].filter(Boolean).join(' · '))}</small></div><span class="ti-r">${right}</span></li>`;
-}
 function renderToday() {
-  const now = Date.now(), today = dayKey(new Date()), vis = visible().filter(e => !e.marker);
+  const now = Date.now(), vis = visible().filter(e => !e.marker);
   const live = vis.filter(e => e.state === 'in' && !isLong(e));
-  const todays = vis.filter(e => dayKey(e.start) === today && e.state !== 'in' && e.state !== 'post' && !isLong(e) && (isAllDay(e) || e.start >= now - 36e5)).sort((a, b) => a.start - b.start);
   const results = vis.filter(e => GAME_CATS.includes(e.cat) && e.state === 'post' && e.start > now - 40 * 36e5 && e.start <= now)
     .sort((a, b) => (favOf(b) - favOf(a)) || (b.start - a.start)).slice(0, 6);
-  const nextAfter = vis.filter(e => dayKey(e.start) > today && !isLong(e) && e.state !== 'post').sort((a, b) => a.start - b.start)[0];
-
-  const onToday = `<div class="tcard"><h3>On today <small>${esc(fmtDay(new Date()))}</small></h3>${
-    live.length || todays.length ? `<ul class="tlist">${[...live, ...todays].slice(0, 7).map(todayItem).join('')}</ul>`
-    : `<p class="empty">Nothing else on today.${nextAfter ? ` Next: <b>${esc(nextAfter.title)}</b>, ${esc(fmtDay(nextAfter.start))}${isAllDay(nextAfter) ? '' : ' at ' + esc(fmtTime(nextAfter.start))}.` : ''}</p>`}</div>`;
 
   const res = `<div class="tcard"><h3>Results <small>last day and a half</small></h3>${results.length ? `<ul class="tlist">${results.map(e => {
     const r = resultLine(e);
@@ -513,13 +507,13 @@ function renderToday() {
     const standing = (info?.standing || '').replace(/Conference Division$/, 'Conference'); // ESPN sometimes says 'Western Conference Division'
     const lr = last ? resultLine(last) : null;
     const nm = next ? myTeam(next) : null;
-    const nextTxt = next ? (next.state === 'in' ? `<span class="live-dot">● Live</span> ${esc(next.score || '')}` : `${nm && nm.opp ? (nm.mine.home ? 'vs ' : 'at ') + esc(nm.opp.short || nm.opp.name) : esc(next.title)}, ${esc(fmtDay(next.start))}${isAllDay(next) ? '' : ' ' + esc(fmtTime(next.start))}${next.sub ? ` <span class="muted">· ${esc(next.sub)}</span>` : ''}`) : (k === 'mlb' ? 'Offseason' : 'Nothing scheduled');
+    const nextTxt = next ? (next.state === 'in' ? `<span class="live-dot">● Live</span> ${esc(next.score || '')}` : `${nm && nm.opp ? (nm.mine.home ? 'vs ' : 'at ') + esc(nm.opp.short || nm.opp.name) : esc(next.title)}, ${esc(fmtDay(next.start))}${isAllDay(next) ? '' : ' ' + esc(fmtTime(next.start))}${next.sub ? ` <span class="muted">· ${esc(tidySub(next))}</span>` : ''}`) : (k === 'mlb' ? 'Offseason' : 'Nothing scheduled');
     return `<li class="team"><i class="dot" style="background:${color(k)}"></i><div class="team-b"><p class="team-h"><b>${esc(fav)}</b>${rec ? `<span class="rec">${esc(rec)}</span>` : ''}${standing ? `<span class="muted">${esc(standing)}</span>` : ''}</p>
       ${lr ? `<p class="team-l"><span class="wl wl-${lr.wl || 'n'} sm">${lr.wl || 'F'}</span>${esc(lr.text)} <span class="muted">· ${esc(fmtDay(last.start))}</span></p>` : ''}
       <p class="team-n"><span class="muted">Next:</span> ${nextTxt}</p></div></li>`;
   });
   const teams = rows.length ? `<div class="tcard"><h3>Your teams</h3><ul class="teams">${rows.join('')}</ul></div>` : '';
-  $('#today').innerHTML = `${live.length ? `<p class="live-banner"><span class="live-dot">● Live now</span> ${live.slice(0, 3).map(e => esc(e.score || e.title)).join(' · ')}</p>` : ''}<div class="tgrid">${onToday}${res}${teams}</div>`;
+  $('#today').innerHTML = `${live.length ? `<p class="live-banner"><span class="live-dot">● Live now</span> ${live.slice(0, 3).map(e => esc(e.score || e.title)).join(' · ')}</p>` : ''}<div class="tgrid">${teams}${res}</div>`;
 }
 
 function render() {

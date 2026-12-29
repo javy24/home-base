@@ -99,7 +99,7 @@ async function open(browser, server, { viewport = { width: 1360, height: 900 }, 
   // 4b. Today section renders its cards.
   {
     const { page, errors, ctx } = await open(browser, server);
-    check(await page.$$eval('#today .tcard', x => x.length) >= 2, 'today: On today and Results cards are drawn');
+    check(await page.$$eval('#today .tcard', x => x.length) >= 2, 'today: Results and Your teams cards are drawn');
     await page.setViewportSize({ width: 1440, height: 800 });
     check(await page.evaluate(() => { scrollTo(0, 0); return document.querySelector('.cal').getBoundingClientRect().bottom <= innerHeight; }), 'calendar: the whole month is visible without scrolling');
     check(await page.evaluate(() => { const c = document.querySelector('.cell.today'), n = c.nextElementSibling || c.previousElementSibling, p = c.previousElementSibling || n; const t = x => Math.round(x.getBoundingClientRect().top); return [t(n), t(p)].includes(t(c)); }), "calendar: today's square lines up with its week");
