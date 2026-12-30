@@ -400,7 +400,8 @@ function renderPanels() {
       const next = games.find(e => e.start > Date.now()) || feed('mlb').find(e => e.start > Date.now());
       html = errBox('mlb') + `<p class="big">Hot stove season</p><p class="empty">No Red Sox games in the next week.${next ? ` Next on the calendar: ${esc(next.title)}, ${next.approx ? '≈ ' : ''}${esc(fmtDay(next.start))}.` : ''}</p>`;
     }
-    if (newsOf('mlb').length) html += `<p class="sub">Breaking news</p>` + newsList(newsOf('mlb').slice(0, 5).map(espnNews));
+    const sox = HB.soxNews(newsOf('mlb')).slice(0, 5); // checked again here so older saved news can't bring other teams back
+    if (sox.length) html += `<p class="sub">Red Sox news</p>` + newsList(sox.map(espnNews));
     $('#p-mlb').innerHTML = html;
   });
 

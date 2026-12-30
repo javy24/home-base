@@ -102,6 +102,14 @@ test('MLB: Red Sox filter in the request and TBD start times', async () => {
   assert.equal(events[0].sub, 'Spring Training');
 });
 
+test('Red Sox news: only headlines that name the Red Sox', async () => {
+  const heads = ['Draymond Green latest among athletes to suit up', 'Bobby Shantz, 1952 AL MVP, dies at 101', '2027 MLB predictions: One stat to make or break every AL team', 'White Sox sign a pitcher', 'Red Sox trade Jarren Duran to Padres'];
+  let asked = '';
+  const { news } = await HB.sources.mlb({ now: NOW, F: { mlbTeamId: 111 }, getJSON: async url => { if (url.includes('statsapi')) return { dates: [] }; asked = url; return { articles: heads.map(headline => ({ headline, published: '2026-12-02T05:08:23Z' })) }; } });
+  assert.match(asked, /team=2&/);
+  assert.deepEqual(news.map(n => n.headline), ['Red Sox trade Jarren Duran to Padres']);
+});
+
 test('links from feeds must be http(s)', () => {
   assert.equal(HB.safeUrl('javascript:alert(1)'), '');
   assert.equal(HB.safeUrl('https://ok.example'), 'https://ok.example');

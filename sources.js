@@ -54,6 +54,9 @@
     return { events: [...seen.values()].map(e => espnTeamGame(e, cat)).filter(keep || (() => true)) };
   }
 
+  // Red Sox card: only stories whose headline names the Red Sox. ESPN's team feed also tags league-wide lists with every team.
+  const soxNews = list => (list || []).filter(a => /\bred sox\b/i.test(a.headline || ''));
+
   const sources = {
     async mlb(ctx) {
       const F = ctx.F, t = ctx.now.getTime();
@@ -76,7 +79,7 @@
       });
       let news = [];
       try {
-        news = ((await ctx.getJSON(ESPN + 'baseball/mlb/news?limit=10', 10)).articles || [])
+        news = soxNews((await ctx.getJSON(ESPN + 'baseball/mlb/news?team=2&limit=50', 10)).articles)
           .sort((x, y) => toMs(y.published) - toMs(x.published)).slice(0, 8)
           .map(a => ({ headline: a.headline, published: a.published, url: safeUrl(a.links?.web?.href) }));
       } catch {}
@@ -282,7 +285,7 @@
     return errors;
   }
 
-  const api = { collegeOn, checkTech, extras, inSeason, regularSeason, sources, merge, zoned, checkEvent, KEEP_DAYS, DAY, safeUrl };
+  const api = { soxNews, collegeOn, checkTech, extras, inSeason, regularSeason, sources, merge, zoned, checkEvent, KEEP_DAYS, DAY, safeUrl };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HB = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -24,7 +24,7 @@ Then open http://localhost:8080.
 | Section | Source |
 | --- | --- |
 | MLB games | statsapi.mlb.com |
-| MLB news, college football, NBA, UFC | site.api.espn.com (unofficial public endpoints) |
+| Red Sox news (only headlines that name the team), college football, NBA, UFC | site.api.espn.com (unofficial public endpoints) |
 | Fortnite in-game news | fortnite-api.com |
 | Tech headlines, Apple talk | hn.algolia.com (Hacker News) |
 | Latest iOS version | api.ipsw.me |
