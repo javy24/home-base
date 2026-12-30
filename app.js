@@ -470,7 +470,7 @@ function layoutPanels() {
 
 /* ---------- Today: live now, on today, results, your teams ---------- */
 const GAME_CATS = ['nba', 'mlb', 'cfb', 'ufc'];
-const teamInfo = k => S.data[k]?.team || S.snap.sources[k]?.team || null;
+const teamInfo = k => (k === 'nba' && S.nbaLive) || S.data[k]?.team || S.snap.sources[k]?.team || null;
 const nameHit = (t, fav) => !!fav && [t.name, t.short, t.abbr].some(n => n && n.toLowerCase().includes(fav));
 function myTeam(e) {
   const fav = (prefs.fav[e.cat] || '').trim().toLowerCase(), t = e.teams || [];
@@ -497,7 +497,7 @@ function renderToday() {
   }).join('')}</ul>` : '<p class="empty">No finals in the last day and a half.</p>'}</div>`;
 
   // Your teams: one row per favorite with record, last result and next game.
-  const rows = [['nba', 'NBA'], ['cfb', 'College football'], ['mlb', 'MLB']].filter(([k]) => isOn(k) && (prefs.fav[k] || '').trim()).map(([k]) => {
+  const rows = [['nba', 'NBA'], ['cfb', 'College football'], ['mlb', 'MLB']].filter(([k]) => isOn(k) && (prefs.fav[k] || '').trim() && HB.inSeason(k, feed(k).filter(e => myTeam(e)), now)).map(([k]) => {
     const fav = prefs.fav[k].trim(), games = feed(k).filter(e => myTeam(e) || favOf(e)); // favOf: games saved before team details existed
     const last = games.filter(e => e.state === 'post' && e.start <= now).sort((a, b) => b.start - a.start)[0];
     const next = games.filter(e => e.state !== 'post' && (e.start > now - 4 * 36e5)).sort((a, b) => a.start - b.start)[0];
@@ -831,7 +831,7 @@ $('#refreshBtn').addEventListener('click', () => {
   loadAll();
 });
 
-// What life.js (sky, weather, picks) is allowed to use.
+// What life.js (sky, weather) and extras.js (records, extra cards) is allowed to use.
 window.HB_APP = { S, $, esc, load, save, fmtTime, fmtDay, dayKey, visible, favOf, myTeam, resultLine, isAllDay, color, onRender: [] };
 
 /* ---------- go ---------- */

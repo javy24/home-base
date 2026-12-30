@@ -75,21 +75,22 @@ async function open(browser, server, { viewport = { width: 1360, height: 900 }, 
     await ctx.close();
   } else console.log('SKIP  ghost test (no upcoming Thunder games in saved data)');
 
-  // 4a. The alive layer: weather down, picks, grading, animations off.
+  // 4a. The alive layer: weather down, team records, extra cards.
   {
     const { page, errors, ctx } = await open(browser, server);
     check(/National Weather Service|forecast/.test(await page.textContent('#wxCard')), 'weather: says so when the forecast is unavailable');
-    const graded = await page.evaluate(() => {
-      const A = window.HB_APP, H = 36e5, now = Date.now(), T = (name, score, winner) => ({ name, short: name, abbr: name.slice(0, 3), score, winner, rec: '' });
-      A.S.events.push({ id: 'tw', cat: 'nba', title: 'A at Thunder', start: new Date(now - 5 * H), state: 'post', names: ['Thunder'], teams: [T('A', '90', false), T('Thunder', '101', true)], score: '90 - 101' });
-      A.S.events.push({ id: 'tn', cat: 'nba', title: 'B at Thunder', start: new Date(now + H), state: 'pre', names: ['Thunder'], teams: [T('B', '', false), T('Thunder', '', false)] });
-      A.onRender.forEach(f => f()); return document.querySelector('#picks').textContent;
+    check(/\d+-\d+/.test(await page.textContent('#recs [data-team="OKC"]')), 'header: Thunder record is always shown');
+    const teams = await page.evaluate(() => {
+      const A = window.HB_APP, T = (name, rec) => ({ name, short: name, abbr: name.slice(0, 3), score: '', winner: false, rec }), shown = () => [...document.querySelectorAll('#recs [data-team]')].map(x => x.dataset.team).join();
+      const add = (id, cat, name, days) => A.S.events.push({ id, cat, title: name, start: new Date(Date.now() + days * 864e5), state: 'pre', sub: '', names: [name], teams: [T(name, '1-0'), T('Other', '0-1')] });
+      A.S.events = A.S.events.filter(e => !['cfb', 'mlb'].includes(e.cat)); A.onRender.forEach(f => f()); const off = shown();
+      add('c', 'cfb', 'Oklahoma State Cowboys', 3); add('m', 'mlb', 'Boston Red Sox', 1); A.onRender.forEach(f => f()); return [off, shown()];
     });
-    check(/B/.test(graded) && await page.$$eval('[data-pick="tn"]', x => x.length) === 2, 'picks: upcoming game can be picked');
-    await page.click('[data-pick="tn"][data-team="Thunder"]');
-    check(await page.getAttribute('[data-pick="tn"][data-team="Thunder"]', 'aria-pressed') === 'true', 'picks: a pick is saved');
-    await page.evaluate(() => { const A = window.HB_APP, e = A.S.events.find(x => x.id === 'tn'); e.start = new Date(Date.now() - 3 * 36e5); e.state = 'post'; e.teams[0].score = '88'; e.teams[1].score = '99'; e.teams[1].winner = true; A.onRender.forEach(f => f()); });
-    check(/1-0/.test(await page.textContent('.pk-rec')), 'picks: a right pick is graded as a win');
+    check(teams[0] === 'OKC' && teams[1] === 'OKC,OKST,BOS', 'header: Oklahoma State and Red Sox show only in season');
+    check(await page.$$eval('[data-x]', x => x.length > 0 && x.every(c => c.textContent.trim().length > 20 && !/hit an error/.test(c.textContent))), 'extra cards: each one shows content or says why not');
+    check(await page.$$eval('.x-west tbody tr', x => x.length) === 15, 'extra cards: standings come from the saved copy when ESPN is unreachable');
+    await page.mouse.move(400, 600); await page.waitForTimeout(150);
+    check(await page.$$eval('.lit', x => x.length) === 0, 'mouse: no glow on cards');
     check(errors.length === 0, `alive layer: no script errors${errors.length ? ' (' + errors.join('; ') + ')' : ''}`);
     await ctx.close();
   }

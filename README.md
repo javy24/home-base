@@ -67,11 +67,16 @@ The page itself skips invalid events and draws each section separately, so one b
 Any static host works: drop this folder on Cloudflare Pages, Netlify, Vercel or GitHub Pages,
 then point your domain at it in that host's settings.
 
-## The living banner, weather and picks (life.js)
+## The living banner, weather (life.js)
 
 `life.js` is an optional layer on top of `app.js`; if it fails, the calendar still works.
 
 - **Sky:** drawn from the real sun position, moon phase and forecast for `weather` in config.js (Tulsa).
 - **Weather and alerts:** National Weather Service (`api.weather.gov`), straight from the browser, no key. Refreshes every 10 minutes.
-- **Your call:** picks are saved in this browser (`hb:picks`), lock at game time and grade themselves from the final score.
 - **Animations** can be turned off in Settings, and follow the device's reduced-motion setting.
+
+## Team records and the "Trying out" cards (extras.js)
+
+- **Records in the header:** the Thunder always show. Oklahoma State shows only during its season, and the Red Sox only in the regular season (`HB.inSeason` in sources.js decides, from the schedule).
+- **Numbered cards:** each has an `<article data-x="...">` in index.html and a matching entry in `CARDS`. Delete both to drop one.
+- Sources: ESPN (standings, stats, roster, rankings, logos), National Weather Service radar, Wikipedia (On this day). Straight from the browser, no keys. The data job also saves the ESPN parts to `data/extras.json`, used when a live feed can't be reached.

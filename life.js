@@ -1,4 +1,4 @@
-// The "alive" layer: Tulsa sky, weather, daily picks and mouse effects.
+// The "alive" layer: Tulsa sky, weather and mouse effects.
 // Everything here is optional: if any part fails, the calendar and cards in app.js still work.
 (() => {
 const A = window.HB_APP, C = window.HB_CONFIG;
@@ -240,34 +240,6 @@ function runSky() {
   requestAnimationFrame(frame);
 }
 
-/* ---------- Your call: pick winners, graded automatically ---------- */
-let picks = load('hb:picks', {}); if (!picks || typeof picks !== 'object' || Array.isArray(picks)) picks = {};
-const winnerOf = e => { const [a, b] = e.teams || []; if (!a || !b) return ''; if (a.winner !== b.winner) return a.winner ? a.name : b.name; const x = parseFloat(a.score), y = parseFloat(b.score); return x > y ? a.name : y > x ? b.name : ''; };
-function gradePicks() {
-  let ch = false;
-  S.events.forEach(e => { const p = picks[e.id]; if (p && !p.r && e.state === 'post') { const w = winnerOf(e); if (w) { p.r = w === p.pick ? 'W' : 'L'; p.final = e.score || ''; ch = true; if (p.r === 'W') setTimeout(confetti, 1200); } } });
-  if (ch) save('hb:picks', picks);
-}
-function pickRecord() {
-  const d = Object.values(picks).filter(p => p && p.r).sort((a, b) => b.start - a.start); let streak = 0; for (const p of d) { if (p.r !== 'W') break; streak++; }
-  return { w: d.filter(p => p.r === 'W').length, l: d.filter(p => p.r === 'L').length, streak, last: d.slice(0, 10).reverse() };
-}
-const real = t => t && t.name && !/\b(tbd|tba)\b/i.test(t.name);
-function openPicks() {
-  const now = Date.now(), up = A.visible().filter(e => (e.teams || []).length === 2 && e.teams.every(real) && e.state !== 'post' && e.start > now - 5 * 36e5 && e.start < now + 4 * 864e5 && (e.state === 'pre' || picks[e.id]));
-  // Your teams first, then whatever is on next; shown in time order.
-  return up.sort((a, b) => (A.favOf(b) - A.favOf(a)) || (a.start - b.start)).slice(0, 3).sort((a, b) => a.start - b.start);
-}
-function paintPicks() {
-  const box = $('#picks'), list = openPicks(), r = pickRecord();
-  const html = `<div class="pk-h"><h2>Your call</h2>${r.w + r.l ? `<p class="pk-rec"><b>${r.w}-${r.l}</b>${r.streak > 1 ? `<span>${r.streak} straight</span>` : ''}</p>` : ''}</div>
-    ${list.length ? list.map(e => { const p = picks[e.id], lock = e.state === 'in' || e.start <= Date.now();
-      return `<div class="pk" style="--gc:${A.color(e.cat)}"><p>${lock ? `<span class="live-dot">● ${e.state === 'in' ? 'Live' : 'Locked'}</span> ${esc(e.state === 'in' ? e.score || '' : '')}` : esc(`${dayKey(e.start) === dayKey(new Date()) ? 'Today' : fmtDay(e.start)}${A.isAllDay(e) ? '' : ', ' + fmtTime(e.start)}`)}</p>
-        <div role="group" aria-label="Who wins, ${esc(e.title)}?">${e.teams.map(t => `<button type="button" data-pick="${esc(e.id)}" data-team="${esc(t.name)}" aria-pressed="${p?.pick === t.name}"${lock ? ' disabled' : ''}>${esc(t.short || t.name)}${t.rec ? `<small>${esc(t.rec)}</small>` : ''}</button>`).join('')}</div></div>`; }).join('') : '<p class="empty">No games to call in the next few days.</p>'}
-    ${r.last.length ? `<p class="pk-last" aria-label="Last ${r.last.length} picks: ${r.last.map(p => p.r === 'W' ? 'right' : 'wrong').join(', ')}">${r.last.map(p => `<i class="wl wl-${p.r} sm" title="${esc(p.title || '')}${p.final ? ', ' + esc(p.final) : ''}">${p.r}</i>`).join('')}</p>` : '<p class="pk-foot">Tap who you think wins. Picks lock at game time and grade themselves.</p>'}`;
-  if (box.dataset.h !== html) { const f = document.activeElement?.dataset?.pick && [document.activeElement.dataset.pick, document.activeElement.dataset.team]; box.innerHTML = html; box.dataset.h = html; if (f) [...box.querySelectorAll('[data-pick]')].find(b => b.dataset.pick === f[0] && b.dataset.team === f[1])?.focus(); }
-}
-
 /* ---------- confetti ---------- */
 function confetti() {
   if (!moving() || document.hidden) return;
@@ -286,18 +258,16 @@ function celebrate() {
   setTimeout(confetti, 1500);
 }
 
-/* ---------- mouse: glow on cards, sky parallax, calendar preview ---------- */
+/* ---------- mouse: skyline spotlight, sky parallax, calendar preview ---------- */
 function mouse() {
   const hero = $('.hero'), pop = $('#calPop'); let ev = null, queued = false;
-  const GLOW = '.card,.tcard';
   const apply = () => {
     queued = false; if (!ev || !moving()) return; const { clientX: x, clientY: y } = ev;
     sky.tx = x / innerWidth - 0.5; sky.ty = y / innerHeight - 0.5;
     const r = hero.getBoundingClientRect(), inside = y > r.top && y < r.bottom; sky.px = inside ? x - r.left : -1; sky.py = y - r.top;
-    document.querySelectorAll('#view-home ' + GLOW).forEach(c => { const b = c.getBoundingClientRect(), near = x > b.left - 120 && x < b.right + 120 && y > b.top - 120 && y < b.bottom + 120; if (near) { c.style.setProperty('--gx', x - b.left + 'px'); c.style.setProperty('--gy', y - b.top + 'px'); } c.classList.toggle('lit', near); });
   };
   addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; ev = e; if (!queued) { queued = true; requestAnimationFrame(apply); } }, { passive: true });
-  document.documentElement.addEventListener('pointerleave', () => { sky.px = -1; sky.tx = sky.ty = 0; document.querySelectorAll('.lit').forEach(c => c.classList.remove('lit')); });
+  document.documentElement.addEventListener('pointerleave', () => { sky.px = -1; sky.tx = sky.ty = 0; });
   // calendar preview
   let cur = null;
   const hide = () => { cur = null; pop.classList.remove('on'); };
@@ -315,12 +285,6 @@ function mouse() {
 
 /* ---------- wiring ---------- */
 $('#wxChip').addEventListener('click', () => $('#wxCard').scrollIntoView({ behavior: moving() ? 'smooth' : 'auto', block: 'center' }));
-$('#picks').addEventListener('click', e => {
-  const b = e.target.closest('[data-pick]'); if (!b) return; const g = S.events.find(x => x.id === b.dataset.pick); if (!g || g.start <= Date.now()) return paintPicks();
-  const t = g.teams.find(x => x.name === b.dataset.team); if (!t) return;
-  if (picks[g.id]?.pick === t.name) delete picks[g.id]; else { picks[g.id] = { pick: t.name, short: t.short || t.name, title: g.title, start: +g.start }; }
-  save('hb:picks', picks); paintPicks();
-});
 const dlg = $('#settings'), box = $('#settingsForm').anim;
 const setAnim = () => { document.documentElement.classList.toggle('still', !animOn); sky.dirty = true; };
 $('#settingsBtn').addEventListener('click', () => { box.checked = animOn; });
@@ -335,10 +299,11 @@ root.classList.add('sky-on'); topBar();
 addEventListener('scroll', topBar, { passive: true }); addEventListener('hashchange', topBar);
 
 function refresh() {
-  guard('Picks', () => { gradePicks(); paintPicks(); }); guard('Celebration', celebrate);
+  guard('Celebration', celebrate);
   // A live score in the browser tab while your team plays.
   guard('Title', () => { if (location.hash === '#sprites') return; const g = A.visible().find(e => A.favOf(e) && e.state === 'in' && e.score); document.title = g ? `${g.score} · Javy's Tings` : "Javy's Tings"; });
 }
+A.sunAt = sunAt;
 A.onRender.push(refresh);
 refresh();
 guard('Weather', paintWeather); guard('Sky', runSky); guard('Mouse', mouse);

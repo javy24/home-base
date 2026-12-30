@@ -117,3 +117,30 @@ test('team details: score, home/away, winner and record for results', async () =
   const okc = events[0].teams.find(t => t.abbr === 'OKC');
   assert.deepEqual(okc, { name: 'Oklahoma City Thunder', short: 'Thunder', abbr: 'OKC', score: '118', home: true, winner: true, rec: '24-6' });
 });
+
+test('team records show only in season', () => {
+  const now = +NOW, g = (days, state, sub = '') => ({ start: iso(days * D), state, sub });
+  assert.equal(HB.inSeason('nba', [], now), true);
+  assert.equal(HB.inSeason('cfb', [g(-17, 'post'), g(-1, 'post')], now), false, 'last game played');
+  assert.equal(HB.inSeason('cfb', [g(-17, 'post'), g(14, 'pre')], now), true, 'waiting for the bowl');
+  assert.equal(HB.inSeason('cfb', [g(-250, 'post'), g(40, 'pre')], now), false, 'summer');
+  assert.equal(HB.inSeason('cfb', [g(-250, 'post'), g(5, 'pre')], now), true, 'opening week');
+  assert.equal(HB.inSeason('mlb', [g(1, 'pre', 'Spring Training'), g(35, 'pre')], now), false, 'spring training');
+  assert.equal(HB.inSeason('mlb', [g(1, 'pre', 'NESN')], now), true, 'opening day');
+  assert.equal(HB.inSeason('mlb', [g(-2, 'post'), g(3, 'pre')], now), true, 'All-Star break');
+  assert.equal(HB.inSeason('mlb', [g(-2, 'post'), g(1, 'pre', 'World Series')], now), false, 'postseason');
+  assert.equal(HB.inSeason('mlb', [], now), false);
+});
+
+test('next full moon matches published times', () => {
+  for (const [from, want] of [['2026-12-10T00:00Z', '2026-12-24T01:28Z'], ['2026-12-30T00:00Z', '2027-01-22T12:17Z'], ['2025-01-01T00:00Z', '2025-01-13T22:27Z']])
+    assert.ok(Math.abs(HB.nextFullMoon(Date.parse(from)) - Date.parse(want)) < 20 * 6e4, `${from}: ${new Date(HB.nextFullMoon(Date.parse(from))).toISOString()}`);
+});
+
+test('extra feeds keep the few fields the cards use', () => {
+  const west = HB.extras.west.slim({ children: [{ name: 'Western Conference', standings: { entries: [{ team: { id: '25', displayName: 'Oklahoma City Thunder', abbreviation: 'OKC' }, stats: [{ name: 'playoffSeed', displayValue: '8' }, { name: 'overall', displayValue: '18-14' }] }] } }] });
+  assert.deepEqual([west[0].id, west[0].seed, west[0].rec, west[0].conf], ['25', 8, '18-14', 'Western Conference']);
+  assert.throws(() => HB.extras.roster.slim({ athletes: [] }), /empty roster/);
+  const hurt = HB.extras.roster.slim({ athletes: [{ displayName: 'A', injuries: [] }, { displayName: 'B', position: { abbreviation: 'G' }, injuries: [{ status: 'Out', date: '2026-12-01T00:00Z' }] }] });
+  assert.deepEqual(hurt.map(p => p.name), ['B']);
+});

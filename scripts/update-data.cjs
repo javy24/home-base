@@ -46,7 +46,7 @@ function write(d) {
   const sources = { ...(prev.sources || {}) };
   const fetched = [], ok = [];
 
-  for (const [k, fn] of Object.entries(HB.sources)) {
+  for (const [k, fn] of process.argv.includes('--extras-only') ? [] : Object.entries(HB.sources)) {
     try {
       const res = await fn(ctx);
       (res.events || []).forEach(e => { e.seen = now.getTime(); fetched.push(e); });
@@ -59,6 +59,17 @@ function write(d) {
       console.log(`FAIL  ${k}: ${err.message || err}`);
     }
   }
+
+  // Extra cards (standings, stats, injuries, rankings): data/extras.json. A feed that fails keeps its last good copy.
+  const XOUT = path.join(ROOT, 'data', 'extras.json');
+  let xPrev = {}; try { xPrev = JSON.parse(fs.readFileSync(XOUT, 'utf8')); } catch {}
+  const xNext = { ...xPrev };
+  for (const [k, f] of Object.entries(HB.extras)) {
+    try { const d = f.slim(await getJSON(f.url)); if (JSON.stringify(d) !== JSON.stringify(xPrev[k]?.d)) xNext[k] = { t: now.getTime(), d }; console.log(`ok    extra ${k}`); }
+    catch (err) { console.log(`FAIL  extra ${k}: ${err.message || err}`); }
+  }
+  if (JSON.stringify(xNext) !== JSON.stringify(xPrev)) fs.writeFileSync(XOUT, JSON.stringify(xNext, null, 1) + '\n');
+  if (process.argv.includes('--extras-only')) return;
 
   const events = HB.merge(prev.events || [], fetched, { now, removeMissing: ok.filter(k => k !== 'ufc') });
   const next = { updated: stamp, sources, events };

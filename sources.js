@@ -230,7 +230,39 @@
     return { errors, warnings };
   }
 
-  const api = { sources, merge, zoned, checkEvent, KEEP_DAYS, DAY, safeUrl };
+  // Is a team in season? Thunder always count. College: from 10 days before the first game until the last one ends
+  // (the wait for a bowl game counts). Baseball: regular season only, All-Star break included.
+  const regularSeason = e => !/exhibition|spring training|all-star|wild card|division series|championship series|world series/i.test(e.sub || '');
+  function inSeason(cat, games, now) {
+    if (cat === 'nba') return true;
+    const g = cat === 'mlb' ? games.filter(regularSeason) : games, at = e => +new Date(e.start);
+    const next = Math.min(...g.filter(e => e.state !== 'post' && at(e) > now - DAY / 2).map(at)), last = Math.max(...g.filter(e => e.state === 'post').map(at));
+    if (cat === 'mlb') return next - now < 2 * DAY || (next - now < 7 * DAY && now - last < 7 * DAY);
+    return next - now < 10 * DAY || (next - now < 45 * DAY && now - last < 45 * DAY);
+  }
+  // Next full moon in ms (Meeus, Astronomical Algorithms, ch. 49, main terms: good to a few minutes).
+  function nextFullMoon(now) {
+    const r = Math.PI / 180, s = x => Math.sin(x * r);
+    for (let k = Math.floor((now / DAY + 2440587.5 - 2451550.09766) / 29.530588861) - 1 + 0.5; ; k++) {
+      const M = 2.5534 + 29.1053567 * k, P = 201.5643 + 385.81693528 * k, F = 160.7108 + 390.67050284 * k;
+      const jd = 2451550.09766 + 29.530588861 * k - 0.40614 * s(P) + 0.17302 * s(M) + 0.01614 * s(2 * P) + 0.01043 * s(2 * F) + 0.00734 * s(P - M) - 0.00515 * s(P + M) + 0.00209 * s(2 * M);
+      const ms = (jd - 2440587.5) * DAY - 7e4; if (ms > now) return ms;
+    }
+  }
+
+  // Extra feeds for the cards in extras.js: url, how long a copy stays fresh (minutes), and the few fields we keep.
+  const ESPN_V2 = 'https://site.api.espn.com/apis/v2/';
+  const extras = {
+      west: { url: ESPN_V2 + 'sports/basketball/nba/standings', min: 10, slim: d => (d.children || []).flatMap(c => c.standings.entries.map(e => {
+          const s = Object.fromEntries(e.stats.map(x => [x.name, x.displayValue]));
+        return { conf: c.name, id: e.team.id, name: e.team.displayName, short: e.team.shortDisplayName || e.team.displayName, abbr: e.team.abbreviation, seed: +s.playoffSeed, rec: s.overall, gb: s.gamesBehind, streak: s.streak, l10: s['Last Ten Games'], diff: s.differential, pf: s.avgPointsFor, pa: s.avgPointsAgainst, home: s.Home, road: s.Road };
+      })) },
+      stats: { url: ESPN + 'basketball/nba/teams/25/statistics', min: 60, slim: d => Object.fromEntries(d.results.stats.categories.flatMap(c => c.stats.map(s => [s.name, s.displayValue]))) },
+      roster: { url: ESPN + 'basketball/nba/teams/25/roster', min: 60, slim: d => { if (!Array.isArray(d.athletes) || !d.athletes.length) throw new Error('empty roster'); return d.athletes.filter(a => a.injuries?.length).map(a => ({ name: a.displayName, pos: a.position?.abbreviation || '', status: a.injuries[0].status, date: a.injuries[0].date })); } },
+      rank: { url: ESPN + 'football/college-football/rankings', min: 360, slim: d => d.rankings.filter(r => /^(AP|CFP Rankings|AP Poll)/.test(r.shortName)).map(r => ({ name: /CFP/.test(r.shortName) ? 'Playoff rankings' : 'AP poll', when: r.occurrence?.displayValue || '', list: r.ranks.map(t => ({ n: t.current, was: t.previous, id: t.team.id, team: t.team.nickname || t.team.location, abbr: t.team.abbreviation, rec: t.recordSummary || '' })) })) },
+  };
+
+  const api = { extras, inSeason, regularSeason, nextFullMoon, sources, merge, zoned, checkEvent, KEEP_DAYS, DAY, safeUrl };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HB = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
