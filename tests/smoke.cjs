@@ -100,6 +100,17 @@ async function open(browser, server, { viewport = { width: 1360, height: 900 }, 
     await ctx.close();
   }
 
+  // 4a. Banner: a live game reads as one scoreboard, with nothing about it on the far side.
+  {
+    const { page, errors, ctx } = await open(browser, server);
+    const b = await page.evaluate(() => { const A = window.HB_APP, T = (short, score) => ({ name: short, short, abbr: short.slice(0, 3), score, winner: false, rec: '' });
+      A.S.events = [{ id: 'z', cat: 'nba', title: '#18 Alpha at #17 Beta', start: new Date(Date.now() - 36e5), state: 'in', status: '9:41 - 4th', score: 'ALP 3 – 10 BET', sub: 'ESPN', names: [], teams: [T('Alpha', '3'), T('Beta', '10')] }];
+      document.querySelector('.chip[data-cat="ufc"]').click(); const x = s => document.querySelector(s).textContent.replace(/\s+/g, ' ').trim(); return [x('#kicker'), x('#nextTitle'), x('#count')]; });
+    check(b[0] === 'Live 4th quarter, 9:41' && b[1] === '#18 Alpha 3–#17 Beta 10' && b[2] === '', `banner: live game is one scoreboard (${b.join(' | ')})`);
+    check(errors.length === 0, 'banner: no script errors');
+    await ctx.close();
+  }
+
   // 4b. Today section renders its cards.
   {
     const { page, errors, ctx } = await open(browser, server);

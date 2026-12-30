@@ -243,6 +243,18 @@ function greeting() {
 }
 
 let heroEvent = null;
+// A live game in the banner reads as one scoreboard: "Houston 3 – 10 Oregon" (on phones, one team per line).
+function scoreboard(e) {
+  const t = e.teams || []; if (e.state !== 'in' || t.length !== 2 || t.some(x => x.score === '' || x.score == null)) return '';
+  const names = e.title.split(/ (?:at|vs\.?) /), top = Math.max(...t.map(x => +x.score));
+  return t.map((x, i) => { const rank = (names[i] || '').match(/^#\d+/), name = x.short || x.name;
+    return `<span class="sb${+x.score < top ? ' behind' : ''}"><span>${rank ? `<small>${rank[0]}</small> ` : ''}${esc(name)}</span> <b>${esc(x.score)}</b></span>`; }).join('<i class="sb-d" aria-hidden="true">–</i>');
+}
+// "9:41 - 4th" reads better as "4th quarter, 9:41".
+const gameClock = s => { const m = /^([\d:.]+) - (.+)$/.exec(s || ''); return m ? `${/^[1-4](st|nd|rd|th)$/.test(m[2]) ? m[2] + ' quarter' : m[2]}, ${m[1]}` : s || ''; };
+const setHTML = (el, html) => { if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; } };
+const kicker = (live, more) => setHTML($('#kicker'), live ? `<span class="k-live">${esc(live)}</span>${more ? ` ${esc(more)}` : ''}` : 'Next up');
+
 function renderHero() {
   const up = upcoming();
   // Prefer a timed event in the next 7 days so "next up" isn't an all-day placeholder.
@@ -250,11 +262,13 @@ function renderHero() {
   heroEvent = soon || null;
   if (!soon) {
     $('#nextTitle').textContent = Object.keys(S.data).length ? 'Nothing scheduled' : 'Loading your schedule…';
-    $('#nextMeta').textContent = ''; $('#count').innerHTML = ''; $('#queue').innerHTML = '';
+    $('#nextMeta').textContent = ''; setHTML($('#count'), ''); kicker(); $('#queue').innerHTML = '';
     return;
   }
-  $('#nextTitle').innerHTML = soon.url ? `<a href="${esc(soon.url)}" target="_blank" rel="noopener">${esc(soon.title)}</a>` : esc(soon.title);
-  $('#nextMeta').innerHTML = esc([catName(soon.cat), isAllDay(soon) ? fmtLong(soon.start) : `${fmtLong(soon.start)}, ${timeRange(soon)} ${tzShort}`, soon.score || tidySub(soon)].filter(Boolean).join(' · '));
+  const board = scoreboard(soon), title = board || esc(soon.title), on = soon.state === 'in';
+  $('#nextTitle').classList.toggle('board', !!board);
+  setHTML($('#nextTitle'), soon.url ? `<a href="${esc(soon.url)}" target="_blank" rel="noopener">${title}</a>` : title);
+  $('#nextMeta').innerHTML = esc([catName(soon.cat), board ? '' : isAllDay(soon) ? fmtLong(soon.start) : on ? timeRange(soon) : `${fmtLong(soon.start)}, ${timeRange(soon)} ${tzShort}`, board ? tidySub(soon) : soon.score || tidySub(soon)].filter(Boolean).join(' · '));
   tick();
   const rest = up.filter(e => e !== soon).slice(0, 8);
   $('#queue').innerHTML = rest.map(e => `<li class="${favOf(e) ? 'fav' : ''}"><i class="tag" style="background:${color(e.cat)}"></i><div>${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a>` : `<b>${esc(e.title)}</b>`}<small>${esc(catName(e.cat))}</small></div><time>${when(e, true)}</time></li>`).join('') || '<li><div>Nothing else coming up.</div></li>';
@@ -266,16 +280,17 @@ function tick() {
   if (e.state === 'in') {
     const left = e.end ? e.end - Date.now() : 0;
     if (e.end && left <= 0) { rebuild(); render(); return; }
-    $('#count').innerHTML = `<div class="live">Live now${e.status ? ' · ' + esc(e.status) : ''}</div>` + (left > 0 ? `<div><b>${hm(left)}</b><span>left</span></div>` : '');
+    setHTML($('#count'), ''); kicker('Live', gameClock(e.status) || (left > 0 ? `${hm(left)} left` : ''));
     return;
   }
   if (e.end && e.start <= Date.now()) { rebuild(); render(); return; }
   let ms = e.start - Date.now();
-  if (isAllDay(e)) { const days = Math.round((new Date(e.start).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5); $('#count').innerHTML = days <= 0 ? '<div class="live">Today</div>' : `<div><b>${days}</b><span>${days === 1 ? 'day' : 'days'}</span></div>`; return; }
-  if (ms <= 0) { $('#count').innerHTML = '<div class="live">Starting now</div>'; return; }
+  if (isAllDay(e)) { const days = Math.round((new Date(e.start).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5); kicker(days <= 0 ? 'Today' : ''); setHTML($('#count'), days <= 0 ? '' : `<div><b>${days}</b><span>${days === 1 ? 'day' : 'days'}</span></div>`); return; }
+  if (ms <= 0) { setHTML($('#count'), ''); kicker('Starting now'); return; }
+  kicker();
   const parts = [[Math.floor(ms / 864e5), 'days'], [Math.floor(ms % 864e5 / 36e5), 'hours'], [Math.floor(ms % 36e5 / 6e4), 'min'], [Math.floor(ms % 6e4 / 1e3), 'sec']];
   while (parts.length > 2 && parts[0][0] === 0) parts.shift();
-  $('#count').innerHTML = parts.map(([v, l]) => `<div><b>${pad(v)}</b><span>${v === 1 ? l.replace(/s$/, '') : l}</span></div>`).join('');
+  setHTML($('#count'), parts.map(([v, l]) => `<div><b>${pad(v)}</b><span>${v === 1 ? l.replace(/s$/, '') : l}</span></div>`).join(''));
 }
 
 function renderChips() {
