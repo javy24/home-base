@@ -131,11 +131,6 @@ test('team records show only in season', () => {
   assert.equal(HB.inSeason('mlb', [], now), false);
 });
 
-test('next full moon matches published times', () => {
-  for (const [from, want] of [['2026-12-10T00:00Z', '2026-12-24T01:28Z'], ['2026-12-30T00:00Z', '2027-01-22T12:17Z'], ['2025-01-01T00:00Z', '2025-01-13T22:27Z']])
-    assert.ok(Math.abs(HB.nextFullMoon(Date.parse(from)) - Date.parse(want)) < 20 * 6e4, `${from}: ${new Date(HB.nextFullMoon(Date.parse(from))).toISOString()}`);
-});
-
 test('extra feeds keep the few fields the cards use', () => {
   const west = HB.extras.west.slim({ children: [{ name: 'Western Conference', standings: { entries: [{ team: { id: '25', displayName: 'Oklahoma City Thunder', abbreviation: 'OKC' }, stats: [{ name: 'playoffSeed', displayValue: '8' }, { name: 'overall', displayValue: '18-14' }] }] } }] });
   assert.deepEqual([west[0].id, west[0].seed, west[0].rec, west[0].conf], ['25', 8, '18-14', 'Western Conference']);

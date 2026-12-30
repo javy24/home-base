@@ -242,16 +242,6 @@
   }
   // College football as a whole: from 10 days before the first game until a week after the last one (final poll included).
   const collegeOn = (games, now) => inSeason('cfb', games, now) || games.some(e => e.state === 'post' && now - new Date(e.start) < 7 * DAY && now >= +new Date(e.start));
-  // Next full moon in ms (Meeus, Astronomical Algorithms, ch. 49, main terms: good to a few minutes).
-  function nextFullMoon(now) {
-    const r = Math.PI / 180, s = x => Math.sin(x * r);
-    for (let k = Math.floor((now / DAY + 2440587.5 - 2451550.09766) / 29.530588861) - 1 + 0.5; ; k++) {
-      const M = 2.5534 + 29.1053567 * k, P = 201.5643 + 385.81693528 * k, F = 160.7108 + 390.67050284 * k;
-      const jd = 2451550.09766 + 29.530588861 * k - 0.40614 * s(P) + 0.17302 * s(M) + 0.01614 * s(2 * P) + 0.01043 * s(2 * F) + 0.00734 * s(P - M) - 0.00515 * s(P + M) + 0.00209 * s(2 * M);
-      const ms = (jd - 2440587.5) * DAY - 7e4; if (ms > now) return ms;
-    }
-  }
-
   // Extra feeds for the cards in extras.js: url, how long a copy stays fresh (minutes), and the few fields we keep.
   const ESPN_V2 = 'https://site.api.espn.com/apis/v2/';
   const extras = {
@@ -292,7 +282,7 @@
     return errors;
   }
 
-  const api = { collegeOn, checkTech, extras, inSeason, regularSeason, nextFullMoon, sources, merge, zoned, checkEvent, KEEP_DAYS, DAY, safeUrl };
+  const api = { collegeOn, checkTech, extras, inSeason, regularSeason, sources, merge, zoned, checkEvent, KEEP_DAYS, DAY, safeUrl };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HB = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

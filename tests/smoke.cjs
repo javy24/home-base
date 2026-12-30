@@ -90,6 +90,10 @@ async function open(browser, server, { viewport = { width: 1360, height: 900 }, 
     check(await page.$$eval('[data-x]', x => x.length > 0 && x.every(c => c.textContent.trim().length > 20 && !/hit an error/.test(c.textContent))), 'extra cards: each one shows content or says why not');
     check(await page.$$eval('[data-x=west] tbody tr', x => x.length) === 15, 'extra cards: standings come from the saved copy when ESPN is unreachable');
     check(await page.$$eval('[data-x=fort] .x-bar', x => x.length) === 1, 'extra cards: Fortnite season has its start and end dates');
+    const grid = await page.evaluate(() => { const A = window.HB_APP, seen = () => { const g = document.querySelector('[data-x=rank]').closest('.grp'); return g.offsetHeight > 0; }, all = A.S.events;
+      const now = (n => [n, seen()])(document.querySelectorAll('.panels .grp').length); const run = () => { document.querySelector('.chip[data-cat="cfb"]').click(); return seen(); };
+      A.S.events = [...all, { id: 'c2', cat: 'cfb', title: 'T', start: new Date(Date.now() + 864e5), state: 'pre', sub: '', names: [], teams: [] }]; return [now[0], run(), run()]; });
+    check(grid[0] === 8 && grid[1] === false && grid[2] === true, 'grid: college football hides with its filter and comes back');
     await page.mouse.move(400, 600); await page.waitForTimeout(150);
     check(await page.$$eval('.lit', x => x.length) === 0, 'mouse: no glow on cards');
     check(errors.length === 0, `alive layer: no script errors${errors.length ? ' (' + errors.join('; ') + ')' : ''}`);

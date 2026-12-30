@@ -1,4 +1,4 @@
-// Team records in the header, plus the numbered "Trying out" cards. Optional layer: if it fails, the rest still works.
+// Team records in the header, plus the standings, matchup, season and countdown cards. Optional layer: if it fails, the rest still works.
 // To drop a card: delete its <article> in index.html and its entry in CARDS below.
 (() => {
 const A = window.HB_APP, C = window.HB_CONFIG, HB = window.HB;
@@ -79,16 +79,6 @@ const CARDS = {
       <p class="x-when">${g.state === 'in' ? `<span class="live-dot">● Live</span> ${esc(g.score)}` : `${esc(fmtDay(g.start))}, ${esc(fmtTime(g.start))}`}</p>
       <table class="x-t x-tape"><thead class="sr"><tr><th>Thunder</th><th>Stat</th><th>${esc(o.short)}</th></tr></thead><tbody>${rows.map(([l, k, v]) => { const a = v(me[k]), b = v(o[k]); return `<tr><td class="${a > b ? 'top' : ''}">${esc(me[k])}</td><th scope="row">${l}</th><td class="${b > a ? 'top' : ''}">${esc(o[k])}</td></tr>`; }).join('')}</tbody></table>`;
   },
-  season() {
-    const g = thunderGames().filter(e => e.state === 'post').map(e => { const m = sideOf(e, TEAMS[0]), o = e.teams.find(x => x !== m); return { e, o, home: m.home, a: +m.score, b: +o.score, d: m.score - o.score }; }).filter(x => x.d);
-    if (!g.length) return '<p class="empty">No games played yet.</p>';
-    const W = 600, H = 210, mid = 105, max = Math.max(...g.map(x => Math.abs(x.d))), bw = W / g.length, k = 92 / max;
-    const text = x => `${x.d > 0 ? 'Won' : 'Lost'} ${x.a}–${x.b} ${x.home ? 'vs' : 'at'} ${x.o.short}`, best = g.reduce((a, b) => b.d > a.d ? b : a), worst = g.reduce((a, b) => b.d < a.d ? b : a);
-    return `<p class="x-key"><span><i class="kw"></i>Won by</span><span><i class="kl"></i>Lost by</span></p>
-      <div class="x-chart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Point margin in each of ${g.length} Thunder games. The full list is below."><line x1="0" x2="${W}" y1="${mid}" y2="${mid}"/>${g.map((x, i) => { const h = Math.max(3, Math.abs(x.d) * k); return `<rect class="${x.d > 0 ? 'kw' : 'kl'}" x="${(i * bw + bw * 0.14).toFixed(1)}" width="${(bw * 0.72).toFixed(1)}" y="${(x.d > 0 ? mid - h : mid).toFixed(1)}" height="${h.toFixed(1)}" rx="2"/>`; }).join('')}</svg>${g.map((x, i) => `<i class="hit" style="left:${100 * i / g.length}%;width:${100 / g.length}%" data-tip="${esc(`${fmtDay(x.e.start)}: ${text(x)}`)}"></i>`).join('')}</div>
-      <p class="x-tip" id="seasonTip" data-rest="${esc(`Best: +${best.d} ${best.home ? 'vs' : 'at'} ${best.o.short}. Worst: ${worst.d} ${worst.home ? 'vs' : 'at'} ${worst.o.short}.`)}">${esc(`Best: +${best.d} ${best.home ? 'vs' : 'at'} ${best.o.short}. Worst: ${worst.d} ${worst.home ? 'vs' : 'at'} ${worst.o.short}.`)}</p>
-      ${more(`All ${g.length} results`, `<ul class="x-res">${[...g].reverse().map(x => `<li><span class="wl wl-${x.d > 0 ? 'W' : 'L'} sm">${x.d > 0 ? 'W' : 'L'}</span><span>${x.a}–${x.b} ${x.home ? 'vs' : 'at'} ${esc(x.o.short)}</span><small>${esc(fmtDay(x.e.start))}</small></li>`).join('')}</ul>`)}`;
-  },
   west() {
     if (!X.west) return wait('west'); const t = X.west.d.filter(x => /West/.test(x.conf)).sort((a, b) => a.seed - b.seed);
     return `<table class="x-t x-west"><thead><tr><th>#</th><th>Team</th><th>W-L</th><th>Behind</th><th>Streak</th></tr></thead><tbody>${t.map(x => `<tr class="${x.id === '25' ? 'me' : ''}${x.seed === 6 || x.seed === 10 ? ' cut' : ''}"><td>${x.seed}</td><th scope="row">${logo('nba/500/' + x.abbr.toLowerCase(), '', 'lg')}${esc(x.short)}</th><td>${esc(x.rec)}</td><td>${esc(x.gb)}</td><td>${esc(x.streak)}</td></tr>`).join('')}</tbody></table><p class="x-foot">Top 6 make the playoffs. 7 to 10 go to the play-in.</p>`;
@@ -102,26 +92,6 @@ const CARDS = {
     const row = t => { const d = t.was ? t.was - t.n : 0; return `<li><b>${t.n}</b>${logo('ncaa/500/' + t.id, '', 'lg')}<span>${esc(t.team)}</span><small>${esc(t.rec)}</small><em class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? `▲ ${d}` : d < 0 ? `▼ ${-d}` : '–'}</em></li>`; };
     return `<div class="x-tabs" role="group" aria-label="Which ranking">${R.map((x, i) => `<button type="button" data-poll="${i}" aria-pressed="${x === r}">${esc(x.name)}</button>`).join('')}</div><ol class="x-rank">${r.list.slice(0, 10).map(row).join('')}</ol>${more('11 to 25', `<ol class="x-rank">${r.list.slice(10).map(row).join('')}</ol>`)}<p class="x-foot">${esc(r.when)}</p>`;
   },
-  radar() {
-    const still = document.documentElement.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches, slot = Math.floor(Date.now() / 3e5);
-    return `<a href="https://radar.weather.gov/station/KINX/standard" target="_blank" rel="noopener"><img class="x-radar" src="https://radar.weather.gov/ridge/standard/KINX_${still ? '0' : 'loop'}.gif?t=${slot}" alt="Weather radar around Tulsa" width="600" height="550" loading="lazy"></a><p class="x-foot">National Weather Service, Tulsa radar. Refreshes every 5 minutes.</p>`;
-  },
-  sun() {
-    if (!A.sunAt) return '<p class="empty">Not available.</p>';
-    const d0 = new Date().setHours(0, 0, 0, 0), alt = ms => A.sunAt(ms).alt + 0.833;
-    const times = base => { let r = 0, s = 0; for (let m = 0; m < 1440; m++) { const a = alt(base + m * 6e4), b = alt(base + (m + 1) * 6e4); if (a < 0 && b >= 0) r = base + (m + 1) * 6e4; if (a >= 0 && b < 0) s = base + (m + 1) * 6e4; } return { r, s, len: s - r }; };
-    const t = times(d0), y = times(d0 - DAY), diff = Math.round((t.len - y.len) / 6e4), now = Date.now(), p = Math.min(1, Math.max(0, (now - t.r) / t.len)), up = now > t.r && now < t.s;
-    const full = HB.nextFullMoon(now), len = `${Math.floor(t.len / 36e5)}h ${Math.round(t.len % 36e5 / 6e4)}m`, x = 20 + 260 * p, yy = 100 - 84 * Math.sin(Math.PI * p);
-    return `<svg class="x-sun" viewBox="0 0 300 112" aria-hidden="true"><path d="M20 100 ${Array.from({ length: 41 }, (_, i) => `L${20 + 6.5 * i} ${(100 - 84 * Math.sin(Math.PI * i / 40)).toFixed(1)}`).join(' ')}"/><line x1="4" x2="296" y1="100" y2="100"/>${up ? `<circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="9"/>` : ''}</svg>
-      <div class="x-rise"><p><small>Sunrise</small><b>${esc(fmtTime(new Date(t.r)))}</b></p><p><small>Daylight</small><b>${len}</b></p><p><small>Sunset</small><b>${esc(fmtTime(new Date(t.s)))}</b></p></div>
-      <p class="x-foot">${diff ? `About ${Math.abs(diff)} minute${Math.abs(diff) === 1 ? '' : 's'} ${diff > 0 ? 'more' : 'less'} daylight than yesterday. ` : ''}Next full moon: ${esc(fmtDay(new Date(full)))}.</p>`;
-  },
-  weekend() {
-    const n = new Date(), dow = n.getDay(), fri = new Date(n); fri.setHours(0, 0, 0, 0); fri.setDate(n.getDate() + (dow === 0 ? -2 : dow === 6 ? -1 : 5 - dow));
-    const days = [0, 1, 2].map(i => { const d = new Date(fri); d.setDate(fri.getDate() + i); return d; }).filter(d => dayKey(d) >= dayKey(n));
-    return days.map(d => { const ev = A.visible().filter(e => dayKey(e.start) === dayKey(d)).sort((a, b) => (A.favOf(b) - A.favOf(a)) || (a.start - b.start)), top = ev.slice(0, 4).sort((a, b) => a.start - b.start);
-      return `<p class="sub">${esc(fmtDay(d))}</p>${top.length ? `<ul class="x-day">${top.map(e => `<li><i style="background:${A.color(e.cat)}"></i><span>${A.favOf(e) ? '★ ' : ''}${esc(e.title)}</span><small>${A.isAllDay(e) ? 'All day' : esc(fmtTime(e.start))}</small></li>`).join('')}</ul>` : '<p class="empty">Nothing yet.</p>'}${ev.length > 4 ? `<p class="x-foot">and ${ev.length - 4} more</p>` : ''}`; }).join('');
-  },
   fort() {
     const fn = S.events.filter(e => e.cat === 'fortnite'), a = fn.filter(e => /Season \d+ begins/.test(e.title) && e.start <= Date.now()).pop(), b = a && fn.find(e => /Season \d+ ends/.test(e.title) && e.start > a.start); if (!a || !b) return '<p class="empty">No season dates confirmed yet.</p>';
     const pc = Math.round(100 * Math.min(1, Math.max(0, (Date.now() - a.start) / (b.start - a.start)))), left = daysTo(b.start), next = S.events.filter(e => e.cat === 'fortnite' && e.start > Date.now() && e !== b).sort((x, y) => x.start - y.start)[0];
@@ -129,31 +99,16 @@ const CARDS = {
   },
 };
 const cards = [...document.querySelectorAll('[data-x]')];
-const boxes = [...document.querySelectorAll('.x-cols')], lastLay = new Map();
-function layout() {
-  boxes.forEach(box => {
-    if (!box.clientWidth) return;
-    const mine = cards.filter(c => box.contains(c)), list = mine.filter(c => !c.hidden), n = Math.max(1, Math.min(3, Math.floor((box.clientWidth + 22) / 350)));
-    const sig = () => n + '|' + list.map(c => c.dataset.x + Math.round(c.offsetHeight / 8)).join();
-    if (sig() === lastLay.get(box)) return;
-    const h = new Array(n).fill(0), cols = h.map(() => Object.assign(document.createElement('div'), { className: 'pcol' })), hs = list.map(c => c.offsetHeight);
-    list.forEach((c, k) => { const i = h.indexOf(Math.min(...h)); cols[i].append(c); h[i] += hs[k] + 22; });
-    mine.filter(c => c.hidden).forEach(c => cols[0].append(c));
-    box.replaceChildren(...cols); lastLay.set(box, sig());
-  });
-}
 // Seasonal cards: the top 25 leaves after the college season, AL East shows during the Red Sox regular season.
 const SEASON = { rank: () => HB.collegeOn(S.events.filter(e => e.cat === 'cfb'), Date.now()), aleast: () => HB.inSeason('mlb', S.events.filter(e => isGame(e, TEAMS[2])), Date.now()) };
 const on = c => !c.dataset.cat || A.visible().some(e => e.cat === c.dataset.cat) || !S.events.some(e => e.cat === c.dataset.cat);
 function all() {
   try { header(); } catch (err) { console.error('Team records failed:', err); }
   cards.forEach(c => { c.hidden = !on(c) || (SEASON[c.dataset.x] && !SEASON[c.dataset.x]()); try { paint(c.querySelector('.x-body'), CARDS[c.dataset.x]()); } catch (err) { console.error(`Card ${c.dataset.x} failed:`, err); paint(c.querySelector('.x-body'), '<p class="empty">This card hit an error. The rest of the page is fine.</p>'); } });
-  layout();
+  A.layoutPanels();
 }
 $('#view-home').addEventListener('click', e => { const b = e.target.closest('[data-poll]'); if (b) { poll = +b.dataset.poll; all(); document.querySelector(`[data-poll="${poll}"]`)?.focus(); } });
-$('#view-home').addEventListener('pointerover', e => { const t = $('#seasonTip'); if (t) t.textContent = e.target.dataset?.tip || t.dataset.rest; });
 A.onRender.push(all); all(); pullAll(); dark.addEventListener('change', all);
-boxes.forEach(b => new ResizeObserver(layout).observe(b));
 setInterval(() => { if (!document.hidden) pullAll(); }, 5 * 6e4);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pullAll(); });
 })();

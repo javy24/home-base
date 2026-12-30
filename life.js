@@ -304,7 +304,6 @@ function refresh() {
   // A live score in the browser tab while your team plays.
   guard('Title', () => { if (location.hash === '#tech') return; const g = A.visible().find(e => A.favOf(e) && e.state === 'in' && e.score); document.title = g ? `${g.score} · Javy's Tings` : "Javy's Tings"; });
 }
-A.sunAt = sunAt;
 A.onRender.push(refresh);
 refresh();
 guard('Weather', paintWeather); guard('Sky', runSky); guard('Mouse', mouse);

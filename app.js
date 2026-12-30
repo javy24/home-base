@@ -433,14 +433,27 @@ function renderPanels() {
 }
 
 // Masonry: put each card in the shortest column, keeping the page order as much as possible.
+const groups = [...document.querySelectorAll('.panels .grp')]; // page order; the columns below change, this doesn't
+let lay = { key: '', at: [] };
 function layoutPanels() {
-  const box = $('.panels'), panels = [...box.querySelectorAll('.panel')];
-  const n = Math.max(1, Math.min(3, Math.floor((box.clientWidth + 20) / 360)));
+  const box = $('.panels'); if (!box.clientWidth) return;
+  const n = Math.max(1, Math.min(3, Math.floor((box.clientWidth + 22) / 360)));
+  groups.forEach(g => g.classList.remove('none')); // an empty group must be measured again: its cards may be back
+  const hs = groups.map(g => g.offsetHeight), full = groups.map((g, i) => i).filter(i => hs[i]), key = n + '|' + full.join();
+  groups.forEach((g, i) => g.classList.toggle('none', !hs[i]));
+  const tallest = at => { const h = new Array(n).fill(0); full.forEach((i, k) => { h[at[k]] += hs[i] + 22; }); return Math.max(...h); };
+  // Try every way to split the groups over the columns and take the shortest page (at most 3^8 = 6,561 quick sums).
+  let best = null, low = Infinity; const at = new Array(full.length).fill(0);
+  (function next(k, used) {
+    if (k === full.length) { const t = tallest(at); if (t < low - 1) { low = t; best = [...at]; } return; }
+    for (let c = 0; c < Math.min(n, used + 1); c++) { at[k] = c; next(k + 1, Math.max(used, c + 1)); }
+  })(0, 0);
+  // Scores and news change card heights all day: leave cards where they are unless it would clearly help.
+  if (!best || (key === lay.key && tallest(lay.at) - low < 240)) return;
   const cols = Array.from({ length: n }, () => Object.assign(document.createElement('div'), { className: 'pcol' }));
-  const h = new Array(n).fill(0);
-  const heights = panels.map(p => p.offsetHeight); // measure before moving anything
-  panels.forEach((p, k) => { const i = h.indexOf(Math.min(...h)); cols[i].append(p); h[i] += heights[k] ? heights[k] + 20 : 0; });
-  box.replaceChildren(...cols);
+  full.forEach((i, k) => cols[best[k]].append(groups[i]));
+  groups.forEach((g, i) => { if (!hs[i]) cols[0].append(g); });
+  box.replaceChildren(...cols); lay = { key, at: best };
 }
 
 /* ---------- Today: live now, on today, results, your teams ---------- */
@@ -570,7 +583,7 @@ $('#refreshBtn').addEventListener('click', () => {
 });
 
 // What life.js (sky, weather) and extras.js (records, extra cards) is allowed to use.
-window.HB_APP = { S, $, esc, load, save, fmtTime, fmtDay, dayKey, visible, favOf, myTeam, resultLine, isAllDay, color, newsOf, hnItem, onRender: [] };
+window.HB_APP = { S, $, esc, load, save, fmtTime, fmtDay, dayKey, visible, favOf, myTeam, resultLine, isAllDay, color, newsOf, hnItem, layoutPanels, onRender: [] };
 
 /* ---------- go ---------- */
 try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone; $('#tz').textContent = tzName('long') || z.replace(/_/g, ' '); } catch {}

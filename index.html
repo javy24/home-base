@@ -84,7 +84,7 @@
         </form>
       </details>
     </div>
-    <article class="card x" data-x="count"><h2><span class="num">1</span>Countdowns</h2><div class="x-body"></div></article>
+    <article class="card x" data-x="count"><h2>Countdowns</h2><div class="x-body"></div></article>
     <div class="card queue-box">
       <h2>After that</h2>
       <ol class="queue" id="queue"></ol>
@@ -92,34 +92,36 @@
     </div>
   </section>
 
-  <section class="extras kept" aria-label="Standings and seasons">
-    <div class="x-cols">
-      <article class="card x" data-x="match" data-cat="nba"><h2>Next matchup</h2><div class="x-body"></div></article>
-      <article class="card x" data-x="west" data-cat="nba"><h2>Western Conference</h2><div class="x-body"></div></article>
-      <article class="card x" data-x="aleast" data-cat="mlb"><h2>AL East</h2><div class="x-body"></div></article>
-      <article class="card x" data-x="rank" data-cat="cfb"><h2>College football top 25</h2><div class="x-body"></div></article>
-      <article class="card x" data-x="fort" data-cat="fortnite"><h2>Fortnite season</h2><div class="x-body"></div></article>
-    </div>
-  </section>
-
-  <section class="extras" aria-labelledby="xT">
-    <div class="x-head"><h2 id="xT">Trying out</h2><p>New cards, numbered so you can say which stay.</p></div>
-    <div class="x-cols">
-      <article class="card x" data-x="season" data-cat="nba"><h2><span class="num">3</span>Thunder season</h2><div class="x-body"></div></article>
-      <article class="card x" data-x="radar"><h2><span class="num">6</span>Tulsa radar</h2><div class="x-body"></div></article>
-      <article class="card x" data-x="sun"><h2><span class="num">7</span>Sun and moon</h2><div class="x-body"></div></article>
-      <article class="card x" data-x="weekend"><h2><span class="num">8</span>This weekend</h2><div class="x-body"></div></article>
-    </div>
-  </section>
-
+  <!-- One grid for everything. Cards in the same .grp always stay together, whatever the screen width. -->
   <section class="panels">
-    <article class="card panel" data-cat="fortnite"><h2>Fortnite</h2><div class="body" id="p-fortnite"></div></article>
-    <article class="card panel" data-cat="pogo"><h2>Pokémon GO</h2><div class="body" id="p-pogo"></div></article>
-    <article class="card panel" data-cat="ufc"><h2>UFC</h2><div class="body" id="p-ufc"></div></article>
-    <article class="card panel" data-cat="nba"><h2>Thunder</h2><div class="body" id="p-nba"></div></article>
-    <article class="card panel" data-cat="mlb"><h2>Red Sox</h2><div class="body" id="p-mlb"></div></article>
-    <article class="card panel" data-cat="cfb"><h2>College football</h2><p class="note">Top 25 and Oklahoma State</p><div class="body" id="p-cfb"></div></article>
-    <article class="card panel" data-cat="tech"><h2>Apple &amp; iOS</h2><div class="body" id="p-apple"></div></article>
+    <div class="grp">
+      <article class="card panel x" data-x="match" data-cat="nba"><h2>Next matchup</h2><div class="x-body"></div></article>
+      <article class="card panel" data-cat="nba"><h2>Thunder games</h2><div class="body" id="p-nba"></div></article>
+    </div>
+    <div class="grp">
+      <article class="card panel x" data-x="west" data-cat="nba"><h2>Western Conference</h2><div class="x-body"></div></article>
+    </div>
+    <div class="grp">
+      <article class="card panel x" data-x="rank" data-cat="cfb"><h2>College football top 25</h2><div class="x-body"></div></article>
+      <article class="card panel" data-cat="cfb"><h2>College football games</h2><p class="note">Top 25 and Oklahoma State</p><div class="body" id="p-cfb"></div></article>
+    </div>
+    <div class="grp">
+      <article class="card panel x" data-x="fort" data-cat="fortnite"><h2>Fortnite season</h2><div class="x-body"></div></article>
+      <article class="card panel" data-cat="fortnite"><h2>Fortnite</h2><div class="body" id="p-fortnite"></div></article>
+    </div>
+    <div class="grp">
+      <article class="card panel x" data-x="aleast" data-cat="mlb"><h2>AL East</h2><div class="x-body"></div></article>
+      <article class="card panel" data-cat="mlb"><h2>Red Sox</h2><div class="body" id="p-mlb"></div></article>
+    </div>
+    <div class="grp">
+      <article class="card panel" data-cat="ufc"><h2>UFC</h2><div class="body" id="p-ufc"></div></article>
+    </div>
+    <div class="grp">
+      <article class="card panel" data-cat="pogo"><h2>Pokémon GO</h2><div class="body" id="p-pogo"></div></article>
+    </div>
+    <div class="grp">
+      <article class="card panel" data-cat="tech"><h2>Apple &amp; iOS</h2><div class="body" id="p-apple"></div></article>
+    </div>
   </section>
   <section class="card panel wide" data-cat="tech"><h2>Tech headlines <a class="h-link" href="#tech">Today's top stories</a></h2><div class="body" id="p-tech"></div></section>
 </main>

@@ -68,11 +68,12 @@ then point your domain at it in that host's settings.
 - **Weather and alerts:** National Weather Service (`api.weather.gov`), straight from the browser, no key. Refreshes every 10 minutes.
 - **Animations** can be turned off in Settings, and follow the device's reduced-motion setting.
 
-## Team records and the "Trying out" cards (extras.js)
+## Team records and extra cards (extras.js)
 
 - **Records in the header:** the Thunder always show. Oklahoma State shows only during its season, and the Red Sox only in the regular season (`HB.inSeason` in sources.js decides, from the schedule).
-- **Numbered cards:** each has an `<article data-x="...">` in index.html and a matching entry in `CARDS`. Delete both to drop one.
-- Sources: ESPN (standings, rankings, logos) and National Weather Service radar. Straight from the browser, no keys. The data job also saves the ESPN parts to `data/extras.json`, used when a live feed can't be reached.
+- **Extra cards:** Countdowns, Next matchup, Western Conference, AL East, College football top 25 and Fortnite season. Each has an `<article data-x="...">` in index.html and a matching entry in `CARDS`. Delete both to drop one.
+- **One grid:** cards in the same `.grp` in index.html stay together; `layoutPanels` in app.js places the groups in columns.
+- Sources: ESPN (standings, rankings, logos). Straight from the browser, no keys. The data job also saves the ESPN parts to `data/extras.json`, used when a live feed can't be reached.
 
 ## Tech tab (tech.js)
 
