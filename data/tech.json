@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T03:05:06Z",
+ "updated": "2026-12-30T03:10:23Z",
  "days": [
   {
    "date": "2026-12-29",
@@ -17,7 +17,7 @@
     {
      "tag": "Policy",
      "title": "Trump won't sign the AI chip bill, but will let it become law",
-     "summary": "The bill tightens limits on selling advanced AI chips to China and passed Congress without a single no vote in the House. Trump says it hurts relations with China, but it will become law without his signature.",
+     "summary": "The bill tightens limits on selling advanced AI chips to China and passed the House without a single no vote. Trump says it hurts relations with China, but he will let it become law without his signature.",
      "date": "2026-12-27",
      "source": "ABC News",
      "url": "https://abcnews.com/Politics/trump-sign-chip-export-control-bill-become-law/story?id=139199507",
@@ -25,14 +25,43 @@
      "alsoUrl": "https://finance.yahoo.com/markets/article/trump-wont-sign-chip-export-control-bill-saying-it-does-serious-damage-to-us-china-relations-221512574.html"
     },
     {
+     "tag": "Policy",
+     "title": "Musk, Altman, Zuckerberg and other AI chiefs called to Congress",
+     "summary": "The House Energy and Commerce Committee has set a February 9 hearing with the heads of SpaceX, OpenAI, Meta, Anthropic and Alphabet. Incoming chair Frank Pallone says Congress has a duty to set rules for AI.",
+     "date": "2026-12-29",
+     "source": "Axios",
+     "url": "https://www.axios.com/2026/12/29/ai-anthropic-amodei-altman-musk-meta-hearing",
+     "also": "CNBC",
+     "alsoUrl": "https://www.cnbc.com/2026/12/29/house-democrats-ai-hearing-musk-altman-zuckerberg.html"
+    },
+    {
+     "tag": "Gadgets",
+     "title": "US widens Tesla door handle probe to 3.7 million cars",
+     "summary": "Safety regulators are looking at electronic door handles that can stop working when the 12-volt battery loses power. The probe now covers Models S, X, 3 and Y and the Cybertruck. It is not a recall, but it is a step that can lead to one.",
+     "date": "2026-12-29",
+     "source": "The National",
+     "url": "https://thenationalnews.com/business/2026/12/29/us-widens-tesla-inquiry-to-37-million-cars-over-doors-that-fail-when-power-dies",
+     "also": "Yahoo Autos",
+     "alsoUrl": "https://autos.yahoo.com/safety-and-recalls/articles/feds-expand-tesla-door-handle-192033563.html"
+    },
+    {
      "tag": "AI",
      "title": "Anthropic apologizes for a hidden device check in Claude",
-     "summary": "A test meant to catch fake accounts quietly collected device details from some people using the Claude desktop app between December 15 and 27. Anthropic says it has stopped the test and is deleting the data.",
+     "summary": "A test meant to catch fake accounts quietly collected device details from some people using the Claude desktop app between December 15 and 27. Anthropic says it has removed the code, did not read chats, and is deleting the data.",
      "date": "2026-12-29",
-     "source": "The Decoder",
-     "url": "https://the-decoder.com/anthropic-apologizes-for-secretly-collecting-claude-users-device-data-and-says-its-deleting-it/",
+     "source": "CyberScoop",
+     "url": "https://cyberscoop.com/anthropic-removes-system-fingerprinting-check-claude-apps-apology/",
      "also": "The Next Web",
      "alsoUrl": "https://thenextweb.com/news/claude-desktop-hidden-device-check-umber-finch-anthropic"
+    },
+    {
+     "tag": "Security",
+     "title": "Blackboard confirms a breach was behind its worldwide outage",
+     "summary": "The online classroom service went offline on December 26 after someone got in through a sign-in setup problem. Blackboard says data from a limited number of schools was compromised and it contacted them directly. Service is back for the rest.",
+     "source": "BleepingComputer",
+     "url": "https://www.bleepingcomputer.com/news/security/blackboard-confirms-security-breach-behind-global-lms-outage/",
+     "also": "SecurityWeek",
+     "alsoUrl": "https://www.securityweek.com/blackboard-breach-triggers-global-learning-platform-outage/"
     },
     {
      "tag": "Security",
@@ -44,42 +73,24 @@
      "alsoUrl": "https://www.techradar.com/pro/security/citrix-confirms-hackers-hit-its-endpoint-management-service-stole-sensitive-data-including-credentials-and-api-keys"
     },
     {
-     "tag": "Security",
-     "title": "Red Hat pulls Ansible Galaxy offline after a hack",
-     "summary": "Ansible Galaxy is where IT teams download automation code. Attackers exposed login tokens there, and it isn't known yet whether any downloads were tampered with. Anyone who signed in with GitHub should revoke that access.",
-     "source": "BleepingComputer",
-     "url": "https://www.bleepingcomputer.com/news/security/red-hat-takes-ansible-galaxy-offline-following-security-breach/",
-     "also": "The Hacker News",
-     "alsoUrl": "https://thehackernews.com/2026/12/hackers-breached-ansible-galaxy-and.html"
-    },
-    {
-     "tag": "Security",
-     "title": "A 26-year-old Linux bug hands over full control",
-     "summary": "A flaw in glibc, a core piece of most Linux systems, lets anyone who already has an account on the machine become its administrator. The fix is out, so Linux users should update.",
-     "source": "Wakefield Research",
-     "url": "https://wakefield.co/research/glibc-local-privilege-escalation",
-     "also": "Security Online",
-     "alsoUrl": "https://securityonline.info/cve-2026-136270-glibc-privilege-escalation/"
-    },
-    {
-     "tag": "Security",
-     "title": "Hackers exploit HaloPSA a day after the flaw went public",
-     "summary": "HaloPSA is help desk software used by IT companies. Hosted customers are already patched, but anyone running it on their own servers needs to update and check for break-ins.",
-     "date": "2026-12-28",
-     "source": "SecurityWeek",
-     "url": "https://www.securityweek.com/halopsa-zero-day-halo2shell-exploited-one-day-after-disclosure/",
-     "also": "BleepingComputer",
-     "alsoUrl": "https://www.bleepingcomputer.com/news/security/halopsa-urges-self-hosted-users-to-go-offline-amid-zero-day-attacks/"
-    },
-    {
      "tag": "Policy",
-     "title": "China's lawmakers take up a national AI law",
-     "summary": "A draft AI law is on the agenda for the legislature's December 28 to 31 session. What it would require hasn't been reported yet.",
+     "title": "China's lawmakers begin reviewing a national AI law",
+     "summary": "The draft has 81 articles and would sort AI oversight into tiers, with penalties for companies that neglect safety duties. This was a first reading, not a final vote, so nothing changes yet.",
      "date": "2026-12-28",
-     "source": "China Daily",
-     "url": "https://global.chinadaily.com.cn/a/202612/22/WS6b29d148e4b03ebf851a3ab0.html",
-     "also": "People's Daily",
-     "alsoUrl": "https://en.people.cn/n3/2026/1222/c90000-20531601.html"
+     "source": "Xinhua",
+     "url": "https://english.news.cn/20261228/8da61002ce054943b336062eeeba8564/c.html",
+     "also": "South China Morning Post",
+     "alsoUrl": "https://www.scmp.com/news/china/politics/article/3379549/chinas-top-legislature-begins-reviewing-first-comprehensive-ai-law"
+    },
+    {
+     "tag": "Science",
+     "title": "NASA moves its Artemis III moon rocket to the pad for a fueling test",
+     "summary": "The partly assembled rocket reached its Florida launch pad on December 28. A fueling test planned for January 6 will check for the hydrogen leaks that troubled earlier Artemis rockets. NASA is aiming to launch the mission in 2027.",
+     "date": "2026-12-28",
+     "source": "NASA",
+     "url": "https://www.nasa.gov/blogs/missions/2026/12/28/artemis-iii-sls-short-stack-arrives-at-pad-for-tanking-test/",
+     "also": "Space.com",
+     "alsoUrl": "https://www.space.com/space-exploration/artemis/nasa-is-rolling-out-short-stack-artemis-iii-sls-rocket-to-launch-pad-today-watch-it-live"
     }
    ]
   }
