@@ -1,6 +1,69 @@
 {
- "updated": "2026-12-30T03:20:43Z",
+ "updated": "2026-12-30T12:22:08Z",
  "days": [
+  {
+   "date": "2026-12-30",
+   "stories": [
+    {
+     "tag": "Security",
+     "title": "Wyoming declares an emergency over cyberattacks and calls in the Guard",
+     "summary": "Governor Mark Gordon says personal information of state workers and residents was taken in a string of December attacks. It is the fourth state to declare a cyber emergency this month. Those affected will be contacted directly, so be wary of surprise calls or emails.",
+     "date": "2026-12-28",
+     "source": "ABC News",
+     "url": "https://abcnews.com/Politics/wyoming-governor-declares-state-emergency-deploys-national-guard/story?id=139237884",
+     "also": "Wyoming Public Media",
+     "alsoUrl": "https://www.wyomingpublicmedia.org/politics-government/2026-12-28/gordon-declares-state-of-emergency-over-cyberattacks"
+    },
+    {
+     "tag": "Security",
+     "title": "Oscar Health breaches affect about 8.1 million people",
+     "summary": "The health insurer reported three separate break-ins. Stolen details vary by person and can include Social Security numbers. The total comes from a Texas state filing. Members should watch for a letter offering free identity monitoring.",
+     "source": "Oscar Health",
+     "url": "https://www.hioscar.com/datasecuritynotice",
+     "also": "SecurityWeek",
+     "alsoUrl": "https://www.securityweek.com/oscar-health-data-breach-impacts-8-1-million-people/"
+    },
+    {
+     "tag": "Security",
+     "title": "Coinbase says Christmas Day thief took $87.5 million",
+     "summary": "An attacker used fake deposits on the Solana crypto network to trick Coinbase into paying out real money. The exchange says the loss was its own cash, customer funds were not touched, and the bug is fixed. Customers do not need to do anything.",
+     "date": "2026-12-29",
+     "source": "BleepingComputer",
+     "url": "https://www.bleepingcomputer.com/news/security/coinbase-says-december-crypto-theft-didnt-affect-customers/",
+     "also": "Yahoo Finance",
+     "alsoUrl": "https://finance.yahoo.com/markets/crypto/articles/coinbase-says-fake-solana-deposits-112054727.html"
+    },
+    {
+     "tag": "Policy",
+     "title": "California's social media warnings for teens start January 1",
+     "summary": "Social apps must show users under 18 a mental health warning each day, and again after three hours of use. Another new law makes big companies tell customers when they are talking to a chatbot. A tech trade group is suing over the warning labels.",
+     "source": "ABC7 Los Angeles",
+     "url": "https://abc7.com/post/new-california-laws-take-aim-social-media-addiction-ai-use-ticket-sales-workers-bathroom/20133671/",
+     "also": "KCRA",
+     "alsoUrl": "https://www.kcra.com/article/new-california-laws-2027-january-1/74654913"
+    },
+    {
+     "tag": "Policy",
+     "title": "Pentagon takes Chinese chipmaker CXMT off its military list",
+     "summary": "CXMT makes memory chips, the parts that hold data in phones and computers. The change follows a court ruling won by another Chinese company on the list. It does not clear CXMT, which can be added again, and other US limits still apply.",
+     "date": "2026-12-28",
+     "source": "U.S. News",
+     "url": "https://money.usnews.com/investing/news/articles/2026-12-28/us-removes-cxmt-from-pentagons-list-of-chinese-military-companies-notice-shows",
+     "also": "The Next Web",
+     "alsoUrl": "https://thenextweb.com/news/us-removes-cxmt-pentagon-chinese-military-list"
+    },
+    {
+     "tag": "Gadgets",
+     "title": "LG shows a 17-inch gaming-class laptop that weighs about 3.5 pounds",
+     "summary": "The new gram Pro has Nvidia RTX 5060 graphics, and LG calls it the lightest 17-inch laptop of its kind. It will be on display at the CES tech show in Las Vegas in early January. LG has not given a price or sale date.",
+     "date": "2026-12-29",
+     "source": "LG",
+     "url": "https://www.lg.com/global/newsroom/news/media-entertainment-solution/lg-electronics-to-unveil-lg-gram-pro-lineup-led-by-worlds-lightest-17-inch-aerominum-laptop-at-ces-2027/",
+     "also": "Notebookcheck",
+     "alsoUrl": "https://www.notebookcheck.net/New-17-inch-LG-gram-Pro-weighs-just-1-57-kg-with-an-RTX-5060-and-a-90-Wh-battery.1490885.0.html"
+    }
+   ]
+  },
   {
    "date": "2026-12-29",
    "stories": [
