@@ -375,30 +375,6 @@ function eventPanel(cat, max, emptyHtml, skip = () => false) {
   return html;
 }
 
-// Fortnite Sprites: next Mastery Monday, drops out recently (collapsed) and upcoming drops with details.
-function spritesSection() {
-  const t = Date.now(), today = dayKey(new Date());
-  const fn = S.events.filter(e => e.cat === 'fortnite' && !e.marker);
-  const drops = fn.filter(e => e.kind === 'sprites');
-  const isPast = e => isAllDay(e) ? dayKey(e.start) < today : e.start <= t;
-  const recent = drops.filter(e => isPast(e) && e.start > t - 21 * 864e5).slice(-2).reverse();
-  const next = drops.filter(e => !isPast(e)).slice(0, 3);
-  const mm = fn.find(e => e.kind === 'sprite-bonus' && dayKey(e.start) >= today);
-  const tag = { new: 'New', returning: 'Returning' };
-  const thumb = n => { const f = spImgFile(SP_IMG[n]?.Standard?.file); return f ? `<img class="spr-img" src="${esc(f)}" alt="" loading="lazy" width="40" height="40">` : ''; };
-  const list = e => e.sprites?.length ? `<ul class="spr">${e.sprites.map(s =>
-    `<li>${thumb(s.name)}<b>${esc(s.name)}</b>${s.rarity ? ` <span class="rar r-${esc(s.rarity.toLowerCase())}">${esc(s.rarity)}</span>` : ''}${s.status ? ` <span class="st st-${esc(s.status)}">${esc(tag[s.status] || s.status)}</span>` : ''}${s.ability ? `<small>${esc(s.ability)}</small>` : ''}</li>`).join('')}</ul>` : '';
-  const head = e => `${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a>` : `<b>${esc(e.title)}</b>`}`;
-  const whenTxt = e => (e.approx ? '≈ ' : '') + fmtDay(e.start) + (isAllDay(e) ? '' : ', ' + fmtTime(e.start));
-  let html = `<p class="sub sp-link-row">Sprites <a href="#sprites">Open tracker</a></p>`;
-  if (mm) html += `<p class="mm">${dayKey(mm.start) === today ? '<b>Mastery Monday today</b>' : `Next Mastery Monday: <b>${esc(fmtDay(mm.start))}, ${esc(fmtTime(mm.start))}</b>`} · 2x Sprite XP and Dust</p>`;
-  html += next.map(e => `<div class="drop"><p class="drop-h">${head(e)}<time>${esc(whenTxt(e))}</time></p>${e.sub ? `<p class="empty">${esc(e.sub)}</p>` : ''}${list(e)}</div>`).join('');
-  if (!next.length) html += '<p class="empty">No new Sprite drops announced yet.</p>';
-  const strip = e => (e.sprites || []).map(s => thumb(s.name)).join('');
-  html += recent.map(e => `<details class="drop"><summary><span>Out now: ${esc(e.title)} <span class="empty">· ${esc(fmtDay(e.start))}</span></span>${strip(e) ? `<span class="spr-strip" aria-hidden="true">${strip(e)}</span>` : ''}</summary>${list(e)}</details>`).join('');
-  return html;
-}
-
 function renderPanels() {
   const card = (id, fn) => { try { fn(); } catch (err) { console.error(`Card ${id} failed:`, err); const el = $('#' + id); if (el) el.innerHTML = '<p class="err">This card hit an error. The rest of the page is fine.</p>'; } };
   document.querySelectorAll('.panel').forEach(p => { p.style.setProperty('--c', color(p.dataset.cat)); p.classList.toggle('hidden', !isOn(p.dataset.cat) || (p.dataset.cat === 'cfb' && !HB.collegeOn(feed('cfb'), Date.now()))); });
@@ -434,8 +410,7 @@ function renderPanels() {
 
   // Fortnite + Pokémon GO: live now, going on now, coming up
   card('p-fortnite', () => { const fnNews = newsOf('fortnite');
-  $('#p-fortnite').innerHTML = eventPanel('fortnite', 4, '<p class="empty">Nothing on the schedule. Add events in config.js or with "Add my own event".</p>', e => e.kind === 'sprites' || e.kind === 'sprite-bonus')
-    + spritesSection()
+  $('#p-fortnite').innerHTML = eventPanel('fortnite', 4, '<p class="empty">Nothing on the schedule. Add events in config.js or with "Add my own event".</p>')
     + (fnNews.length ? `<p class="sub">In-game news</p>` + fnNews.slice(0, 3).map(m => `<div class="motd${m.image ? '' : ' noimg'}">${m.image ? `<img src="${esc(safeUrl(m.image))}" alt="" loading="lazy">` : ''}<div><b>${esc(m.title)}</b><p>${esc(m.body)}</p></div></div>`).join('') : ''); });
   card('p-pogo', () => { $('#p-pogo').innerHTML = !have('pogo') ? (S.errors.pogo ? errBox('pogo') : loading) : errBox('pogo') + eventPanel('pogo', 6, '<p class="empty">No events announced yet.</p>'); });
 
@@ -523,252 +498,14 @@ function render() {
   if (window.HB_APP) window.HB_APP.onRender.forEach(fn => { try { fn(); } catch (err) { console.error('Extra render step failed:', err); } });
 }
 
-/* ---------- Sprites tab ---------- */
-// Built only from kind: 'sprites' entries and spriteVariants in config.js (Epic-confirmed). Progress is saved on this device:
-// { [sprite]: { forms: { Standard: 1, Infinite: 1, ... }, m: 1 } }
-const SP_KEY = 'hb:sprites';
-const VARIANTS = C.spriteVariants || [];
-const spNorm = raw => {
-  const out = {};
-  Object.entries(raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}).forEach(([k, v]) => {
-    if (typeof k !== 'string' || k.length > 60 || !v || typeof v !== 'object') return;
-    const forms = {};
-    if (v.forms && typeof v.forms === 'object') Object.keys(v.forms).forEach(f => { if (v.forms[f] && f.length < 30) forms[f] = 1; });
-    if (v.f && !Object.keys(forms).length) forms.Standard = 1; // progress saved before forms existed
-    if (v.m && !Object.keys(forms).length) forms.Standard = 1;
-    if (Object.keys(forms).length || v.m) out[k] = { forms, m: v.m ? 1 : 0 };
-  });
-  return out;
-};
-let spProgress = spNorm(load(SP_KEY, {}));
-let spFilter = 'all';
-const spState = name => spProgress[name] || { forms: {}, m: 0 };
-const variantOut = v => !v.since || v.since <= dayKey(new Date());
-
-function spriteCatalog() {
-  const today = dayKey(new Date()), byName = new Map();
-  validEvents.filter(e => e.kind === 'sprites' && Array.isArray(e.sprites)).forEach(e => {
-    const start = parseIn(e.date, e.zone);
-    e.sprites.forEach(s => {
-      if (s.variant) return; // older entries that described a variant type as a Sprite
-      const prev = byName.get(s.name);
-      if (prev) { if (s.status === 'returning' && start > prev.released) prev.returns.push(start); return; }
-      const forms = ['Standard', ...(s.variants || []).filter(n => VARIANTS.some(v => v.name === n && variantOut(v) && !v.bonus))];
-      byName.set(s.name, { ...s, forms, released: start, out: dayKey(start) <= today, url: e.url, returns: [] });
-    });
-  });
-  return [...byName.values()].sort((a, b) => a.released - b.released || a.name.localeCompare(b.name));
-}
-
-// ---- Original Sprite illustrations (not Epic's art): a creature colored and badged by its ability ----
-const GLYPHS = {
-  drop: 'M12 3s6 6.8 6 11a6 6 0 0 1-12 0c0-4.2 6-11 6-11z',
-  shield: 'M12 3l7 3v5.5c0 4.3-2.9 7.9-7 9.5-4.1-1.6-7-5.2-7-9.5V6z',
-  heal: 'M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z',
-  bolt: 'M13.5 2 5 13.5h6L10 22l9-12h-6.2z',
-  cloak: 'M12 3a7 7 0 0 0-7 7v11l2.3-1.8L9.7 21 12 19.2 14.3 21l2.4-1.8L19 21V10a7 7 0 0 0-7-7zm-2.5 6.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm5 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z',
-  eye: 'M12 5C6.5 5 2.7 9.3 1.5 12c1.2 2.7 5 7 10.5 7s9.3-4.3 10.5-7C21.3 9.3 17.5 5 12 5zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z',
-  clock: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5v5.4l4 2.4-1 1.7-5-3V7z',
-  star: 'M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z',
-  wheel: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 6a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-1-4.9v3.1a5 5 0 0 0-3.1 1.8L5.2 6.4A8 8 0 0 1 11 3.1zm2 0a8 8 0 0 1 5.8 3.3l-2.7 1.6A5 5 0 0 0 13 6.2z',
-  food: 'M15.5 3a4.5 4.5 0 0 0-4.4 5.5L4.6 15a2.1 2.1 0 1 0 1.5 3.5 2.1 2.1 0 1 0 3.4 1.5l6.5-6.5A4.5 4.5 0 1 0 15.5 3z',
-  up: 'M12 3l8 8.5h-5V21H9v-9.5H4z',
-  snow: 'M11 2h2v4.3l3-1.7 1 1.7-4 2.3v2.3l2-1.1 1 1.7-2 1.2 2 1.1-1 1.8-2-1.2v2.3l4 2.3-1 1.7-3-1.7V22h-2v-4.3l-3 1.7-1-1.7 4-2.3v-2.3l-2 1.2-1-1.8 2-1.1-2-1.2 1-1.7 2 1.1V8.5L7 6.3l1-1.7 3 1.7z',
-  heart: 'M12 21s-8-5.2-8-11.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 15.8 12 21 12 21z',
-  target: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm0 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
-  foot: 'M8.5 3C10 3 11 4.8 11 7s-.8 4-2.5 4S6 9.2 6 7s1-4 2.5-4zm7 6c1.5 0 2.5 1.8 2.5 4s-.8 4-2.5 4S13 15.2 13 13s1-4 2.5-4zM8 13c1.4 0 2 1.3 2 2.5S9.4 18 8 18s-2-1.3-2-2.5S6.6 13 8 13zm7.5 6c1.1 0 1.5 1 1.5 1.5s-.4 1.5-1.5 1.5-1.5-.7-1.5-1.5.4-1.5 1.5-1.5z',
-  ammo: 'M9 2c1.7 1.6 2.5 3.6 2.5 6v12h-5V8c0-2.4.8-4.4 2.5-6zm7 4c1.3 1.3 2 3 2 5v9h-4v-9c0-2 .7-3.7 2-5z',
-  squad: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm7.2 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3.6 3.1-6 7-6s7 2.4 7 6zm14.6 0c0-2.3-.9-4.2-2.4-5.5.6-.2 1.3-.3 2-.3 3.3 0 5.8 2.2 5.8 5.8z',
-  pepper: 'M14 3c.6 1.4 2 2 3 2v2c-1 0-2 .5-2.4 1.5 2.4 1.4 3.4 4.4 2.4 7.5-1.3 4-6.2 6.7-11 5 3.5-1.6 4.5-5 4.7-8.3.2-2.6 1.7-4 3.3-4.3-.2-1-.4-2.3 0-5.4z',
-};
-// Order matters: the first match wins, so specific abilities come before general words like "heal".
-const KEYS = [
-  [/water/i, 'drop', 200], [/pepper|spicy/i, 'pepper', 8], [/slid/i, 'snow', 190], [/vehicle|fuel/i, 'wheel', 28], [/food/i, 'food', 22],
-  [/squadmate/i, 'squad', 170], [/shield|bubble/i, 'shield', 222], [/revive|get back up/i, 'heart', 340],
-  [/heal/i, 'heal', 150], [/cloak/i, 'cloak', 268], [/vehicle|fuel/i, 'wheel', 28], [/footstep|reveal|mark/i, 'eye', 300], [/cooldown|recharge/i, 'clock', 205],
-  [/food/i, 'food', 22], [/ammo/i, 'ammo', 40], [/shock/i, 'bolt', 52], [/sprint|jump|faster/i, 'bolt', 48], [/upgrade/i, 'up', 280],
-  [/xp|sprite dust/i, 'star', 45], [/infinite/i, 'star', 190],
-];
-const hashOf = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-function spriteLook(s) {
-  const k = KEYS.find(([re]) => re.test(`${s.name} ${s.ability || ''}`));
-  const h = hashOf(s.name);
-  return { glyph: k ? k[1] : 'star', hue: k ? (k[2] + (h % 70) - 35 + 360) % 360 : h % 360, seed: h };
-}
-function spriteArt(s, halo) {
-  const { glyph, hue, seed } = spriteLook(s);
-  const top = ['', '<path d="M50 14 Q48 2 56 0" class="sa-line"/><circle cx="56" cy="1.5" r="3.5" class="sa-tip"/>',
-    '<path d="M28 26 L22 8 L40 20 Z" class="sa-body"/><path d="M72 26 L78 8 L60 20 Z" class="sa-body"/>',
-    '<path d="M36 18 Q30 4 42 8" class="sa-line"/><path d="M64 18 Q70 4 58 8" class="sa-line"/>'][seed % 4];
-  const eyeY = 48 + (seed % 3), look = (seed >> 3) % 3 - 1;
-  return `<svg class="sa" viewBox="-8 -6 116 112" role="img" aria-label="Illustration of ${esc(s.name)}">
-    ${halo ? '<circle cx="50" cy="54" r="50" class="sa-halo"/>' : ''}
-    <g class="sa-spark"><path d="M8 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M90 74l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z"/></g>
-    ${top}
-    <path class="sa-body" d="M50 14C77 14 90 34 90 57c0 23-17 36-40 36S10 80 10 57c0-23 13-43 40-43z"/>
-    <path class="sa-shine" d="M30 30c6-7 14-9 20-9-8 4-13 9-15 15z"/>
-    <ellipse cx="37" cy="${eyeY}" rx="8.5" ry="10" fill="#fff"/><ellipse cx="63" cy="${eyeY}" rx="8.5" ry="10" fill="#fff"/>
-    <circle cx="${38 + look * 2}" cy="${eyeY + 1}" r="4.6" fill="#13294B"/><circle cx="${64 + look * 2}" cy="${eyeY + 1}" r="4.6" fill="#13294B"/>
-    <circle cx="${39.5 + look * 2}" cy="${eyeY - 1}" r="1.6" fill="#fff"/><circle cx="${65.5 + look * 2}" cy="${eyeY - 1}" r="1.6" fill="#fff"/>
-    <ellipse cx="27" cy="${eyeY + 13}" rx="5" ry="3" class="sa-blush"/><ellipse cx="73" cy="${eyeY + 13}" rx="5" ry="3" class="sa-blush"/>
-    <circle cx="50" cy="77" r="12.5" fill="#fff"/><g transform="translate(40.4 67.4) scale(.8)"><path d="${GLYPHS[glyph]}" class="sa-glyph"/></g>
-  </svg>`;
-}
-const FORM_ICON = {
-  Standard: '<circle cx="12" cy="12" r="5"/>',
-  Infinite: '<path d="M7 8.5c-2 0-3.5 1.6-3.5 3.5S5 15.5 7 15.5c3 0 5-7 10-7 2 0 3.5 1.6 3.5 3.5S19 15.5 17 15.5c-5 0-7-7-10-7z" fill="none" stroke="currentColor" stroke-width="2.2"/>',
-  Unvaulted: '<path d="M7 11V8a5 5 0 0 1 9.6-2" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="5" y="11" width="14" height="10" rx="2"/>',
-  Frozen: '<path d="M11 2h2v20h-2zM2 11h20v2H2z"/>',
-};
-const formIcon = f => `<svg viewBox="0 0 24 24" aria-hidden="true" class="fi">${FORM_ICON[f] || FORM_ICON.Standard}</svg>`;
-
-const fmtShort = d => d.toLocaleDateString([], { month: 'short', day: 'numeric' });
-// Official Sprite art saved in assets/sprites/ (listed in its manifest). Sprites without it keep their illustration.
-let SP_IMG = {};
-Promise.all(['assets/sprites/manifest.json', 'assets/sprites/variants.json'].map(u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)))
-  .then(([wiki, curated]) => {
-    // Standard art from the wiki manifest, every other variant from the hand-checked list.
-    Object.entries((wiki && wiki.sprites) || {}).forEach(([n, e]) => { if (e && e.forms && e.forms.Standard) (SP_IMG[n] ||= {}).Standard = e.forms.Standard; });
-    Object.entries((curated && curated.sprites) || {}).forEach(([n, forms]) => Object.assign(SP_IMG[n] ||= {}, forms));
-    if (location.hash === '#sprites') renderSprites(); else { try { renderPanels(); layoutPanels(); layoutPanels(); } catch {} }
-    if (window.HB_APP) window.HB_APP.onRender.forEach(fn => { try { fn(); } catch {} });
-  });
-const spImgFile = f => /^[a-z0-9-]+\.(png|jpe?g|webp)$/.test(f || '') ? 'assets/sprites/' + f : '';
-
-function spCard(s) {
-  const st = spState(s.name), have = s.forms.filter(f => st.forms[f]).length, any = have > 0, all = have === s.forms.length;
-  const cls = ['sc', any ? 'is-have' : '', all ? 'is-complete' : '', st.m ? 'is-mastered' : '', s.out ? '' : 'is-soon'].filter(Boolean).join(' ');
-  const halo = s.forms.includes('Infinite') && st.forms.Infinite;
-  const status = st.m ? 'Mastered' : all ? 'All forms' : any ? `${have} of ${s.forms.length} forms` : s.out ? 'Not found yet' : `Arrives ${fmtDay(s.released)}`;
-  return `<article class="${cls}" style="--sh:${spriteLook(s).hue}">
-    <div class="sc-art">
-      <span class="sc-tag ${s.status === 'returning' ? 'is-ret' : ''}">${s.status === 'returning' ? 'Returning' : 'New'}</span>
-      ${st.m ? '<span class="sc-crown" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></span>' : ''}
-      ${(() => {
-        const pv = spPreview[s.name], src = spImgFile(SP_IMG[s.name]?.[pv]?.file) || spImgFile(SP_IMG[s.name]?.Standard?.file);
-        return src ? `<div class="sc-photo${halo ? ' has-halo' : ''}"><img src="${esc(src)}" alt="${esc(s.name)} Sprite" loading="lazy" width="512" height="512"></div>` : spriteArt(s, halo);
-      })()}
-    </div>
-    <div class="sc-body">
-      <div class="sc-head"><h3>${esc(s.name)}</h3><span class="sc-status">${esc(status)}</span></div>
-      ${s.ability ? `<p class="sc-ab" title="${esc(s.ability)}">${esc(s.ability)}</p>` : ''}
-      ${s.out ? `<p class="sc-vlabel">Variants <span>${have}/${s.forms.length}</span></p><div class="sc-vars" role="group" aria-label="Variants of ${esc(s.name)} you have">${s.forms.map(f => {
-        const src = spImgFile(SP_IMG[s.name]?.[f]?.file);
-        return `<button type="button" class="vbtn f-${esc(f.toLowerCase().replace(/[^a-z]+/g, '-'))}" data-sp="${esc(s.name)}" data-form="${esc(f)}" aria-pressed="${!!st.forms[f]}" aria-label="${esc(f)} ${esc(s.name)}" title="${esc(f)}">`
-          + (src ? `<img src="${esc(src)}" alt="" loading="lazy" width="96" height="96">` : `<span class="vbtn-ic">${formIcon(f)}</span>`)
-          + `<span class="vbtn-n">${esc(f)}</span>${st.forms[f] ? '<span class="vbtn-ok" aria-hidden="true">✓</span>' : ''}</button>`;
-      }).join('')}</div>
-      <button type="button" class="sc-master" data-sp="${esc(s.name)}" data-k="m" aria-pressed="${!!st.m}" aria-label="Mastered ${esc(s.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${GLYPHS.star}"/></svg>Mastered</button>` : ''}
-      <p class="sc-meta">${s.out ? 'Since ' + esc(fmtShort(s.released)) : 'Arrives ' + esc(fmtShort(s.released))}${s.returns.length ? ' · returned ' + esc(s.returns.map(fmtDay).join(', ')) : ''}${s.url ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">Epic notes</a>` : ''}</p>
-    </div>
-  </article>`;
-}
-
-let spQuery = '';
-const spPreview = {}; // Sprite name -> variant shown in the big picture (last tapped)
-function renderSprites() {
-  const all = spriteCatalog(), today = dayKey(new Date());
-  const out = all.filter(s => s.out), soon = all.filter(s => !s.out);
-  const st = s => spState(s.name);
-  const totalForms = out.reduce((n, s) => n + s.forms.length, 0);
-  const found = out.filter(s => s.forms.some(f => st(s).forms[f])).length;
-  const forms = out.reduce((n, s) => n + s.forms.filter(f => st(s).forms[f]).length, 0);
-  const mastered = out.filter(s => st(s).m).length;
-  const pct = totalForms ? Math.round(forms / totalForms * 100) : 0;
-  const C2 = 2 * Math.PI * 52;
-  $('#spRing').innerHTML = `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="rg-bg"/><circle cx="60" cy="60" r="52" class="rg-fg" stroke-dasharray="${C2.toFixed(1)}" stroke-dashoffset="${(C2 * (1 - pct / 100)).toFixed(1)}" transform="rotate(-90 60 60)"/></svg><div class="rg-txt"><b>${pct}%</b><span>collected</span></div>`;
-  $('#spStats').innerHTML = [['Sprites', found, out.length], ['Forms', forms, totalForms], ['Mastered', mastered, out.length]].map(([l, n, d]) =>
-    `<div class="sp-stat"><b>${n}<small>/${d}</small></b><span>${l}</span></div>`).join('');
-
-  const mm = curated().filter(e => e.kind === 'sprite-bonus' && dayKey(e.start) >= today).sort((a, b) => a.start - b.start)[0];
-  const nextVar = VARIANTS.filter(v => !variantOut(v)).sort((a, b) => a.since.localeCompare(b.since))[0];
-  const nextUp = [soon[0] && { label: soon[0].name, d: soon[0].released }, nextVar && { label: `${nextVar.name} variant`, d: parseLocal(nextVar.since) }].filter(Boolean).sort((a, b) => a.d - b.d)[0];
-  $('#spNext').innerHTML = [
-    mm ? (dayKey(mm.start) === today ? '<span class="pill pill-live">Mastery Monday today</span> 2x Sprite XP and Dust' : `<span class="pill">Mastery Monday</span> ${esc(fmtDay(mm.start))}, ${esc(fmtTime(mm.start))}`) : '',
-    nextUp ? `<span class="pill">Next from Epic</span> ${esc(nextUp.label)}, ${esc(fmtDay(nextUp.d))}` : '',
-  ].filter(Boolean).map(x => `<span class="sp-next-i">${x}</span>`).join('');
-
-  const q = spQuery.trim().toLowerCase();
-  const keep = s => (!q || `${s.name} ${s.ability || ''}`.toLowerCase().includes(q)) && (spFilter === 'all'
-    || (spFilter === 'todo' && !s.forms.some(f => st(s).forms[f]))
-    || (spFilter === 'forms' && s.forms.some(f => st(s).forms[f]) && s.forms.some(f => !st(s).forms[f]))
-    || (spFilter === 'mastered' && st(s).m));
-  const group = (title, list, note) => {
-    const shown = list.filter(keep); if (!shown.length) return '';
-    const f = list.reduce((n, s) => n + s.forms.filter(x => st(s).forms[x]).length, 0), t = list.reduce((n, s) => n + s.forms.length, 0);
-    return `<section class="sp-group"><div class="sp-gh"><h2>${title}</h2><span>${f}/${t} forms</span><div class="sp-gbar"><i style="width:${t ? f / t * 100 : 0}%"></i></div></div>${note ? `<p class="hint">${note}</p>` : ''}<div class="sp-grid">${shown.map(spCard).join('')}</div></section>`;
-  };
-  const looks = VARIANTS.filter(v => v.look).map(v => v.name);
-  const guide = `<section class="sp-group"><div class="sp-gh"><h2>Variant types</h2></div><div class="sp-vgrid">${VARIANTS.filter(v => !v.look).map(v => `<div class="vt f-${esc(v.name.toLowerCase())}${variantOut(v) ? '' : ' is-soon'}">
-      ${(() => { const ex = { Infinite: 'nox-infinite.webp', Frozen: 'nox-frozen.webp', 'Out of Time': 'nox-out-of-time.webp' }[v.name]; return ex ? `<img class="vt-img" src="assets/sprites/${ex}" alt="${esc(v.name)} Nox" loading="lazy" width="64" height="64">` : `<span class="vt-ic">${formIcon(v.name)}</span>`; })()}<div><p class="vt-h"><b>${esc(v.name)}</b><span>${variantOut(v) ? 'Since ' + esc(fmtDay(parseLocal(v.since))) : 'Arrives ' + esc(fmtDay(parseLocal(v.since)))}</span></p>
-      <p>${esc(v.ability || '')}${v.bonus ? ' (a bonus on returning Sprites, not a separate variant to collect)' : ''}</p>${v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">Epic notes</a>` : ''}</div></div>`).join('')}
-      ${looks.length ? `<div class="vt f-looks wide"><div><p class="vt-h"><b>Collectible looks</b><span>Returning Sprites</span></p><p>They change how a Sprite looks, not what it does. Which Sprite has which look comes from the game files.</p>
-        <div class="vt-strip">${looks.map(l => { const f = (SP_IMG['Water']?.[l] || SP_IMG['Zero Point']?.[l])?.file; const who = SP_IMG['Water']?.[l] ? 'Water' : 'Zero Point'; return `<figure>${f ? `<img src="${esc(spImgFile(f))}" alt="${esc(l)} ${who}" loading="lazy" width="64" height="64">` : ''}<figcaption>${esc(l)}</figcaption></figure>`; }).join('')}</div></div></div>` : ''}</div>
-      <p class="hint">New Sprites come in Standard, Infinite and (from Dec 24) Frozen. Returning Sprites come back with their collectible looks.</p></section>`;
-  let html = group('New this season', out.filter(s => s.status !== 'returning'))
-    + group('Returning', out.filter(s => s.status === 'returning'), 'Back with their collectible looks from past seasons, as listed in the game files.')
-    + group('Coming soon', soon)
-    + (spFilter === 'all' && !q ? guide : '');
-  if (!html.replace(guide, '')) html = `<p class="sp-empty">${q ? `No Sprites match "${esc(spQuery)}".` : { todo: 'You\'ve found every Sprite out so far.', forms: 'No partly collected Sprites: each one is either complete or still to find.', mastered: 'Nothing mastered yet. Tap "Mark mastered" on a Sprite.' }[spFilter] || ''}</p>` + (spFilter === 'all' && !q ? guide : '');
-  $('#spBody').innerHTML = html;
-  $('#spFilter').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === spFilter)));
-  $('#spCode').value = 'JT1:' + btoa(unescape(encodeURIComponent(JSON.stringify(spProgress))));
-}
-$('#spSearch').addEventListener('input', e => { spQuery = e.target.value; renderSprites(); });
-// Hovering or focusing a variant shows it in the card's big picture; leaving shows the last tapped one again.
-const spShow = (btn, form) => {
-  const card = btn.closest('.sc'), img = card && card.querySelector('.sc-photo img'); if (!img) return;
-  const name = btn.dataset.sp, f = spImgFile(SP_IMG[name]?.[form]?.file) || spImgFile(SP_IMG[name]?.Standard?.file);
-  if (f && img.getAttribute('src') !== f) img.setAttribute('src', f);
-  img.alt = `${form && form !== 'Standard' ? form + ' ' : ''}${name} Sprite`;
-};
-$('#spBody').addEventListener('mouseover', e => { const b = e.target.closest('.vbtn'); if (b) spShow(b, b.dataset.form); });
-$('#spBody').addEventListener('focusin', e => { const b = e.target.closest('.vbtn'); if (b) spShow(b, b.dataset.form); });
-$('#spBody').addEventListener('mouseout', e => { const b = e.target.closest('.vbtn'); if (b && !b.contains(e.relatedTarget)) spShow(b, spPreview[b.dataset.sp] || 'Standard'); });
-
-$('#spBody').addEventListener('click', e => {
-  const b = e.target.closest('[data-sp]'); if (!b) return;
-  const name = b.dataset.sp, cur = spState(name), st = { forms: { ...cur.forms }, m: cur.m };
-  if (b.dataset.form) spPreview[name] = b.dataset.form;
-  if (b.dataset.form) {
-    if (st.forms[b.dataset.form]) delete st.forms[b.dataset.form]; else st.forms[b.dataset.form] = 1;
-    if (!Object.keys(st.forms).length) st.m = 0; // can't have mastered a Sprite you don't have
-  } else {
-    st.m = st.m ? 0 : 1;
-    if (st.m && !Object.keys(st.forms).length) st.forms.Standard = 1; // mastering means you have it
-  }
-  if (Object.keys(st.forms).length || st.m) spProgress[name] = st; else delete spProgress[name];
-  save(SP_KEY, spProgress); renderSprites();
-  const sel = b.dataset.form ? `[data-sp="${CSS.escape(name)}"][data-form="${CSS.escape(b.dataset.form)}"]` : `[data-sp="${CSS.escape(name)}"][data-k="m"]`;
-  const again = document.querySelector(sel); if (again) again.focus();
-});
-$('#spFilter').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; spFilter = b.dataset.f; renderSprites(); });
-$('#spCopy').addEventListener('click', async () => {
-  const code = $('#spCode').value;
-  try { await navigator.clipboard.writeText(code); $('#spMsg').textContent = 'Copied. Paste it on your other device.'; }
-  catch { $('#spCode').select(); $('#spMsg').textContent = 'Select the code above and copy it.'; }
-});
-$('#spImport').addEventListener('submit', e => {
-  e.preventDefault();
-  try {
-    const raw = $('#spPaste').value.trim();
-    if (!raw.startsWith('JT1:')) throw new Error();
-    const clean = spNorm(JSON.parse(decodeURIComponent(escape(atob(raw.slice(4))))));
-    spProgress = clean; save(SP_KEY, spProgress); $('#spPaste').value = '';
-    renderSprites(); $('#spMsg').textContent = `Loaded progress for ${Object.keys(clean).length} Sprites.`;
-  } catch { $('#spMsg').textContent = "That code didn't work. Copy the whole code, starting with JT1:"; }
-});
-
-// Views: #sprites shows the Sprite tracker, #tech the daily tech news, anything else the dashboard.
+// Views: #tech shows the daily tech news, anything else the dashboard.
 function route() {
-  const view = { '#sprites': 'sprites', '#tech': 'tech' }[location.hash] || 'home';
+  const view = location.hash === '#tech' ? 'tech' : 'home';
   $('#view-home').hidden = view !== 'home';
-  $('#view-sprites').hidden = view !== 'sprites';
   $('#view-tech').hidden = view !== 'tech';
   document.querySelectorAll('.tabs a').forEach(a => { if (a.dataset.view === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  document.title = { sprites: "Sprites · Javy's Tings", tech: "Tech · Javy's Tings" }[view] || "Javy's Tings";
-  if (view === 'sprites') { try { renderSprites(); } catch (err) { console.error('Sprites tab failed:', err); } }
-  else if (view === 'home') { try { layoutPanels(); layoutPanels(); } catch {} } // re-measure cards that were hidden
+  document.title = view === 'tech' ? "Tech · Javy's Tings" : "Javy's Tings";
+  if (view === 'home') { try { layoutPanels(); layoutPanels(); } catch {} } // re-measure cards that were hidden
 }
 window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
 
@@ -839,7 +576,7 @@ window.HB_APP = { S, $, esc, load, save, fmtTime, fmtDay, dayKey, visible, favOf
 try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone; $('#tz').textContent = tzName('long') || z.replace(/_/g, ' '); } catch {}
 rebuild(); render();
 route();
-loadAll();  // route() runs before loadAll so a #sprites link opens straight on the tracker
+loadAll();  // route() runs before loadAll so a #tech link opens straight on the tech news
 let lastW = 0;
 const panelsRO = new ResizeObserver(() => { const w = $('.panels').clientWidth; if (w !== lastW) { lastW = w; layoutPanels(); } });
 panelsRO.observe($('.panels'));

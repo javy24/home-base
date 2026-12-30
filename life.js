@@ -252,7 +252,7 @@ function confetti() {
 }
 let partied = load('hb:partied', null);
 function celebrate() {
-  if (['#sprites', '#tech'].includes(location.hash)) return; // wait until Home is showing
+  if (location.hash === '#tech') return; // wait until Home is showing
   const wins = A.visible().filter(e => A.favOf(e) && e.state === 'post' && Date.now() - e.start < 36 * 36e5 && A.resultLine(e).wl === 'W');
   const fresh = wins.filter(e => !(partied || []).includes(e.id)); if (!fresh.length) return;
   partied = [...(partied || []), ...fresh.map(e => e.id)].slice(-40); save('hb:partied', partied);
@@ -295,14 +295,14 @@ setAnim();
 // The sky runs up behind the header; once you scroll, the header becomes frosted glass.
 const root = document.documentElement, bar = $('.bar');
 new ResizeObserver(() => root.style.setProperty('--barh', bar.offsetHeight + 'px')).observe(bar);
-const topBar = () => bar.classList.toggle('clear', !['#sprites', '#tech'].includes(location.hash) && scrollY < 12);
+const topBar = () => bar.classList.toggle('clear', location.hash !== '#tech' && scrollY < 12);
 root.classList.add('sky-on'); topBar();
 addEventListener('scroll', topBar, { passive: true }); addEventListener('hashchange', () => { topBar(); guard('Celebration', celebrate); });
 
 function refresh() {
   guard('Celebration', celebrate);
   // A live score in the browser tab while your team plays.
-  guard('Title', () => { if (['#sprites', '#tech'].includes(location.hash)) return; const g = A.visible().find(e => A.favOf(e) && e.state === 'in' && e.score); document.title = g ? `${g.score} · Javy's Tings` : "Javy's Tings"; });
+  guard('Title', () => { if (location.hash === '#tech') return; const g = A.visible().find(e => A.favOf(e) && e.state === 'in' && e.score); document.title = g ? `${g.score} · Javy's Tings` : "Javy's Tings"; });
 }
 A.sunAt = sunAt;
 A.onRender.push(refresh);

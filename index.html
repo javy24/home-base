@@ -22,7 +22,6 @@
     <a class="logo" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="7" width="18" height="18" rx="3" transform="rotate(45 16 16)"/></svg>Javy's Tings</a>
     <nav class="tabs" aria-label="Views">
       <a href="#" data-view="home">Home</a>
-      <a href="#sprites" data-view="sprites">Sprites</a>
       <a href="#tech" data-view="tech">Tech</a>
     </nav>
     <div class="recs" id="recs" aria-label="Team records"></div>
@@ -126,48 +125,14 @@
 </main>
 </div>
 
-<main id="view-sprites" class="sp" hidden>
-  <section class="sp-hero">
-    <div class="wrap sp-hero-in">
-      <div class="sp-ring" id="spRing" aria-hidden="true"></div>
-      <div class="sp-hero-txt">
-        <p class="sp-season">Fortnite Infinite · Season 1</p>
-        <h1>Sprite tracker</h1>
-        <div class="sp-stats" id="spStats"></div>
-        <p class="sp-next" id="spNext"></p>
-      </div>
-    </div>
-  </section>
-  <div class="wrap sp-main">
-    <div class="sp-bar">
-      <div class="sp-filter" role="group" aria-label="Show Sprites" id="spFilter">
-        <button type="button" data-f="all" aria-pressed="true">All</button>
-        <button type="button" data-f="todo" aria-pressed="false">To find</button>
-        <button type="button" data-f="forms" aria-pressed="false">Missing forms</button>
-        <button type="button" data-f="mastered" aria-pressed="false">Mastered</button>
-      </div>
-      <label class="sp-search"><span class="sr">Search Sprites</span><input id="spSearch" type="search" placeholder="Search by name or ability" autocomplete="off"></label>
-    </div>
-    <div id="spBody"></div>
-    <details class="card sp-move">
-      <summary>Move your progress to another device</summary>
-      <p class="hint">Your checkmarks are saved on this device. To bring them to your phone or computer, copy this code there and paste it below.</p>
-      <div class="sp-move-row"><input id="spCode" readonly aria-label="Your progress code"><button type="button" id="spCopy">Copy code</button></div>
-      <form id="spImport" class="sp-move-row"><input id="spPaste" placeholder="Paste a progress code" aria-label="Paste a progress code" autocomplete="off"><button type="submit">Load</button></form>
-      <p class="hint" id="spMsg" role="status"></p>
-    </details>
-    <p class="sp-foot">Only Sprites and variants confirmed in Epic's official update notes. Sprite art is Epic's in-game art where available (via the Fortnite Wiki); Sprites without it yet show an original illustration. Portions of the materials used are trademarks and/or copyrighted works of Epic Games, Inc. All rights reserved by Epic. This material is not official and is not endorsed by Epic.</p>
-  </div>
-</main>
-
 <main id="view-tech" class="tk" hidden>
-  <section class="sp-hero tk-hero"><div class="wrap"><p class="sp-season" id="tkDate"></p><h1>Tech news</h1><p class="tk-sub">The stories that matter today, each one checked against the company or two news outlets.</p></div></section>
+  <section class="tk-hero"><div class="wrap"><p class="tk-date" id="tkDate"></p><h1>Tech news</h1><p class="tk-sub">The stories that matter today, each one checked against the company or two news outlets.</p></div></section>
   <div class="wrap tk-main"><div id="tkBody"></div></div>
 </main>
 
 <div class="cal-pop" id="calPop" aria-hidden="true"></div>
 <footer class="foot">
-  <div class="wrap">Data: MLB Stats API, ESPN, Leek Duck (via ScrapedDuck), Hacker News, fortnite-api.com, ipsw.me, National Weather Service. Sprite art belongs to Epic Games. Times shown in <span id="tz">your time zone</span>. <span id="updated"></span></div>
+  <div class="wrap">Data: MLB Stats API, ESPN, Leek Duck (via ScrapedDuck), Hacker News, fortnite-api.com, ipsw.me, National Weather Service. Times shown in <span id="tz">your time zone</span>. <span id="updated"></span></div>
 </footer>
 
 <dialog id="settings">

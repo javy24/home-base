@@ -89,6 +89,7 @@ async function open(browser, server, { viewport = { width: 1360, height: 900 }, 
     check(teams[0] === 'OKC' && teams[1] === 'OKC,OKST,BOS', 'header: Oklahoma State and Red Sox show only in season');
     check(await page.$$eval('[data-x]', x => x.length > 0 && x.every(c => c.textContent.trim().length > 20 && !/hit an error/.test(c.textContent))), 'extra cards: each one shows content or says why not');
     check(await page.$$eval('[data-x=west] tbody tr', x => x.length) === 15, 'extra cards: standings come from the saved copy when ESPN is unreachable');
+    check(await page.$$eval('[data-x=fort] .x-bar', x => x.length) === 1, 'extra cards: Fortnite season has its start and end dates');
     await page.mouse.move(400, 600); await page.waitForTimeout(150);
     check(await page.$$eval('.lit', x => x.length) === 0, 'mouse: no glow on cards');
     check(errors.length === 0, `alive layer: no script errors${errors.length ? ' (' + errors.join('; ') + ')' : ''}`);
@@ -121,22 +122,12 @@ async function open(browser, server, { viewport = { width: 1360, height: 900 }, 
     await ctx.close();
   }
 
-  // 4. Sprites tab: opens from its link, lists Epic's Sprites, and remembers Found / Mastered after a reload.
+  // 4. An old #sprites bookmark lands on Home, and nothing about Sprites is left.
   {
     const { page, errors, ctx } = await open(browser, server);
-    await page.goto(page.url().replace(/#.*$/, '') + '#sprites'); await page.waitForTimeout(500);
-    check(await page.$eval('#view-home', e => e.hidden) && !(await page.$eval('#view-sprites', e => e.hidden)), 'sprites tab: #sprites shows the tracker');
-    const cards = await page.$$eval('.sc [data-k="m"]', x => x.length);
-    check(cards > 0, `sprites tab: ${cards} Sprites to track`);
-    check(await page.$$eval('.sc [data-form]:not([data-form="Standard"])', x => x.length) > 0, 'sprites tab: variant forms (Infinite / Unvaulted) are trackable');
-    const first = await page.$eval('.sc [data-k="m"]', b => b.dataset.sp);
-    await page.click(`[data-sp="${first}"][data-k="m"]`);
-    const variant = await page.$eval(`[data-sp="${first}"][data-form]:not([data-form="Standard"])`, b => b.dataset.form).catch(() => null);
-    if (variant) await page.click(`[data-sp="${first}"][data-form="${variant}"]`);
-    await page.reload(); await page.waitForTimeout(500);
-    check(await page.$eval(`[data-sp="${first}"][data-form="Standard"]`, b => b.getAttribute('aria-pressed')) === 'true', 'sprites tab: Mastered also marks the Sprite as found and survives a reload');
-    if (variant) check(await page.$eval(`[data-sp="${first}"][data-form="${variant}"]`, b => b.getAttribute('aria-pressed')) === 'true', `sprites tab: ${variant} form check-off survives a reload`);
-    check(errors.length === 0, 'sprites tab: no script errors');
+    await page.goto(page.url().replace(/#.*$/, '') + '#sprites'); await page.waitForTimeout(400);
+    check(await page.isVisible('#view-home') && !/\bsprites?\b/i.test(await page.textContent('body')), 'sprites: gone, and old links open Home');
+    check(errors.length === 0, 'sprites: no script errors');
     await ctx.close();
   }
 

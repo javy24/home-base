@@ -143,7 +143,7 @@
     },
     async fortnite(ctx) {
       const d = await ctx.getJSON('https://fortnite-api.com/v2/news/br', 30);
-      return { events: [], news: (d.data?.motds || []).slice(0, 6).map(m => ({ title: m.title, body: m.body, image: safeUrl(m.tileImage || m.image) })) };
+      return { events: [], news: (d.data?.motds || []).filter(m => !/\bsprites?\b/i.test(`${m.title} ${m.body}`)).slice(0, 6).map(m => ({ title: m.title, body: m.body, image: safeUrl(m.tileImage || m.image) })) };
     },
     async tech(ctx) {
       const d = await ctx.getJSON('https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=14');
@@ -225,14 +225,6 @@
         const off = s => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', timeZoneName: 'shortOffset' }).formatToParts(new Date(s)).find(p => p.type === 'timeZoneName').value;
         if (off(e.date.slice(0, 10) + 'T12:00Z') !== off(e.until + 'T12:00Z')) errors.push('weekly repeat crosses a daylight saving change: write the local time without an offset and add zone: "America/New_York"');
       }
-    }
-    if (e.kind !== undefined && !['sprites', 'sprite-bonus'].includes(e.kind)) errors.push(`unknown kind "${e.kind}"`);
-    if (e.sprites !== undefined) {
-      if (!Array.isArray(e.sprites)) errors.push('sprites must be a list');
-      else e.sprites.forEach((s, i) => {
-        if (!s || typeof s.name !== 'string' || !s.name.trim()) errors.push(`sprite ${i + 1}: missing name`);
-        if (s && s.status !== undefined && !['new', 'returning'].includes(s.status)) errors.push(`sprite ${i + 1}: status must be "new" or "returning"`);
-      });
     }
     if (e.approx) warnings.push('marked approx: only confirmed events belong on the calendar');
     return { errors, warnings };

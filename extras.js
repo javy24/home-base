@@ -123,7 +123,7 @@ const CARDS = {
       return `<p class="sub">${esc(fmtDay(d))}</p>${top.length ? `<ul class="x-day">${top.map(e => `<li><i style="background:${A.color(e.cat)}"></i><span>${A.favOf(e) ? '★ ' : ''}${esc(e.title)}</span><small>${A.isAllDay(e) ? 'All day' : esc(fmtTime(e.start))}</small></li>`).join('')}</ul>` : '<p class="empty">Nothing yet.</p>'}${ev.length > 4 ? `<p class="x-foot">and ${ev.length - 4} more</p>` : ''}`; }).join('');
   },
   fort() {
-    const a = S.events.find(e => /^Season launch/.test(e.title)), b = S.events.find(e => /Season \d+ ends/.test(e.title)); if (!a || !b) return '<p class="empty">No season dates confirmed yet.</p>';
+    const fn = S.events.filter(e => e.cat === 'fortnite'), a = fn.filter(e => /Season \d+ begins/.test(e.title) && e.start <= Date.now()).pop(), b = a && fn.find(e => /Season \d+ ends/.test(e.title) && e.start > a.start); if (!a || !b) return '<p class="empty">No season dates confirmed yet.</p>';
     const pc = Math.round(100 * Math.min(1, Math.max(0, (Date.now() - a.start) / (b.start - a.start)))), left = daysTo(b.start), next = S.events.filter(e => e.cat === 'fortnite' && e.start > Date.now() && e !== b).sort((x, y) => x.start - y.start)[0];
     return `<p class="x-big">${left > 0 ? `${left} <small>days left</small>` : 'Season over'}</p><div class="x-bar" role="progressbar" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100" aria-label="Season progress"><i style="width:${pc}%"></i></div><p class="x-ends"><span>${esc(fmtDay(a.start))}</span><span>${pc}% done</span><span>${esc(fmtDay(b.start))}</span></p>${next ? `<p class="x-foot">Next: ${esc(next.title)}, ${esc(fmtDay(next.start))}</p>` : ''}`;
   },

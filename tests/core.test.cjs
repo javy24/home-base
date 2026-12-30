@@ -57,7 +57,6 @@ test('checkEvent catches the mistakes that used to break the page', () => {
   assert.match(errs({ cat: 'fortnite', title: 'X', date: '2026-13-45' }), /bad date/);
   assert.match(errs({ cat: 'fortnite', title: 'X', date: '2026-12-01', url: 'javascript:alert(1)' }), /url/);
   assert.match(errs({ cat: 'fortnite', title: 'X', date: '2026-12-07T09:00-05:00', repeat: 'weekly', until: '2027-04-01' }), /daylight saving/);
-  assert.match(errs({ cat: 'fortnite', title: 'X', date: '2026-12-01', kind: 'sprites', sprites: [{ name: 'Leaky', status: 'leak' }] }), /status/);
   assert.match(errs({ cat: 'fortnite', title: 'X', date: '2026-12-01', zone: 'Mars/Base' }), /zone/);
 });
 
