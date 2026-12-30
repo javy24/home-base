@@ -930,5 +930,60 @@
     ]
    }
   ]
+ },
+ "aleast": {
+  "t": 1798599825303,
+  "d": [
+   {
+    "id": "30",
+    "short": "Rays",
+    "abbr": "TB",
+    "rec": "98-64",
+    "gb": "-",
+    "streak": "L1",
+    "w": 98,
+    "l": 64
+   },
+   {
+    "id": "10",
+    "short": "Yankees",
+    "abbr": "NYY",
+    "rec": "93-68",
+    "gb": "4.5",
+    "streak": "W1",
+    "w": 93,
+    "l": 68
+   },
+   {
+    "id": "2",
+    "short": "Red Sox",
+    "abbr": "BOS",
+    "rec": "87-75",
+    "gb": "11",
+    "streak": "L1",
+    "w": 87,
+    "l": 75
+   },
+   {
+    "id": "1",
+    "short": "Orioles",
+    "abbr": "BAL",
+    "rec": "79-82",
+    "gb": "18.5",
+    "streak": "L1",
+    "w": 79,
+    "l": 82
+   },
+   {
+    "id": "14",
+    "short": "Blue Jays",
+    "abbr": "TOR",
+    "rec": "79-83",
+    "gb": "19",
+    "streak": "W1",
+    "w": 79,
+    "l": 83
+   }
+  ]
  }
 }

@@ -248,6 +248,8 @@
     if (cat === 'mlb') return next - now < 2 * DAY || (next - now < 7 * DAY && now - last < 7 * DAY);
     return next - now < 10 * DAY || (next - now < 45 * DAY && now - last < 45 * DAY);
   }
+  // College football as a whole: from 10 days before the first game until a week after the last one (final poll included).
+  const collegeOn = (games, now) => inSeason('cfb', games, now) || games.some(e => e.state === 'post' && now - new Date(e.start) < 7 * DAY && now >= +new Date(e.start));
   // Next full moon in ms (Meeus, Astronomical Algorithms, ch. 49, main terms: good to a few minutes).
   function nextFullMoon(now) {
     const r = Math.PI / 180, s = x => Math.sin(x * r);
@@ -265,10 +267,40 @@
           const s = Object.fromEntries(e.stats.map(x => [x.name, x.displayValue]));
         return { conf: c.name, id: e.team.id, name: e.team.displayName, short: e.team.shortDisplayName || e.team.displayName, abbr: e.team.abbreviation, seed: +s.playoffSeed, rec: s.overall, gb: s.gamesBehind, streak: s.streak, l10: s['Last Ten Games'], diff: s.differential, pf: s.avgPointsFor, pa: s.avgPointsAgainst, home: s.Home, road: s.Road };
       })) },
+      aleast: { url: ESPN_V2 + 'sports/baseball/mlb/standings?level=3', min: 30, slim: d => {
+          const div = (d.children || []).flatMap(c => c.children || []).find(v => v.standings.entries.some(e => e.team.id === '2')); if (!div) throw new Error('no Red Sox division');
+          return div.standings.entries.map(e => { const s = Object.fromEntries(e.stats.map(x => [x.name, x.displayValue])); return { id: e.team.id, short: e.team.shortDisplayName || e.team.displayName, abbr: e.team.abbreviation, rec: s.overall, gb: s.gamesBehind, streak: s.streak, w: +s.wins, l: +s.losses }; })
+            .sort((a, b) => (b.w - b.l) - (a.w - a.l) || b.w - a.w);
+        } },
       rank: { url: ESPN + 'football/college-football/rankings', min: 360, slim: d => d.rankings.filter(r => /^(AP|CFP Rankings|AP Poll)/.test(r.shortName)).map(r => ({ name: /CFP/.test(r.shortName) ? 'Playoff rankings' : 'AP poll', when: r.occurrence?.displayValue || '', list: r.ranks.map(t => ({ n: t.current, was: t.previous, id: t.team.id, team: t.team.nickname || t.team.location, abbr: t.team.abbreviation, rec: t.recordSummary || '' })) })) },
   };
 
-  const api = { extras, inSeason, regularSeason, nextFullMoon, sources, merge, zoned, checkEvent, KEEP_DAYS, DAY, safeUrl };
+  // Checks data/tech.json (the Tech tab, written once a day). Returns a list of problems.
+  const TECH_TAGS = ['AI', 'Security', 'Release', 'Gadgets', 'Gaming', 'Policy', 'Business', 'Science'];
+  function checkTech(d) {
+    const errors = [], day = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s));
+    if (!d || !Array.isArray(d.days) || !d.days.length) return ['days must be a list with at least one day'];
+    if (!toMs(d.updated)) errors.push('updated must be a date and time');
+    if (d.days.length > 7) errors.push('keep at most 7 days');
+    d.days.forEach((x, i) => {
+      if (!day(x.date)) errors.push(`day ${i + 1}: bad date`);
+      if (i && x.date >= d.days[i - 1].date) errors.push(`day ${i + 1}: days must go newest first, one per date`);
+      if (!Array.isArray(x.stories) || x.stories.length < 3 || x.stories.length > 10) return errors.push(`day ${i + 1}: needs 3 to 10 stories`);
+      x.stories.forEach((s, j) => {
+        const at = `day ${i + 1}, story ${j + 1}: `;
+        if (!TECH_TAGS.includes(s.tag)) errors.push(at + `tag must be one of ${TECH_TAGS.join(', ')}`);
+        if (!s.title || s.title.length > 90) errors.push(at + 'title missing or over 90 characters');
+        if (!s.summary || s.summary.length > 320) errors.push(at + 'summary missing or over 320 characters');
+        if (!s.source || !safeUrl(s.url)) errors.push(at + 'needs source and url');
+        if ((s.also || s.alsoUrl) && !(s.also && safeUrl(s.alsoUrl))) errors.push(at + 'also and alsoUrl go together');
+        if (s.date !== undefined && !day(s.date)) errors.push(at + 'bad date');
+      });
+      if (new Set(x.stories.map(s => s.url)).size !== x.stories.length) errors.push(`day ${i + 1}: same link twice`);
+    });
+    return errors;
+  }
+
+  const api = { collegeOn, checkTech, extras, inSeason, regularSeason, nextFullMoon, sources, merge, zoned, checkEvent, KEEP_DAYS, DAY, safeUrl };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HB = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

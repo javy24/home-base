@@ -1,0 +1,87 @@
+{
+ "updated": "2026-12-30T03:05:06Z",
+ "days": [
+  {
+   "date": "2026-12-29",
+   "stories": [
+    {
+     "tag": "Security",
+     "title": "Hacker steals Gemini AI code from Google",
+     "summary": "Google says an attacker used an employee credential on December 24 and 25 to copy code for two Gemini 4 models, Hydrogen and Carbon, from a cloud testing environment. It reports no sign that customer data or training data was touched.",
+     "date": "2026-12-29",
+     "source": "Google",
+     "url": "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/",
+     "also": "CNBC",
+     "alsoUrl": "https://www.cnbc.com/2026/12/29/google-says-attacker-stole-code-of-gemini-ai-models-in-cyber-breach.html"
+    },
+    {
+     "tag": "Policy",
+     "title": "Trump won't sign the AI chip bill, but will let it become law",
+     "summary": "The bill tightens limits on selling advanced AI chips to China and passed Congress without a single no vote in the House. Trump says it hurts relations with China, but it will become law without his signature.",
+     "date": "2026-12-27",
+     "source": "ABC News",
+     "url": "https://abcnews.com/Politics/trump-sign-chip-export-control-bill-become-law/story?id=139199507",
+     "also": "Yahoo Finance",
+     "alsoUrl": "https://finance.yahoo.com/markets/article/trump-wont-sign-chip-export-control-bill-saying-it-does-serious-damage-to-us-china-relations-221512574.html"
+    },
+    {
+     "tag": "AI",
+     "title": "Anthropic apologizes for a hidden device check in Claude",
+     "summary": "A test meant to catch fake accounts quietly collected device details from some people using the Claude desktop app between December 15 and 27. Anthropic says it has stopped the test and is deleting the data.",
+     "date": "2026-12-29",
+     "source": "The Decoder",
+     "url": "https://the-decoder.com/anthropic-apologizes-for-secretly-collecting-claude-users-device-data-and-says-its-deleting-it/",
+     "also": "The Next Web",
+     "alsoUrl": "https://thenextweb.com/news/claude-desktop-hidden-device-check-umber-finch-anthropic"
+    },
+    {
+     "tag": "Security",
+     "title": "Citrix breach exposes customer passwords and keys",
+     "summary": "Hackers got into the cloud version of Citrix Endpoint Management, which companies use to manage work phones and laptops. Citrix is telling every cloud customer to reset credentials, not only the ones it contacted.",
+     "source": "CSO",
+     "url": "https://www.csoonline.com/article/4265519/citrix-cloud-breach-exposes-customer-data-triggers-widespread-credential-reset-warning.html",
+     "also": "TechRadar",
+     "alsoUrl": "https://www.techradar.com/pro/security/citrix-confirms-hackers-hit-its-endpoint-management-service-stole-sensitive-data-including-credentials-and-api-keys"
+    },
+    {
+     "tag": "Security",
+     "title": "Red Hat pulls Ansible Galaxy offline after a hack",
+     "summary": "Ansible Galaxy is where IT teams download automation code. Attackers exposed login tokens there, and it isn't known yet whether any downloads were tampered with. Anyone who signed in with GitHub should revoke that access.",
+     "source": "BleepingComputer",
+     "url": "https://www.bleepingcomputer.com/news/security/red-hat-takes-ansible-galaxy-offline-following-security-breach/",
+     "also": "The Hacker News",
+     "alsoUrl": "https://thehackernews.com/2026/12/hackers-breached-ansible-galaxy-and.html"
+    },
+    {
+     "tag": "Security",
+     "title": "A 26-year-old Linux bug hands over full control",
+     "summary": "A flaw in glibc, a core piece of most Linux systems, lets anyone who already has an account on the machine become its administrator. The fix is out, so Linux users should update.",
+     "source": "Wakefield Research",
+     "url": "https://wakefield.co/research/glibc-local-privilege-escalation",
+     "also": "Security Online",
+     "alsoUrl": "https://securityonline.info/cve-2026-136270-glibc-privilege-escalation/"
+    },
+    {
+     "tag": "Security",
+     "title": "Hackers exploit HaloPSA a day after the flaw went public",
+     "summary": "HaloPSA is help desk software used by IT companies. Hosted customers are already patched, but anyone running it on their own servers needs to update and check for break-ins.",
+     "date": "2026-12-28",
+     "source": "SecurityWeek",
+     "url": "https://www.securityweek.com/halopsa-zero-day-halo2shell-exploited-one-day-after-disclosure/",
+     "also": "BleepingComputer",
+     "alsoUrl": "https://www.bleepingcomputer.com/news/security/halopsa-urges-self-hosted-users-to-go-offline-amid-zero-day-attacks/"
+    },
+    {
+     "tag": "Policy",
+     "title": "China's lawmakers take up a national AI law",
+     "summary": "A draft AI law is on the agenda for the legislature's December 28 to 31 session. What it would require hasn't been reported yet.",
+     "date": "2026-12-28",
+     "source": "China Daily",
+     "url": "https://global.chinadaily.com.cn/a/202612/22/WS6b29d148e4b03ebf851a3ab0.html",
+     "also": "People's Daily",
+     "alsoUrl": "https://en.people.cn/n3/2026/1222/c90000-20531601.html"
+    }
+   ]
+  }
+ ]
+}

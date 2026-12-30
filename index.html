@@ -23,6 +23,7 @@
     <nav class="tabs" aria-label="Views">
       <a href="#" data-view="home">Home</a>
       <a href="#sprites" data-view="sprites">Sprites</a>
+      <a href="#tech" data-view="tech">Tech</a>
     </nav>
     <div class="recs" id="recs" aria-label="Team records"></div>
     <div class="bar-r">
@@ -92,17 +93,23 @@
     </div>
   </section>
 
+  <section class="extras kept" aria-label="Standings and seasons">
+    <div class="x-cols">
+      <article class="card x" data-x="match" data-cat="nba"><h2>Next matchup</h2><div class="x-body"></div></article>
+      <article class="card x" data-x="west" data-cat="nba"><h2>Western Conference</h2><div class="x-body"></div></article>
+      <article class="card x" data-x="aleast" data-cat="mlb"><h2>AL East</h2><div class="x-body"></div></article>
+      <article class="card x" data-x="rank" data-cat="cfb"><h2>College football top 25</h2><div class="x-body"></div></article>
+      <article class="card x" data-x="fort" data-cat="fortnite"><h2>Fortnite season</h2><div class="x-body"></div></article>
+    </div>
+  </section>
+
   <section class="extras" aria-labelledby="xT">
     <div class="x-head"><h2 id="xT">Trying out</h2><p>New cards, numbered so you can say which stay.</p></div>
-    <div class="x-cols" id="xCols">
-      <article class="card x" data-x="match" data-cat="nba"><h2><span class="num">2</span>Next matchup</h2><div class="x-body"></div></article>
+    <div class="x-cols">
       <article class="card x" data-x="season" data-cat="nba"><h2><span class="num">3</span>Thunder season</h2><div class="x-body"></div></article>
-      <article class="card x" data-x="west" data-cat="nba"><h2><span class="num">4</span>Western Conference</h2><div class="x-body"></div></article>
-      <article class="card x" data-x="rank" data-cat="cfb"><h2><span class="num">5</span>College football top 25</h2><div class="x-body"></div></article>
       <article class="card x" data-x="radar"><h2><span class="num">6</span>Tulsa radar</h2><div class="x-body"></div></article>
       <article class="card x" data-x="sun"><h2><span class="num">7</span>Sun and moon</h2><div class="x-body"></div></article>
       <article class="card x" data-x="weekend"><h2><span class="num">8</span>This weekend</h2><div class="x-body"></div></article>
-      <article class="card x" data-x="fort" data-cat="fortnite"><h2><span class="num">9</span>Fortnite season</h2><div class="x-body"></div></article>
     </div>
   </section>
 
@@ -115,7 +122,7 @@
     <article class="card panel" data-cat="cfb"><h2>College football</h2><p class="note">Top 25 and Oklahoma State</p><div class="body" id="p-cfb"></div></article>
     <article class="card panel" data-cat="tech"><h2>Apple &amp; iOS</h2><div class="body" id="p-apple"></div></article>
   </section>
-  <section class="card panel wide" data-cat="tech"><h2>Tech headlines</h2><div class="body" id="p-tech"></div></section>
+  <section class="card panel wide" data-cat="tech"><h2>Tech headlines <a class="h-link" href="#tech">Today's top stories</a></h2><div class="body" id="p-tech"></div></section>
 </main>
 </div>
 
@@ -153,6 +160,11 @@
   </div>
 </main>
 
+<main id="view-tech" class="tk" hidden>
+  <section class="sp-hero tk-hero"><div class="wrap"><p class="sp-season" id="tkDate"></p><h1>Tech news</h1><p class="tk-sub">The stories that matter today, each one checked against the company or two news outlets.</p></div></section>
+  <div class="wrap tk-main"><div id="tkBody"></div></div>
+</main>
+
 <div class="cal-pop" id="calPop" aria-hidden="true"></div>
 <footer class="foot">
   <div class="wrap">Data: MLB Stats API, ESPN, Leek Duck (via ScrapedDuck), Hacker News, fortnite-api.com, ipsw.me, National Weather Service. Sprite art belongs to Epic Games. Times shown in <span id="tz">your time zone</span>. <span id="updated"></span></div>
@@ -178,5 +190,6 @@
 <script src="app.js"></script>
 <script src="life.js"></script>
 <script src="extras.js"></script>
+<script src="tech.js"></script>
 </body>
 </html>

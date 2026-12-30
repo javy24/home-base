@@ -93,6 +93,10 @@ const CARDS = {
     if (!X.west) return wait('west'); const t = X.west.d.filter(x => /West/.test(x.conf)).sort((a, b) => a.seed - b.seed);
     return `<table class="x-t x-west"><thead><tr><th>#</th><th>Team</th><th>W-L</th><th>Behind</th><th>Streak</th></tr></thead><tbody>${t.map(x => `<tr class="${x.id === '25' ? 'me' : ''}${x.seed === 6 || x.seed === 10 ? ' cut' : ''}"><td>${x.seed}</td><th scope="row">${logo('nba/500/' + x.abbr.toLowerCase(), '', 'lg')}${esc(x.short)}</th><td>${esc(x.rec)}</td><td>${esc(x.gb)}</td><td>${esc(x.streak)}</td></tr>`).join('')}</tbody></table><p class="x-foot">Top 6 make the playoffs. 7 to 10 go to the play-in.</p>`;
   },
+  aleast() {
+    if (!X.aleast) return wait('aleast');
+    return `<table class="x-t x-west"><thead><tr><th>#</th><th>Team</th><th>W-L</th><th>Behind</th><th>Streak</th></tr></thead><tbody>${X.aleast.d.map((x, i) => `<tr class="${x.id === '2' ? 'me' : ''}"><td>${i + 1}</td><th scope="row">${logo('mlb/500/' + x.abbr.toLowerCase(), '', 'lg')}${esc(x.short)}</th><td>${esc(x.rec)}</td><td>${esc(x.gb)}</td><td>${esc(x.streak)}</td></tr>`).join('')}</tbody></table>`;
+  },
   rank() {
     if (!X.rank) return wait('rank'); const R = X.rank.d; if (!R.length) return '<p class="empty">No rankings out yet.</p>'; const r = R[poll] || R[0];
     const row = t => { const d = t.was ? t.was - t.n : 0; return `<li><b>${t.n}</b>${logo('ncaa/500/' + t.id, '', 'lg')}<span>${esc(t.team)}</span><small>${esc(t.rec)}</small><em class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? `▲ ${d}` : d < 0 ? `▼ ${-d}` : '–'}</em></li>`; };
@@ -125,26 +129,31 @@ const CARDS = {
   },
 };
 const cards = [...document.querySelectorAll('[data-x]')];
-let lastLay = '';
+const boxes = [...document.querySelectorAll('.x-cols')], lastLay = new Map();
 function layout() {
-  const box = $('#xCols'); if (!box || !box.clientWidth) return;
-  const list = cards.filter(c => c.closest('#xCols') && !c.hidden), n = Math.max(1, Math.min(3, Math.floor((box.clientWidth + 22) / 350))), sig = n + '|' + list.map(c => c.dataset.x + Math.round(c.offsetHeight / 8)).join();
-  if (sig === lastLay) return;
-  const h = new Array(n).fill(0), cols = h.map(() => Object.assign(document.createElement('div'), { className: 'pcol' })), hs = list.map(c => c.offsetHeight);
-  list.forEach((c, k) => { const i = h.indexOf(Math.min(...h)); cols[i].append(c); h[i] += hs[k] + 22; });
-  cards.filter(c => c.hidden && c.closest('#xCols')).forEach(c => cols[0].append(c));
-  box.replaceChildren(...cols); lastLay = n + '|' + list.map(c => c.dataset.x + Math.round(c.offsetHeight / 8)).join();
+  boxes.forEach(box => {
+    if (!box.clientWidth) return;
+    const mine = cards.filter(c => box.contains(c)), list = mine.filter(c => !c.hidden), n = Math.max(1, Math.min(3, Math.floor((box.clientWidth + 22) / 350)));
+    const sig = () => n + '|' + list.map(c => c.dataset.x + Math.round(c.offsetHeight / 8)).join();
+    if (sig() === lastLay.get(box)) return;
+    const h = new Array(n).fill(0), cols = h.map(() => Object.assign(document.createElement('div'), { className: 'pcol' })), hs = list.map(c => c.offsetHeight);
+    list.forEach((c, k) => { const i = h.indexOf(Math.min(...h)); cols[i].append(c); h[i] += hs[k] + 22; });
+    mine.filter(c => c.hidden).forEach(c => cols[0].append(c));
+    box.replaceChildren(...cols); lastLay.set(box, sig());
+  });
 }
+// Seasonal cards: the top 25 leaves after the college season, AL East shows during the Red Sox regular season.
+const SEASON = { rank: () => HB.collegeOn(S.events.filter(e => e.cat === 'cfb'), Date.now()), aleast: () => HB.inSeason('mlb', S.events.filter(e => isGame(e, TEAMS[2])), Date.now()) };
 const on = c => !c.dataset.cat || A.visible().some(e => e.cat === c.dataset.cat) || !S.events.some(e => e.cat === c.dataset.cat);
 function all() {
   try { header(); } catch (err) { console.error('Team records failed:', err); }
-  cards.forEach(c => { c.hidden = !on(c); try { paint(c.querySelector('.x-body'), CARDS[c.dataset.x]()); } catch (err) { console.error(`Card ${c.dataset.x} failed:`, err); paint(c.querySelector('.x-body'), '<p class="empty">This card hit an error. The rest of the page is fine.</p>'); } });
+  cards.forEach(c => { c.hidden = !on(c) || (SEASON[c.dataset.x] && !SEASON[c.dataset.x]()); try { paint(c.querySelector('.x-body'), CARDS[c.dataset.x]()); } catch (err) { console.error(`Card ${c.dataset.x} failed:`, err); paint(c.querySelector('.x-body'), '<p class="empty">This card hit an error. The rest of the page is fine.</p>'); } });
   layout();
 }
 $('#view-home').addEventListener('click', e => { const b = e.target.closest('[data-poll]'); if (b) { poll = +b.dataset.poll; all(); document.querySelector(`[data-poll="${poll}"]`)?.focus(); } });
 $('#view-home').addEventListener('pointerover', e => { const t = $('#seasonTip'); if (t) t.textContent = e.target.dataset?.tip || t.dataset.rest; });
 A.onRender.push(all); all(); pullAll(); dark.addEventListener('change', all);
-new ResizeObserver(layout).observe($('#xCols') || document.body);
+boxes.forEach(b => new ResizeObserver(layout).observe(b));
 setInterval(() => { if (!document.hidden) pullAll(); }, 5 * 6e4);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pullAll(); });
 })();

@@ -71,6 +71,10 @@ if (fs.existsSync(dataFile)) {
   } catch (err) { errors.push('data/events.json: not valid JSON (' + err.message + ')'); }
 }
 
+// data/tech.json (the Tech tab)
+try { HB.checkTech(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'tech.json'), 'utf8'))).forEach(m => errors.push('data/tech.json: ' + m)); }
+catch (err) { errors.push('data/tech.json: ' + err.message); }
+
 warnings.forEach(m => console.log('warning:', m));
 if (errors.length) {
   errors.forEach(m => console.error('ERROR:', m));

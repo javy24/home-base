@@ -757,3 +757,26 @@ section.today{margin:0}
   .recs:has(.rec-p:nth-child(3)) .rec-p{padding:2px 7px 2px 3px;gap:3px}.recs:has(.rec-p:nth-child(3)) .lg{width:22px;height:22px}.recs:has(.rec-p:nth-child(3)) b{font-size:13.5px}
   .tabs{gap:2px}.tabs a{font-size:15px}
 }
+
+/* cards that stayed, and the Tech tab */
+.kept+.extras{margin-top:34px}
+.h-link{font-size:14.5px;font-weight:550;letter-spacing:0;color:var(--wxl);margin-left:10px;white-space:nowrap}
+.tk[hidden]{display:none}
+.tk-hero{padding:26px 0 28px}.tk-hero h1{margin:2px 0 0;font-size:clamp(32px,4vw,46px);font-weight:600;letter-spacing:-.035em;line-height:1.1}.tk-hero .sp-season{margin:0}.tk-sub{margin:8px 0 0;font-size:16px;color:#D3DFEE}
+.tk-main{padding-top:24px;padding-bottom:44px}#tkBody{display:grid;gap:22px}
+.tk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.tk-s{display:flex;flex-direction:column}.tk-s h2{font-size:20px;line-height:1.25;margin:0 0 8px;text-wrap:balance}.tk-s h2 a{text-decoration:none}.tk-s h2 a:hover{text-decoration:underline;text-underline-offset:3px}
+.tk-s p{margin:0;font-size:15.5px;line-height:1.55}
+.tk-s .tk-tag{--t:#2C7CB3;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:8px}.tk-tag::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--t)}
+.tk-tag[data-tag=Security]{--t:#D7263D}.tk-tag[data-tag=AI]{--t:#8B5CF6}.tk-tag[data-tag=Release]{--t:#16A34A}.tk-tag[data-tag=Gadgets]{--t:#14A39A}.tk-tag[data-tag=Gaming]{--t:#DB2777}.tk-tag[data-tag=Policy]{--t:#CA8A04}
+.tk-s .tk-src{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:auto;padding-top:14px;font-size:14px;color:var(--mute)}.tk-src a{color:var(--wxl);font-weight:550}
+.tk-s.lead{grid-column:1/-1;padding:30px 32px}.lead h2{font-size:clamp(25px,3vw,36px);line-height:1.12;letter-spacing:-.035em;margin-bottom:12px}.tk-s.lead p:not(.tk-tag,.tk-src){font-size:18px;max-width:62ch}
+.tk-old h3{font-size:14.5px;font-weight:600;color:var(--mute);margin:16px 0 4px}.tk-old ul{list-style:none;margin:0;padding:0}.tk-old li{display:flex;justify-content:space-between;gap:14px;padding:6px 0;font-size:15px}.tk-old a{text-decoration:none;font-weight:500}.tk-old small{color:var(--mute);white-space:nowrap;font-size:13.5px}
+@media(max-width:700px){.tk-grid{grid-template-columns:minmax(0,1fr);gap:16px}.tk-s.lead{padding:20px 18px}.tk-s.lead p:not(.tk-tag,.tk-src){font-size:16px}}
+@media(max-width:600px){
+  .tabs a{padding:0 9px;flex:1 1 auto}
+  .bar-in:has(.rec-p:nth-child(2)) .tabs a{padding:0 7px;font-size:14.5px}
+  .recs:has(.rec-p:nth-child(2)) .rec-p{padding:2px 7px 2px 3px;gap:3px}.recs:has(.rec-p:nth-child(2)) .lg{width:23px;height:23px}.recs:has(.rec-p:nth-child(2)) b{font-size:13.5px}
+  .bar-in:has(.rec-p:nth-child(3)) .tabs{flex-basis:100%;margin-bottom:0}
+}
+@media(min-width:701px){.tk-s:last-child:nth-child(even){grid-column:1/-1}}

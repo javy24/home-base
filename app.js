@@ -401,7 +401,7 @@ function spritesSection() {
 
 function renderPanels() {
   const card = (id, fn) => { try { fn(); } catch (err) { console.error(`Card ${id} failed:`, err); const el = $('#' + id); if (el) el.innerHTML = '<p class="err">This card hit an error. The rest of the page is fine.</p>'; } };
-  document.querySelectorAll('.panel').forEach(p => { p.style.setProperty('--c', color(p.dataset.cat)); p.classList.toggle('hidden', !isOn(p.dataset.cat)); });
+  document.querySelectorAll('.panel').forEach(p => { p.style.setProperty('--c', color(p.dataset.cat)); p.classList.toggle('hidden', !isOn(p.dataset.cat) || (p.dataset.cat === 'cfb' && !HB.collegeOn(feed('cfb'), Date.now()))); });
 
   card('p-mlb', () => { const games = feed('mlb').filter(e => e.id.startsWith('mlb'));
     let html = gamesPanel('mlb', 7, '');
@@ -759,15 +759,16 @@ $('#spImport').addEventListener('submit', e => {
   } catch { $('#spMsg').textContent = "That code didn't work. Copy the whole code, starting with JT1:"; }
 });
 
-// Views: #sprites shows the Sprite tracker, anything else the dashboard.
+// Views: #sprites shows the Sprite tracker, #tech the daily tech news, anything else the dashboard.
 function route() {
-  const view = location.hash === '#sprites' ? 'sprites' : 'home';
+  const view = { '#sprites': 'sprites', '#tech': 'tech' }[location.hash] || 'home';
   $('#view-home').hidden = view !== 'home';
   $('#view-sprites').hidden = view !== 'sprites';
+  $('#view-tech').hidden = view !== 'tech';
   document.querySelectorAll('.tabs a').forEach(a => { if (a.dataset.view === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  document.title = view === 'sprites' ? "Sprites · Javy's Tings" : "Javy's Tings";
+  document.title = { sprites: "Sprites · Javy's Tings", tech: "Tech · Javy's Tings" }[view] || "Javy's Tings";
   if (view === 'sprites') { try { renderSprites(); } catch (err) { console.error('Sprites tab failed:', err); } }
-  else { try { layoutPanels(); layoutPanels(); } catch {} } // re-measure cards that were hidden
+  else if (view === 'home') { try { layoutPanels(); layoutPanels(); } catch {} } // re-measure cards that were hidden
 }
 window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
 
@@ -832,7 +833,7 @@ $('#refreshBtn').addEventListener('click', () => {
 });
 
 // What life.js (sky, weather) and extras.js (records, extra cards) is allowed to use.
-window.HB_APP = { S, $, esc, load, save, fmtTime, fmtDay, dayKey, visible, favOf, myTeam, resultLine, isAllDay, color, onRender: [] };
+window.HB_APP = { S, $, esc, load, save, fmtTime, fmtDay, dayKey, visible, favOf, myTeam, resultLine, isAllDay, color, newsOf, hnItem, onRender: [] };
 
 /* ---------- go ---------- */
 try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone; $('#tz').textContent = tzName('long') || z.replace(/_/g, ' '); } catch {}

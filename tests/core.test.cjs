@@ -149,3 +149,24 @@ test('a live Thunder game takes its score from the scoreboard', async () => {
   const down = await HB.sources.nba(ctx({ '/schedule': { events: [game(false, 'in')] } }, { nbaTeam: 25 }));
   assert.equal(down.events.length, 1, 'scoreboard down: game still listed');
 });
+
+test('college football leaves a week after the last game and comes back for the next season', () => {
+  const now = +NOW, g = (days, state) => ({ start: iso(days * D), state });
+  assert.equal(HB.collegeOn([g(-3, 'post')], now), true, 'just ended');
+  assert.equal(HB.collegeOn([g(-9, 'post')], now), false, 'over');
+  assert.equal(HB.collegeOn([g(-9, 'post'), g(8, 'pre')], now), true, 'between playoff rounds');
+  assert.equal(HB.collegeOn([g(-200, 'post'), g(60, 'pre')], now), false, 'summer');
+});
+
+test('AL East standings are the Red Sox division, best record first', () => {
+  const e = (id, w, l) => ({ team: { id, displayName: 'T' + id, abbreviation: 'T' }, stats: [{ name: 'wins', displayValue: String(w) }, { name: 'losses', displayValue: String(l) }, { name: 'overall', displayValue: `${w}-${l}` }] });
+  const out = HB.extras.aleast.slim({ children: [{ children: [{ standings: { entries: [e('9', 1, 1)] } }, { standings: { entries: [e('2', 87, 75), e('30', 98, 64)] } }] }] });
+  assert.deepEqual(out.map(t => t.id), ['30', '2']);
+});
+
+test('tech news file is checked', () => {
+  const s = i => ({ tag: 'AI', title: 'T' + i, summary: 'S', source: 'X', url: 'https://x.test/' + i }), ok = { updated: NOW.toISOString(), days: [{ date: '2026-12-15', stories: [s(1), s(2), s(3)] }] };
+  assert.deepEqual(HB.checkTech(ok), []);
+  assert.ok(HB.checkTech({ ...ok, days: [{ date: '2026-12-15', stories: [s(1), s(1), { ...s(3), url: 'javascript:x', tag: 'Gossip' }] }] }).length >= 3);
+  assert.ok(HB.checkTech({}).length);
+});

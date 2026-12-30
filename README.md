@@ -80,3 +80,11 @@ then point your domain at it in that host's settings.
 - **Records in the header:** the Thunder always show. Oklahoma State shows only during its season, and the Red Sox only in the regular season (`HB.inSeason` in sources.js decides, from the schedule).
 - **Numbered cards:** each has an `<article data-x="...">` in index.html and a matching entry in `CARDS`. Delete both to drop one.
 - Sources: ESPN (standings, rankings, logos) and National Weather Service radar. Straight from the browser, no keys. The data job also saves the ESPN parts to `data/extras.json`, used when a live feed can't be reached.
+
+## Tech tab (tech.js)
+
+`data/tech.json` holds up to 7 days of 3 to 10 checked stories, newest day first. A scheduled Claude task rewrites it every day; `HB.checkTech` in sources.js defines the format and the validator enforces it. Below it: what's trending on Hacker News.
+
+## Seasons
+
+The college football card and top 25 leave a week after the last game and return 10 days before the first. The AL East card shows during the Red Sox regular season.

@@ -88,7 +88,7 @@ async function open(browser, server, { viewport = { width: 1360, height: 900 }, 
     });
     check(teams[0] === 'OKC' && teams[1] === 'OKC,OKST,BOS', 'header: Oklahoma State and Red Sox show only in season');
     check(await page.$$eval('[data-x]', x => x.length > 0 && x.every(c => c.textContent.trim().length > 20 && !/hit an error/.test(c.textContent))), 'extra cards: each one shows content or says why not');
-    check(await page.$$eval('.x-west tbody tr', x => x.length) === 15, 'extra cards: standings come from the saved copy when ESPN is unreachable');
+    check(await page.$$eval('[data-x=west] tbody tr', x => x.length) === 15, 'extra cards: standings come from the saved copy when ESPN is unreachable');
     await page.mouse.move(400, 600); await page.waitForTimeout(150);
     check(await page.$$eval('.lit', x => x.length) === 0, 'mouse: no glow on cards');
     check(errors.length === 0, `alive layer: no script errors${errors.length ? ' (' + errors.join('; ') + ')' : ''}`);
@@ -107,6 +107,17 @@ async function open(browser, server, { viewport = { width: 1360, height: 900 }, 
     await page.click('#showAll');
     check(await page.isHidden('#hiddenNote') && await page.getAttribute('.chip[data-cat="nba"]', 'aria-pressed') === 'true', 'filters: "Show all" brings it back');
     check(errors.length === 0, 'today: no script errors');
+    await ctx.close();
+  }
+
+  // 4c. Tech tab.
+  {
+    const { page, errors, ctx } = await open(browser, server, { viewport: { width: 390, height: 844 } });
+    await page.click('.tabs a[data-view="tech"]'); await page.waitForSelector('.tk-s');
+    check(await page.$eval('#view-home', e => e.hidden) && await page.$$eval('.tk-s', x => x.length) >= 3, 'tech tab: opens and lists the stories');
+    check(await page.$$eval('.tk-s', x => x.every(c => c.querySelector('.tk-src a[href^="http"]'))), 'tech tab: every story links its source');
+    check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'tech tab: fits a phone');
+    check(errors.length === 0, 'tech tab: no script errors');
     await ctx.close();
   }
 
