@@ -26,7 +26,7 @@
       title: home && away ? `${nm(away)} at ${nm(home)}` : e.name,
       sub: [c.notes?.[0]?.headline, tv].filter(Boolean).join(' · '),
       start: e.date, state: st.state, status: st.shortDetail,
-      score: st.state && st.state !== 'pre' && home && away ? `${away.team?.abbreviation || nm(away)} ${sc(away)} – ${sc(home)} ${home.team?.abbreviation || nm(home)}` : '',
+      score: st.state && st.state !== 'pre' && home && away && sc(home) !== '' && sc(away) !== '' ? `${away.team?.abbreviation || nm(away)} ${sc(away)} – ${sc(home)} ${home.team?.abbreviation || nm(home)}` : '',
       url: safeUrl(e.links?.[0]?.href), tbd: e.timeValid === false,
       names: comp.flatMap(t => [t.team?.displayName, t.team?.shortDisplayName, t.team?.location, t.team?.abbreviation]).filter(Boolean),
       // Per-team detail for results and records: name, score, home/away, winner and season record.
@@ -96,7 +96,15 @@
         const t = (await ctx.getJSON(`${ESPN}basketball/nba/teams/${ctx.F.nbaTeam}`, 30)).team;
         if (t) team = { name: t.displayName || '', record: ((t.record && t.record.items) || []).find(i => i.type === 'total')?.summary || t.record?.items?.[0]?.summary || '', standing: t.standingSummary || '' };
       } catch {}
-      return { events: (d.events || []).map(e => espnTeamGame(e, 'nba')), team };
+      const games = d.events || [], t = ctx.now.getTime();
+      // The schedule has no score while a game is on, so take tonight's game from the scoreboard.
+      if (games.some(e => { const s = t - toMs(e.date); return s > -6e5 && s < 5 * 36e5; })) {
+        try {
+          const live = new Map(((await ctx.getJSON(`${ESPN}basketball/nba/scoreboard`, 0.5)).events || []).map(e => [e.id, e]));
+          games.forEach((e, i) => { if (live.has(e.id)) games[i] = live.get(e.id); });
+        } catch {}
+      }
+      return { events: games.map(e => espnTeamGame(e, 'nba')), team };
     },
     async ufc(ctx) {
       const d = await ctx.getJSON(`${ESPN}mma/ufc/scoreboard`);
@@ -257,8 +265,6 @@
           const s = Object.fromEntries(e.stats.map(x => [x.name, x.displayValue]));
         return { conf: c.name, id: e.team.id, name: e.team.displayName, short: e.team.shortDisplayName || e.team.displayName, abbr: e.team.abbreviation, seed: +s.playoffSeed, rec: s.overall, gb: s.gamesBehind, streak: s.streak, l10: s['Last Ten Games'], diff: s.differential, pf: s.avgPointsFor, pa: s.avgPointsAgainst, home: s.Home, road: s.Road };
       })) },
-      stats: { url: ESPN + 'basketball/nba/teams/25/statistics', min: 60, slim: d => Object.fromEntries(d.results.stats.categories.flatMap(c => c.stats.map(s => [s.name, s.displayValue]))) },
-      roster: { url: ESPN + 'basketball/nba/teams/25/roster', min: 60, slim: d => { if (!Array.isArray(d.athletes) || !d.athletes.length) throw new Error('empty roster'); return d.athletes.filter(a => a.injuries?.length).map(a => ({ name: a.displayName, pos: a.position?.abbreviation || '', status: a.injuries[0].status, date: a.injuries[0].date })); } },
       rank: { url: ESPN + 'football/college-football/rankings', min: 360, slim: d => d.rankings.filter(r => /^(AP|CFP Rankings|AP Poll)/.test(r.shortName)).map(r => ({ name: /CFP/.test(r.shortName) ? 'Playoff rankings' : 'AP poll', when: r.occurrence?.displayValue || '', list: r.ranks.map(t => ({ n: t.current, was: t.previous, id: t.team.id, team: t.team.nickname || t.team.location, abbr: t.team.abbreviation, rec: t.recordSummary || '' })) })) },
   };
 

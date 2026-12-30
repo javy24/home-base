@@ -140,7 +140,12 @@ test('next full moon matches published times', () => {
 test('extra feeds keep the few fields the cards use', () => {
   const west = HB.extras.west.slim({ children: [{ name: 'Western Conference', standings: { entries: [{ team: { id: '25', displayName: 'Oklahoma City Thunder', abbreviation: 'OKC' }, stats: [{ name: 'playoffSeed', displayValue: '8' }, { name: 'overall', displayValue: '18-14' }] }] } }] });
   assert.deepEqual([west[0].id, west[0].seed, west[0].rec, west[0].conf], ['25', 8, '18-14', 'Western Conference']);
-  assert.throws(() => HB.extras.roster.slim({ athletes: [] }), /empty roster/);
-  const hurt = HB.extras.roster.slim({ athletes: [{ displayName: 'A', injuries: [] }, { displayName: 'B', position: { abbreviation: 'G' }, injuries: [{ status: 'Out', date: '2026-12-01T00:00Z' }] }] });
-  assert.deepEqual(hurt.map(p => p.name), ['B']);
+});
+
+test('a live Thunder game takes its score from the scoreboard', async () => {
+  const game = (score, state) => ({ id: '9', date: iso(-36e5), status: { type: { state } }, competitions: [{ competitors: [['home', 'Oklahoma City Thunder', 'OKC', score && '61'], ['away', 'Milwaukee Bucks', 'MIL', score && '50']].map(([homeAway, displayName, abbreviation, s]) => ({ homeAway, team: { displayName, abbreviation }, ...(s ? { score: s } : {}) })) }] });
+  const out = await HB.sources.nba(ctx({ '/schedule': { events: [game(false, 'in')] }, 'nba/scoreboard': { events: [game(true, 'in')] } }, { nbaTeam: 25 }));
+  assert.equal(out.events[0].score, 'MIL 50 – 61 OKC');
+  const down = await HB.sources.nba(ctx({ '/schedule': { events: [game(false, 'in')] } }, { nbaTeam: 25 }));
+  assert.equal(down.events.length, 1, 'scoreboard down: game still listed');
 });

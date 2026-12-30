@@ -60,10 +60,10 @@ function write(d) {
     }
   }
 
-  // Extra cards (standings, stats, injuries, rankings): data/extras.json. A feed that fails keeps its last good copy.
+  // Extra cards (standings, rankings): data/extras.json. A feed that fails keeps its last good copy.
   const XOUT = path.join(ROOT, 'data', 'extras.json');
   let xPrev = {}; try { xPrev = JSON.parse(fs.readFileSync(XOUT, 'utf8')); } catch {}
-  const xNext = { ...xPrev };
+  const xNext = Object.fromEntries(Object.keys(HB.extras).filter(k => xPrev[k]).map(k => [k, xPrev[k]]));
   for (const [k, f] of Object.entries(HB.extras)) {
     try { const d = f.slim(await getJSON(f.url)); if (JSON.stringify(d) !== JSON.stringify(xPrev[k]?.d)) xNext[k] = { t: now.getTime(), d }; console.log(`ok    extra ${k}`); }
     catch (err) { console.log(`FAIL  extra ${k}: ${err.message || err}`); }

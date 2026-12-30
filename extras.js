@@ -14,13 +14,11 @@ const paint = (el, html) => { if (el && el.dataset.h !== html) { const open = !!
 
 /* ---------- data: live feed first, then the newest copy (this device's, or data/extras.json from the GitHub job) ---------- */
 const X = {}, failed = {};
-const GRIM = /kill|dead|death|die[sd]?\b|dying|murder|massacre|bomb|crash|attack|assassinat|execut|war\b|battle|invasion|invade|troops|army|explo[ds]|explosion|shoot|shot|gunm[ae]n|terror|genocide|disaster|earthquake|tsunami|fire\b|sinks?\b|sank|hostage|coup|slave|riot|victims?|injur|suicide|nazi/i; // keep 'On this day' light
 const F = {
-  ...HB.extras, // standings, team stats, injuries and rankings (sources.js)
-  otd: { url: () => { const n = new Date(); return `https://en.wikipedia.org/api/rest_v1/feed/onthisday/selected/${String(n.getMonth() + 1).padStart(2, '0')}/${String(n.getDate()).padStart(2, '0')}`; }, min: 1440, slim: d => d.selected.filter(x => !GRIM.test(x.text)).map(x => ({ year: x.year, text: x.text, url: x.pages?.[0]?.content_urls?.desktop?.page || '' })) },
+  ...HB.extras, // standings and rankings (sources.js)
 };
 async function pull(k) {
-  const f = F[k], url = typeof f.url === 'function' ? f.url() : f.url, key = 'hb:x:' + k, c = load(key, null);
+  const f = F[k], url = f.url, key = 'hb:x:' + k, c = load(key, null);
   if (c && c.url === url && c.d && c.t >= (X[k]?.t || 0)) { X[k] = c; if (Date.now() - c.t < f.min * 6e4) return; }
   try {
     const r = await fetch(url, { signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined }); if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -53,9 +51,10 @@ function header() {
   if (o) { const n = o.seed, th = n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'; S.nbaLive = { record: o.rec, standing: `${n}${th} in ${o.conf}` }; }
   paint($('#recs'), TEAMS.map(t => {
     const games = S.events.filter(e => isGame(e, t)); if (!HB.inSeason(t.cat, games, Date.now())) return '';
-    const live = games.find(e => e.state === 'in'), me = live && sideOf(live, t), op = live && live.teams.find(x => x !== me), rec = record(t, games);
-    if (!rec && !live) return '';
-    return `<a class="rec-p${live ? ' on' : ''}" data-team="${t.abbr}" href="${link(live?.url || t.url)}" target="_blank" rel="noopener" aria-label="${esc(live ? `${t.name} live: ${me.score} to ${op?.score}` : `${t.name} record ${rec}`)}">${logo(t.logo, t.abbr)}<b>${live ? `${esc(me.score || '0')}–${esc(op?.score || '0')}` : esc(rec)}</b></a>`;
+    const live = games.find(e => e.state === 'in' && Date.now() - (e.seen || 0) < 15 * 6e4 && sideOf(e, t).score !== ''), me = live && sideOf(live, t), op = live && live.teams.find(x => x !== me), rec = record(t, games);
+    if (!rec) return '';
+    const sc = live ? `${me.score}–${op?.score || 0}` : '';
+    return `<a class="rec-p" data-team="${t.abbr}" href="${link(live?.url || t.url)}" target="_blank" rel="noopener" aria-label="${esc(`${t.name} record ${rec}${live ? `, live now ${me.score} to ${op?.score}` : ''}`)}">${logo(t.logo, t.abbr)}<b>${esc(rec)}</b>${sc ? `<span class="rec-l">${esc(sc)}</span>` : ''}</a>`;
   }).join(''));
 }
 
@@ -94,14 +93,6 @@ const CARDS = {
     if (!X.west) return wait('west'); const t = X.west.d.filter(x => /West/.test(x.conf)).sort((a, b) => a.seed - b.seed);
     return `<table class="x-t x-west"><thead><tr><th>#</th><th>Team</th><th>W-L</th><th>Behind</th><th>Streak</th></tr></thead><tbody>${t.map(x => `<tr class="${x.id === '25' ? 'me' : ''}${x.seed === 6 || x.seed === 10 ? ' cut' : ''}"><td>${x.seed}</td><th scope="row">${logo('nba/500/' + x.abbr.toLowerCase(), '', 'lg')}${esc(x.short)}</th><td>${esc(x.rec)}</td><td>${esc(x.gb)}</td><td>${esc(x.streak)}</td></tr>`).join('')}</tbody></table><p class="x-foot">Top 6 make the playoffs. 7 to 10 go to the play-in.</p>`;
   },
-  hurt() {
-    if (!X.roster) return wait('roster'); const l = X.roster.d;
-    return l.length ? `<ul class="x-hurt">${l.map(p => `<li><div><b>${esc(p.name)}</b><small>${esc(p.pos)} · updated ${esc(fmtDay(new Date(p.date)))}</small></div><span class="${/out/i.test(p.status) ? 'out' : ''}">${esc(p.status)}</span></li>`).join('')}</ul>` : '<p class="empty">Nobody listed. Everyone is healthy.</p>';
-  },
-  nums() {
-    if (!X.stats) return wait('stats'); const s = X.stats.d, o = okc() || {};
-    return `<dl class="x-nums">${[['Points', s.avgPoints], ['Allowed', o.pa], ['Rebounds', s.avgRebounds], ['Assists', s.avgAssists], ['Steals', s.avgSteals], ['Blocks', s.avgBlocks], ['Shooting', s.fieldGoalPct && s.fieldGoalPct + '%'], ['From three', s.threePointPct && s.threePointPct + '%'], ['Free throws', s.freeThrowPct && s.freeThrowPct + '%'], ['At home', o.home], ['On the road', o.road], ['Last 10', o.l10]].filter(x => x[1]).map(([l, v]) => `<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><p class="x-foot">Points through blocks are per game.</p>`;
-  },
   rank() {
     if (!X.rank) return wait('rank'); const R = X.rank.d; if (!R.length) return '<p class="empty">No rankings out yet.</p>'; const r = R[poll] || R[0];
     const row = t => { const d = t.was ? t.was - t.n : 0; return `<li><b>${t.n}</b>${logo('ncaa/500/' + t.id, '', 'lg')}<span>${esc(t.team)}</span><small>${esc(t.rec)}</small><em class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? `▲ ${d}` : d < 0 ? `▼ ${-d}` : '–'}</em></li>`; };
@@ -132,11 +123,6 @@ const CARDS = {
     const pc = Math.round(100 * Math.min(1, Math.max(0, (Date.now() - a.start) / (b.start - a.start)))), left = daysTo(b.start), next = S.events.filter(e => e.cat === 'fortnite' && e.start > Date.now() && e !== b).sort((x, y) => x.start - y.start)[0];
     return `<p class="x-big">${left > 0 ? `${left} <small>days left</small>` : 'Season over'}</p><div class="x-bar" role="progressbar" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100" aria-label="Season progress"><i style="width:${pc}%"></i></div><p class="x-ends"><span>${esc(fmtDay(a.start))}</span><span>${pc}% done</span><span>${esc(fmtDay(b.start))}</span></p>${next ? `<p class="x-foot">Next: ${esc(next.title)}, ${esc(fmtDay(next.start))}</p>` : ''}`;
   },
-  otd() {
-    if (!X.otd) return wait('otd');
-    return `${X.otd.d.length ? '' : '<p class="empty">Nothing cheerful today.</p>'}<ul class="x-otd">${[...X.otd.d].sort((a, b) => b.year - a.year).slice(0, 4).map(x => `<li><b>${esc(x.year)}</b><span>${esc(x.text)}${x.url ? ` <a href="${link(x.url)}" target="_blank" rel="noopener" aria-label="Read more about ${esc(x.year)}">Read</a>` : ''}</span></li>`).join('')}</ul><p class="x-foot">From Wikipedia</p>`;
-  },
-  links: () => `<ul class="x-links">${[['Fortnite item shop', 'https://www.fortnite.com/item-shop', 'fortnite'], ['Thunder', 'https://www.nba.com/thunder', 'nba'], ['Red Sox', 'https://www.mlb.com/redsox', 'mlb'], ['OSU Athletics', 'https://okstate.com', 'cfb'], ['UFC', 'https://www.ufc.com/events', 'ufc'], ['Pokémon GO', 'https://pokemongo.com', 'pogo'], ['Apple news', 'https://www.apple.com/newsroom/', 'tech']].map(([l, u, c]) => `<li><a href="${u}" target="_blank" rel="noopener"><i style="background:${A.color(c)}"></i>${l}</a></li>`).join('')}</ul>`,
 };
 const cards = [...document.querySelectorAll('[data-x]')];
 let lastLay = '';
