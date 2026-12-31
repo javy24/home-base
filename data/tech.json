@@ -1,6 +1,80 @@
 {
- "updated": "2026-12-30T12:22:08Z",
+ "updated": "2026-12-31T12:20:50Z",
  "days": [
+  {
+   "date": "2026-12-31",
+   "stories": [
+    {
+     "tag": "Security",
+     "title": "US agencies say common encryption needs replacing faster after AI findings",
+     "summary": "The NSA and other agencies named several widely used methods for scrambling data, including one called P-256, that should be phased out sooner. This is a warning, not a report of a break-in. For most people, the step to take is installing updates as they arrive.",
+     "date": "2026-12-30",
+     "source": "NSA",
+     "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4687735/usg-follow-up-joint-statement-on-post-quantum-cryptography/",
+     "also": "BleepingComputer",
+     "alsoUrl": "https://www.bleepingcomputer.com/news/security/nsa-confirms-weaknesses-in-ecc-dsa-and-diffie-hellman-cryptography/"
+    },
+    {
+     "tag": "Policy",
+     "title": "Judge lets California limit addictive feeds for kids under 16",
+     "summary": "Google, Meta and TikTok asked a federal court to pause the law, and the judge said no. It takes effect January 1 and restricts personalized feeds and autoplay for users under 16. The lawsuits continue, so the rules could still change.",
+     "date": "2026-12-30",
+     "source": "CNBC",
+     "url": "https://www.cnbc.com/2026/12/31/judge-rejects-google-meta-tiktok-bid-to-block-california-youth-social-media-law.html",
+     "also": "The Next Web",
+     "alsoUrl": "https://thenextweb.com/news/california-social-media-law-under-16-feeds-judge"
+    },
+    {
+     "tag": "Policy",
+     "title": "Snap to pay up to $500 million and change Snapchat for teens",
+     "summary": "The deal settles claims by dozens of states that the app was built to hook young users. Teens will get default daily time limits, nighttime limits and fewer alerts during school, and parents get more controls. Snap does not admit wrongdoing.",
+     "date": "2026-12-30",
+     "source": "CBS News",
+     "url": "https://www.cbsnews.com/news/snap-settlement-snapchat-teen-safety-changes/",
+     "also": "CNBC",
+     "alsoUrl": "https://www.cnbc.com/2026/12/30/snap-to-pay-up-to-500-million-in-settlement-child-social-media-use.html"
+    },
+    {
+     "tag": "Security",
+     "title": "Anthropic says it was targeted by hackers too, but not breached",
+     "summary": "CEO Dario Amodei said the maker of Claude avoided being compromised in this week's attacks, days after Google disclosed stolen Gemini code. He said its security must get much stronger. It is not known whether the same attacker was behind both.",
+     "date": "2026-12-30",
+     "source": "Business Standard",
+     "url": "https://www.business-standard.com/technology/tech-news/after-google-gemini-breach-anthropic-reports-attempted-cyberattacks-126123100261_1.html",
+     "also": "Ynet",
+     "alsoUrl": "https://www.ynetnews.com/tech-and-digital/article/rkhy6oxgxe"
+    },
+    {
+     "tag": "Security",
+     "title": "Zoho says a hacker copied customer contact and billing records",
+     "summary": "Someone tricked their way into two employee accounts at the business software maker. Zoho says passwords, card numbers and data inside its apps were not affected. If you use Zoho, ignore any message asking you to change payment details.",
+     "date": "2026-12-30",
+     "source": "Zoho",
+     "url": "https://www.zoho.com/blog/general/security-notice.html",
+     "also": "SecurityWeek",
+     "alsoUrl": "https://www.securityweek.com/zoho-customer-data-exfiltrated-in-social-engineering-attack/"
+    },
+    {
+     "tag": "Gaming",
+     "title": "PlayStation Plus members get four games starting January 5",
+     "summary": "January's games are Ghost of Yōtei Legends, Kena: Bridge of Spirits, Party Animals and Tails of Iron 2. Members can claim them until February 1. The Ghost of Yōtei download is the multiplayer mode, not the main story game.",
+     "date": "2026-12-30",
+     "source": "PlayStation Blog",
+     "url": "https://blog.playstation.com/2026/12/30/playstation-plus-monthly-games-for-january-ghost-of-yotei-legends-kena-bridge-of-spirits-party-animals-tails-of-iron-2-whiskers-of-winter/",
+     "also": "GameSpot",
+     "alsoUrl": "https://www.gamespot.com/articles/playstation-plus-essential-free-games-for-january-2027/"
+    },
+    {
+     "tag": "AI",
+     "title": "PlayStation's privacy policy now lets Sony train AI on player data",
+     "summary": "Sony began telling players about the change in late December. The policy does not say which data would be used, and news outlets found no setting to opt out of AI training. Sony has not said whether it is already doing this.",
+     "source": "PC Gamer",
+     "url": "https://www.pcgamer.com/software/ai/sony-updates-playstation-privacy-policy-allowing-it-to-develop-and-train-ai-on-users-data-with-no-way-to-opt-out/",
+     "also": "Kotaku",
+     "alsoUrl": "https://kotaku.com/sony-updates-playstation-privacy-policy-to-retroactively-allow-for-the-developing-and-training-of-ai-and-users-seemingly-cant-opt-out-2001014144"
+    }
+   ]
+  },
   {
    "date": "2026-12-30",
    "stories": [
