@@ -113,6 +113,10 @@ test('Red Sox news: only headlines that name the Red Sox', async () => {
 test('links from feeds must be http(s)', () => {
   assert.equal(HB.safeUrl('javascript:alert(1)'), '');
   assert.equal(HB.safeUrl('https://ok.example'), 'https://ok.example');
+  assert.equal(HB.safeUrl('https://ok.example/path?q=1'), 'https://ok.example/path?q=1');
+  assert.equal(HB.safeUrl('https://evil.example/"onclick="alert(1)'), '');
+  assert.equal(HB.safeUrl('https://evil.example/\nattack'), '');
+  assert.equal(HB.safeUrl('data:text/html,hi'), '');
 });
 
 test('team details: score, home/away, winner and record for results', async () => {

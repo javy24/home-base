@@ -48,9 +48,16 @@ if (fs.existsSync(dataFile)) {
     if (!Array.isArray(d.events)) errors.push('data/events.json: events must be a list');
     else d.events.forEach((e, i) => {
       if (!e || !e.id || !e.cat || !e.title || isNaN(Date.parse(e.start))) errors.push(`data/events.json: event ${i + 1} is missing id, cat, title or a valid start`);
+      if (e && e.url && !HB.safeUrl(e.url)) errors.push(`data/events.json: event ${i + 1} has an unsafe url`);
     });
     const dupes = (d.events || []).length - new Set((d.events || []).map(e => e && e.id)).size;
     if (dupes) errors.push(`data/events.json: ${dupes} duplicate event ids`);
+    for (const [k, src] of Object.entries(d.sources || {})) {
+      (src.news || []).forEach((item, i) => {
+        if (item && item.url && !HB.safeUrl(item.url)) errors.push(`data/events.json: ${k} news ${i + 1} has an unsafe url`);
+        if (item && item.image && !HB.safeUrl(item.image)) errors.push(`data/events.json: ${k} news ${i + 1} has an unsafe image`);
+      });
+    }
   } catch (err) { errors.push('data/events.json: not valid JSON (' + err.message + ')'); }
 }
 

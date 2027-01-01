@@ -25,6 +25,6 @@ jobs:
       - name: Unit tests
         run: node --test tests/*.test.cjs
       - name: Install a browser for the smoke test
-        run: npm install --no-save --no-package-lock playwright@1 && npx playwright install --with-deps chromium
+        run: npm install --no-save --no-package-lock playwright@1.66.1 && npx playwright install --with-deps chromium
       - name: Browser smoke test
         run: node tests/smoke.cjs

@@ -3,7 +3,9 @@ const C = window.HB_CONFIG;
 const CATS = C.categories;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const safeUrl = u => /^https?:\/\//i.test(String(u || '')) ? u : '';
+const safeUrl = u => HB.safeUrl(u);
+const href = u => esc(safeUrl(u));
+const ext = ' target="_blank" rel="noopener noreferrer"';
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
@@ -45,12 +47,13 @@ const timeRange = e => sameDayRange(e) ? `${fmtTime(e.start)} – ${fmtTime(e.en
 // Feed cache lives in sessionStorage so it never piles up; clear what older versions left in localStorage.
 try { Object.keys(localStorage).filter(k => k.startsWith('hb:http:')).forEach(k => localStorage.removeItem(k)); } catch {}
 async function getJSON(url, ttlMin = 4) {
+  if (!/^https:\/\//i.test(url)) throw new Error('blocked url');
   const k = 'hb:http:' + url;
   try { const c = JSON.parse(sessionStorage.getItem(k)); if (c && Date.now() - c.t < ttlMin * 6e4) return c.d; } catch {}
   const r = await fetch(url, { signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const d = await r.json();
-  try { sessionStorage.setItem(k, JSON.stringify({ t: Date.now(), d })); } catch {}
+  try { const raw = JSON.stringify({ t: Date.now(), d }); if (raw.length < 4e5) sessionStorage.setItem(k, raw); } catch {}
   return d;
 }
 
@@ -188,7 +191,9 @@ async function doLoadAll() {
   $('#updated').textContent = 'Updating…';
   await loadSnapshot();
   rebuild(); render();
-  await Promise.all(Object.keys(sources).map(async k => { await loadSource(k); rebuild(); render(); }));
+  // Fetch every feed first, then draw once. Rebuilding after each source redrew the whole page eight times.
+  await Promise.all(Object.keys(sources).map(k => loadSource(k)));
+  rebuild(); render();
   remember();
   $('#updated').textContent = 'Updated ' + fmtTime(new Date()) + '.' + (S.snap.updated ? ` Saved data last changed ${ago(new Date(S.snap.updated))}.` : '');
 }
@@ -228,7 +233,7 @@ function when(e, withDay) {
 }
 
 function evItem(e, withDay) {
-  const title = e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a>` : `<b>${esc(e.title)}</b>`;
+  const title = safeUrl(e.url) ? `<a href="${href(e.url)}"${ext}>${esc(e.title)}</a>` : `<b>${esc(e.title)}</b>`;
   const sub = e.score ? `<span class="score">${esc(e.score)}</span>${e.sub ? ' · ' + esc(tidySub(e)) : ''}` : esc([withDay ? '' : catName(e.cat), tidySub(e)].filter(Boolean).join(' · '));
   return `<li class="ev${favOf(e) ? ' fav' : ''}"><i class="dot" style="background:${color(e.cat)}"></i><div>${title}<small>${sub}</small>`
     + (e.mine ? `<button class="del" type="button" data-del="${esc(e.id)}" aria-label="Remove ${esc(e.title)}">Remove</button>` : '')
@@ -267,11 +272,11 @@ function renderHero() {
   }
   const board = scoreboard(soon), title = board || esc(soon.title), on = soon.state === 'in';
   $('#nextTitle').classList.toggle('board', !!board);
-  setHTML($('#nextTitle'), soon.url ? `<a href="${esc(soon.url)}" target="_blank" rel="noopener">${title}</a>` : title);
+  setHTML($('#nextTitle'), safeUrl(soon.url) ? `<a href="${href(soon.url)}"${ext}>${title}</a>` : title);
   $('#nextMeta').innerHTML = esc([catName(soon.cat), board ? '' : isAllDay(soon) ? fmtLong(soon.start) : on ? timeRange(soon) : `${fmtLong(soon.start)}, ${timeRange(soon)} ${tzShort}`, board ? tidySub(soon) : soon.score || tidySub(soon)].filter(Boolean).join(' · '));
   tick();
   const rest = up.filter(e => e !== soon).slice(0, 8);
-  $('#queue').innerHTML = rest.map(e => `<li class="${favOf(e) ? 'fav' : ''}"><i class="tag" style="background:${color(e.cat)}"></i><div>${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a>` : `<b>${esc(e.title)}</b>`}<small>${esc(catName(e.cat))}</small></div><time>${when(e, true)}</time></li>`).join('') || '<li><div>Nothing else coming up.</div></li>';
+  $('#queue').innerHTML = rest.map(e => `<li class="${favOf(e) ? 'fav' : ''}"><i class="tag" style="background:${color(e.cat)}"></i><div>${safeUrl(e.url) ? `<a href="${href(e.url)}"${ext}>${esc(e.title)}</a>` : `<b>${esc(e.title)}</b>`}<small>${esc(catName(e.cat))}</small></div><time>${when(e, true)}</time></li>`).join('') || '<li><div>Nothing else coming up.</div></li>';
 }
 
 function tick() {
@@ -358,8 +363,10 @@ const errBox = k => !S.errors[k] ? ''
   : `<p class="err">Couldn't load this feed right now (${esc(S.errors[k])}). It'll retry on the next refresh.</p>`;
 const loading = '<p class="empty">Loading…</p>';
 const newsList = items => `<ul class="list news">${items.join('')}</ul>`;
-const espnNews = a => `<li><a href="${esc(safeUrl(a.url) || 'https://www.espn.com/mlb/')}" target="_blank" rel="noopener">${esc(a.headline)}</a><small>${a.published ? esc(ago(new Date(a.published))) : ''}</small></li>`;
-const hnItem = h => `<li><a href="${esc(safeUrl(h.url) || 'https://news.ycombinator.com/item?id=' + h.objectID)}" target="_blank" rel="noopener">${esc(h.title)}</a><small>${esc(h.points)} points · <a href="https://news.ycombinator.com/item?id=${esc(h.objectID)}" target="_blank" rel="noopener">${esc(h.num_comments || 0)} comments</a> · ${esc(ago(new Date(h.created_at)))}</small></li>`;
+const espnNews = a => `<li><a href="${href(safeUrl(a.url) || 'https://www.espn.com/mlb/')}"${ext}>${esc(a.headline)}</a><small>${a.published ? esc(ago(new Date(a.published))) : ''}</small></li>`;
+const hnId = h => String(h.objectID || '').replace(/\D/g, '');
+const hnItem = h => { const id = hnId(h), page = id ? 'https://news.ycombinator.com/item?id=' + id : 'https://news.ycombinator.com/';
+  return `<li><a href="${href(safeUrl(h.url) || page)}"${ext}>${esc(h.title)}</a><small>${esc(h.points)} points · <a href="${href(page)}"${ext}>${esc(h.num_comments || 0)} comments</a> · ${esc(ago(new Date(h.created_at)))}</small></li>`; };
 
 function gamesPanel(k, days, emptyMsg) {
   if (!have(k)) return S.errors[k] ? errBox(k) : loading;
@@ -382,7 +389,7 @@ function eventPanel(cat, max, emptyHtml, skip = () => false) {
   let html = live.map(e => {
     const pct = Math.min(100, Math.max(0, (t - e.start) / (e.end - e.start) * 100));
     return `<div class="now"><p class="now-k"><span class="live-dot">● Live now</span> · ${esc(hm(e.end - t))} left</p>`
-      + `<p class="big">${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a>` : esc(e.title)}</p>`
+      + `<p class="big">${safeUrl(e.url) ? `<a href="${href(e.url)}"${ext}>${esc(e.title)}</a>` : esc(e.title)}</p>`
       + `<p class="empty">${esc(timeRange(e))}${e.sub ? ' · ' + esc(e.sub) : ''}</p><div class="prog"><i style="width:${pct.toFixed(1)}%;background:${color(cat)}"></i></div></div>`;
   }).join('');
   if (ongoing.length) html += `<p class="sub">Going on now</p><ul class="list">${ongoing.slice(0, 4).map(e => evItem(e, true)).join('')}</ul>`;
@@ -414,7 +421,7 @@ function renderPanels() {
       html += errBox('ufc');
       const card = feed('ufc').find(c => c.fights?.length && (c.state !== 'post' || c.start > Date.now() - 864e5) && c.start > Date.now() - 2 * 864e5);
       if (card) {
-        html += `<p class="big"><a href="${esc(card.url)}" target="_blank" rel="noopener">${esc(card.title)}</a></p><p class="empty">${esc(fmtLong(card.start))} · ${card.state === 'in' ? '<span class="live-dot">● Live</span>' : esc(fmtTime(card.start))}${card.sub ? ' · ' + esc(card.sub) : ''}</p>`;
+        html += `<p class="big">${safeUrl(card.url) ? `<a href="${href(card.url)}"${ext}>${esc(card.title)}</a>` : esc(card.title)}</p><p class="empty">${esc(fmtLong(card.start))} · ${card.state === 'in' ? '<span class="live-dot">● Live</span>' : esc(fmtTime(card.start))}${card.sub ? ' · ' + esc(card.sub) : ''}</p>`;
         if (card.fights?.length) html += `<p class="sub">Fight card</p><ul class="list fights">${card.fights.slice(0, 8).map(f => `<li><div>${esc(f.a)} vs ${esc(f.b)}</div><span>${esc(f.w)}</span></li>`).join('')}</ul>`;
       }
       const later = feed('ufc').filter(e => e !== card && e.start > Date.now()).slice(0, 4);
@@ -427,7 +434,7 @@ function renderPanels() {
   // Fortnite + Pokémon GO: live now, going on now, coming up
   card('p-fortnite', () => { const fnNews = newsOf('fortnite');
   $('#p-fortnite').innerHTML = eventPanel('fortnite', 4, '<p class="empty">Nothing on the schedule. Add events in config.js or with "Add my own event".</p>')
-    + (fnNews.length ? `<p class="sub">In-game news</p>` + fnNews.slice(0, 3).map(m => `<div class="motd${m.image ? '' : ' noimg'}">${m.image ? `<img src="${esc(safeUrl(m.image))}" alt="" loading="lazy">` : ''}<div><b>${esc(m.title)}</b><p>${esc(m.body)}</p></div></div>`).join('') : ''); });
+    + (fnNews.length ? `<p class="sub">In-game news</p>` + fnNews.slice(0, 3).map(m => { const img = safeUrl(m.image); return `<div class="motd${img ? '' : ' noimg'}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ''}<div><b>${esc(m.title)}</b><p>${esc(m.body)}</p></div></div>`; }).join('') : ''); });
   card('p-pogo', () => { $('#p-pogo').innerHTML = !have('pogo') ? (S.errors.pogo ? errBox('pogo') : loading) : errBox('pogo') + eventPanel('pogo', 6, '<p class="empty">No events announced yet.</p>'); });
 
   card('p-apple', () => { let html = '';
@@ -497,7 +504,7 @@ function renderToday() {
 
   const res = `<div class="tcard"><h3>Results <small>last day and a half</small></h3>${results.length ? `<ul class="tlist">${results.map(e => {
     const r = resultLine(e);
-    return `<li class="ti"><span class="wl wl-${r.wl || 'n'}" aria-label="${r.wl === 'W' ? 'Win' : r.wl === 'L' ? 'Loss' : 'Final'}">${r.wl || 'F'}</span><div>${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(r.text)}</a>` : `<b>${esc(r.text)}</b>`}<small>${esc(catName(e.cat))} · ${esc(fmtDay(e.start))}</small></div></li>`;
+    return `<li class="ti"><span class="wl wl-${r.wl || 'n'}" aria-label="${r.wl === 'W' ? 'Win' : r.wl === 'L' ? 'Loss' : 'Final'}">${r.wl || 'F'}</span><div>${safeUrl(e.url) ? `<a href="${href(e.url)}"${ext}>${esc(r.text)}</a>` : `<b>${esc(r.text)}</b>`}<small>${esc(catName(e.cat))} · ${esc(fmtDay(e.start))}</small></div></li>`;
   }).join('')}</ul>` : '<p class="empty">No finals in the last day and a half.</p>'}</div>`;
 
   // Your teams: one row per favorite with record, last result and next game.

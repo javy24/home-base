@@ -12,7 +12,14 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const guard = (name, fn) => { try { return fn(); } catch (err) { console.error(`${name} failed:`, err); } };
 
 /* ---------- weather (National Weather Service, api.weather.gov) ---------- */
-let WX = load('hb:wx', null), wxErr = '';
+const num = v => { const n = Number(v); return Number.isFinite(n) ? n : null; };
+const cleanPeriod = p => p && typeof p === 'object' ? { ...p, temp: num(p.temp), pop: num(p.pop) ?? 0, shortForecast: String(p.shortForecast || ''), wind: String(p.wind || ''), start: String(p.start || ''), end: String(p.end || ''), day: !!p.day } : null;
+const cleanWx = w => {
+  if (!w || typeof w !== 'object') return null;
+  return { t: num(w.t) || 0, days: (w.days || []).map(cleanPeriod).filter(Boolean), hours: (w.hours || []).map(cleanPeriod).filter(Boolean),
+    alerts: (w.alerts || []).filter(a => a && typeof a === 'object').map(a => ({ event: String(a.event || ''), headline: String(a.headline || ''), severity: String(a.severity || ''), ends: a.ends ? String(a.ends) : '' })) };
+};
+let WX = cleanWx(load('hb:wx', null)), wxErr = '';
 function skyKind(p) {
   const t = String(p?.shortForecast || '').toLowerCase(), pop = p?.pop ?? 0;
   const maybe = /chance/.test(t) && pop < 40;
@@ -25,7 +32,7 @@ function skyKind(p) {
   if (/fog|haze|smoke/.test(t)) return { kind: 'fog', cloud: 0.7 };
   return { kind: cloud > 0.6 ? 'cloudy' : cloud > 0.3 ? 'partly' : 'clear', cloud };
 }
-const slim = p => ({ name: p.name, start: p.startTime, end: p.endTime, day: !!p.isDaytime, temp: p.temperature, pop: p.probabilityOfPrecipitation?.value ?? 0, wind: `${p.windSpeed || ''} ${p.windDirection || ''}`.trim(), shortForecast: p.shortForecast || '', detail: p.detailedForecast || '' });
+const slim = p => cleanPeriod({ name: p.name, start: p.startTime, end: p.endTime, day: !!p.isDaytime, temp: p.temperature, pop: p.probabilityOfPrecipitation?.value ?? 0, wind: `${p.windSpeed || ''} ${p.windDirection || ''}`.trim(), shortForecast: p.shortForecast || '', detail: p.detailedForecast || '' });
 async function wxJSON(url) {
   const r = await fetch(url, { signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
   if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -42,13 +49,13 @@ async function loadWeather() {
     if (![g.days, g.hours].every(u => String(u).startsWith('https://api.weather.gov/'))) throw new Error('unexpected address');
     const [d, h, a] = await Promise.all([wxJSON(g.days), wxJSON(g.hours),
       wxJSON(`https://api.weather.gov/alerts/active?point=${PLACE.lat},${PLACE.lon}`).catch(() => ({ features: [] }))]);
-    WX = { t: Date.now(), days: d.properties.periods.map(slim), hours: h.properties.periods.slice(0, 48).map(slim),
-      alerts: (a.features || []).map(f => f.properties || {}).map(x => ({ event: x.event, headline: x.headline, severity: x.severity, ends: x.ends || x.expires })) };
+    WX = cleanWx({ t: Date.now(), days: d.properties.periods.map(slim), hours: h.properties.periods.slice(0, 48).map(slim),
+      alerts: (a.features || []).map(f => f.properties || {}).map(x => ({ event: x.event, headline: x.headline, severity: x.severity, ends: x.ends || x.expires })) });
     wxErr = ''; save('hb:wx', WX);
   } catch (err) { wxErr = err.message || 'failed'; }
   paintWeather();
 }
-const hoursNow = () => (WX?.hours || []).filter(p => Date.parse(p.end) > Date.now());
+const hoursNow = () => (WX?.hours || []).filter(p => Date.parse(p.end) > Date.now() && p.temp != null);
 const nowWx = () => hoursNow()[0] || null;
 
 const SUN = '<circle class="w-sun" cx="24" cy="24" r="9"/><g class="w-rays">' + Array.from({ length: 8 }, (_, i) => `<path d="M24 6v5" transform="rotate(${i * 45} 24 24)"/>`).join('') + '</g>';
@@ -65,7 +72,7 @@ const hr = d => d.toLocaleTimeString([], { hour: 'numeric' });
 
 function dayRows() {
   const by = new Map();
-  (WX?.days || []).filter(p => Date.parse(p.end) > Date.now()).forEach(p => {
+  (WX?.days || []).filter(p => Date.parse(p.end) > Date.now() && p.temp != null).forEach(p => {
     const k = dayKey(new Date(p.start)), r = by.get(k) || { k, start: p.start };
     if (p.day) { r.hi = p.temp; r.p = p; } else { r.lo = p.temp; r.p ||= p; }
     r.pop = Math.max(r.pop || 0, p.pop); by.set(k, r);
@@ -78,7 +85,7 @@ function paintWeather() {
   const al = (WX && Date.now() - WX.t < 36e5 ? WX.alerts : []).filter(a => !a.ends || Date.parse(a.ends) > Date.now());
   const note = $('#wxAlert');
   note.hidden = !al.length;
-  note.innerHTML = al.length ? `<span><b>${esc(al[0].event)}</b> for ${esc(PLACE.name)}${al[0].ends ? ` until ${esc(fmtDay(new Date(al[0].ends)))}, ${esc(fmtTime(new Date(al[0].ends)))}` : ''}${al.length > 1 ? ` · ${al.length - 1} more` : ''}</span><a href="https://www.weather.gov/tsa/" target="_blank" rel="noopener">Details</a>` : '';
+  note.innerHTML = al.length ? `<span><b>${esc(al[0].event)}</b> for ${esc(PLACE.name)}${al[0].ends ? ` until ${esc(fmtDay(new Date(al[0].ends)))}, ${esc(fmtTime(new Date(al[0].ends)))}` : ''}${al.length > 1 ? ` · ${al.length - 1} more` : ''}</span><a href="https://www.weather.gov/tsa/" target="_blank" rel="noopener noreferrer">Details</a>` : '';
   if (!p) {
     chip.hidden = true;
     box.innerHTML = `<h2>${esc(PLACE.name)} weather</h2><p class="empty">${wxErr ? "The National Weather Service didn't answer. It'll try again in a few minutes." : 'Loading the forecast…'}</p>`;
