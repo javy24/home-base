@@ -116,7 +116,13 @@ async function open(browser, server, { viewport = { width: 1360, height: 900 }, 
     const { page, errors, ctx } = await open(browser, server);
     check(await page.$$eval('#today .tcard', x => x.length) >= 2, 'today: Results and Your teams cards are drawn');
     await page.setViewportSize({ width: 1440, height: 800 });
-    check(await page.evaluate(() => { scrollTo(0, 0); return document.querySelector('.cal').getBoundingClientRect().bottom <= innerHeight; }), 'calendar: the whole month is visible without scrolling');
+    await page.evaluate(() => {
+      const note = document.querySelector('#wxAlert');
+      note.hidden = false;
+      note.innerHTML = '<span><b>Dense Fog Advisory</b> for Tulsa until Sat, Jan 2, 11:00 AM</span><a href="https://www.weather.gov/tsa/">Details</a>';
+      scrollTo(0, 0);
+    });
+    check(await page.evaluate(() => document.querySelector('.cal').getBoundingClientRect().bottom <= innerHeight), 'calendar: the whole month is visible without scrolling, even with a weather alert');
     check(await page.evaluate(() => { const c = document.querySelector('.cell.today'), n = c.nextElementSibling || c.previousElementSibling, p = c.previousElementSibling || n; const t = x => Math.round(x.getBoundingClientRect().top); return [t(n), t(p)].includes(t(c)); }), "calendar: today's square lines up with its week");
     await page.click('.chip[data-cat="nba"]');
     check(/NBA/.test(await page.textContent('#hiddenNote')) && await page.isVisible('#showAll'), 'filters: hiding a category shows a notice');
