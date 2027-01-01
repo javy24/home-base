@@ -258,7 +258,7 @@ main.wrap{padding-top:16px}
 .queue li{border-top-color:var(--line)}
 .queue small,.queue time{color:var(--mute)}
 section.today{margin-top:20px}
-@media(min-width:701px){.cell{min-height:clamp(62px,calc((100vh - 400px)/5),92px)}}
+@media(min-width:701px){.cell{min-height:clamp(62px,calc((100vh - 400px)/6),92px)}}
 @media(max-width:700px){
   .hero{padding:10px 0}
   .hello{display:none}
@@ -556,8 +556,8 @@ section.today{margin:0}
 .tk-tag[data-tag=Security]{--t:#D7263D}.tk-tag[data-tag=AI]{--t:#8B5CF6}.tk-tag[data-tag=Release]{--t:#16A34A}.tk-tag[data-tag=Gadgets]{--t:#14A39A}.tk-tag[data-tag=Gaming]{--t:#DB2777}.tk-tag[data-tag=Policy]{--t:#CA8A04}
 .tk-s .tk-src{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:auto;padding-top:14px;font-size:14px;color:var(--mute)}.tk-src a{color:var(--wxl);font-weight:550}
 .tk-s.lead{grid-column:1/-1;padding:30px 32px}.lead h2{font-size:clamp(25px,3vw,36px);line-height:1.12;letter-spacing:-.035em;margin-bottom:12px}.tk-s.lead p:not(.tk-tag,.tk-src){font-size:18px;max-width:62ch}
-.tk-old h3{font-size:14.5px;font-weight:600;color:var(--mute);margin:16px 0 4px}.tk-old ul{list-style:none;margin:0;padding:0}.tk-old li{display:flex;justify-content:space-between;gap:14px;padding:6px 0;font-size:15px}.tk-old a{text-decoration:none;font-weight:500}.tk-old small{color:var(--mute);white-space:nowrap;font-size:13.5px}
-@media(max-width:700px){.tk-grid{grid-template-columns:minmax(0,1fr);gap:16px}.tk-s.lead{padding:20px 18px}.tk-s.lead p:not(.tk-tag,.tk-src){font-size:16px}}
+.tk-old h3{font-size:14.5px;font-weight:600;color:var(--mute);margin:16px 0 4px}.tk-old ul{list-style:none;margin:0;padding:0}.tk-old li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:6px 0;font-size:15px}.tk-old a{min-width:0;overflow-wrap:anywhere;text-decoration:none;font-weight:500}.tk-old small{flex:none;max-width:42%;color:var(--mute);font-size:13.5px;text-align:right;overflow-wrap:anywhere}
+@media(max-width:700px){.tk-grid{grid-template-columns:minmax(0,1fr);gap:16px}.tk-s.lead{padding:20px 18px}.tk-s.lead p:not(.tk-tag,.tk-src){font-size:16px}.tk-old li{flex-direction:column;align-items:flex-start;gap:2px}.tk-old small{max-width:100%;text-align:left}}
 @media(max-width:600px){
   .tabs a{padding:0 9px;flex:1 1 auto}
   .bar-in:has(.rec-p:nth-child(2)) .tabs a{padding:0 7px;font-size:14.5px}
