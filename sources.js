@@ -5,7 +5,12 @@
   const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/';
   const DAY = 864e5;
   const KEEP_DAYS = 183; // about 6 months of history
-  const safeUrl = u => /^https?:\/\//i.test(String(u || '')) ? u : '';
+  // Only http(s) links, and nothing that can break out of an HTML attribute.
+  const safeUrl = u => {
+    const s = String(u || '').trim();
+    if (!s || /[\s"'<>\\]/.test(s)) return '';
+    try { const x = new URL(s); return x.protocol === 'http:' || x.protocol === 'https:' ? s : ''; } catch { return ''; }
+  };
   const pad = n => String(n).padStart(2, '0');
   const ymdUTC = d => `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}`;
   const dashUTC = d => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;

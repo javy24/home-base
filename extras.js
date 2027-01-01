@@ -4,7 +4,7 @@
 const A = window.HB_APP, C = window.HB_CONFIG, HB = window.HB;
 if (!A) return;
 const { S, $, esc, load, save, fmtTime, fmtDay, dayKey } = A;
-const DAY = 864e5, link = u => esc(HB.safeUrl(u));
+const DAY = 864e5, link = u => esc(HB.safeUrl(u)), n = v => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
 const dark = matchMedia('(prefers-color-scheme: dark)');
 const logo = (path, alt, cls = 'lg') => `<img class="${cls}" src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/${esc(dark.matches ? path.replace('/500/', '/500-dark/') : path)}.png&amp;w=96&amp;h=96" alt="${esc(alt)}" data-alt="${esc(alt)}" width="96" height="96" loading="lazy">`;
 // A logo that can't load turns into the team's letters.
@@ -28,7 +28,7 @@ async function pull(k) {
 async function savedCopy() {
   try { const r = await fetch('data/extras.json', { cache: 'no-cache' }); if (!r.ok) return; const d = await r.json(); Object.keys(HB.extras).forEach(k => { if (d[k]?.d && d[k].t > (X[k]?.t || 0)) X[k] = d[k]; }); all(); } catch {}
 }
-async function pullAll() { await savedCopy(); await Promise.all(Object.keys(F).map(async k => { await pull(k); all(); })); }
+async function pullAll() { await savedCopy(); await Promise.all(Object.keys(F).map(k => pull(k))); all(); }
 const wait = k => `<p class="empty">${failed[k] ? "Couldn't load this right now. It tries again every few minutes." : 'Loading…'}</p>`;
 
 /* ---------- team records in the header ---------- */
@@ -54,7 +54,7 @@ function header() {
     const live = games.find(e => e.state === 'in' && Date.now() - (e.seen || 0) < 15 * 6e4 && sideOf(e, t).score !== ''), me = live && sideOf(live, t), op = live && live.teams.find(x => x !== me), rec = record(t, games);
     if (!rec) return '';
     const sc = live ? `${me.score}–${op?.score || 0}` : '';
-    return `<a class="rec-p" data-team="${t.abbr}" href="${link(live?.url || t.url)}" target="_blank" rel="noopener" aria-label="${esc(`${t.name} record ${rec}${live ? `, live now ${me.score} to ${op?.score}` : ''}`)}">${logo(t.logo, t.abbr)}<b>${esc(rec)}</b>${sc ? `<span class="rec-l">${esc(sc)}</span>` : ''}</a>`;
+    return `<a class="rec-p" data-team="${esc(t.abbr)}" href="${link(live?.url || t.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(`${t.name} record ${rec}${live ? `, live now ${me.score} to ${op?.score}` : ''}`)}">${logo(t.logo, t.abbr)}<b>${esc(rec)}</b>${sc ? `<span class="rec-l">${esc(sc)}</span>` : ''}</a>`;
   }).join(''));
 }
 
@@ -75,22 +75,22 @@ const CARDS = {
     const o = X.west.d.find(t => g.teams.some(x => x.name === t.name) && t.id !== '25'), me = okc(); if (!o || !me) return '<p class="empty">Waiting on the next opponent.</p>';
     const home = sideOf(g, TEAMS[0]).home, w = r => { const [a, b] = r.split('-').map(Number); return a / (a + b || 1); };
     const rows = [['Record', 'rec', w], ['Scores', 'pf', Number], ['Allows', 'pa', x => -x], ['Margin', 'diff', Number], ['Last 10', 'l10', w], ['Streak', 'streak', x => (x[0] === 'W' ? 1 : -1) * +x.slice(1)]];
-    return `<div class="x-vs">${[me, o].map(t => `<div>${logo('nba/500/' + t.abbr.toLowerCase(), t.abbr, 'lg big')}<b>${esc(t.short)}</b></div>`).join(`<p>${home ? 'vs' : 'at'}</p>`)}</div>
+    return `<div class="x-vs">${[me, o].map(t => `<div>${logo('nba/500/' + String(t.abbr || '').toLowerCase(), t.abbr, 'lg big')}<b>${esc(t.short)}</b></div>`).join(`<p>${home ? 'vs' : 'at'}</p>`)}</div>
       <p class="x-when">${g.state === 'in' ? `<span class="live-dot">● Live</span> ${esc(g.score)}` : `${esc(fmtDay(g.start))}, ${esc(fmtTime(g.start))}`}</p>
       <table class="x-t x-tape"><thead class="sr"><tr><th>Thunder</th><th>Stat</th><th>${esc(o.short)}</th></tr></thead><tbody>${rows.map(([l, k, v]) => { const a = v(me[k]), b = v(o[k]); return `<tr><td class="${a > b ? 'top' : ''}">${esc(me[k])}</td><th scope="row">${l}</th><td class="${b > a ? 'top' : ''}">${esc(o[k])}</td></tr>`; }).join('')}</tbody></table>`;
   },
   west() {
     if (!X.west) return wait('west'); const t = X.west.d.filter(x => /West/.test(x.conf)).sort((a, b) => a.seed - b.seed);
-    return `<table class="x-t x-west"><thead><tr><th>#</th><th>Team</th><th>W-L</th><th>Behind</th><th>Streak</th></tr></thead><tbody>${t.map(x => `<tr class="${x.id === '25' ? 'me' : ''}${x.seed === 6 || x.seed === 10 ? ' cut' : ''}"><td>${x.seed}</td><th scope="row">${logo('nba/500/' + x.abbr.toLowerCase(), '', 'lg')}${esc(x.short)}</th><td>${esc(x.rec)}</td><td>${esc(x.gb)}</td><td>${esc(x.streak)}</td></tr>`).join('')}</tbody></table><p class="x-foot">Top 6 make the playoffs. 7 to 10 go to the play-in.</p>`;
+    return `<table class="x-t x-west"><thead><tr><th>#</th><th>Team</th><th>W-L</th><th>Behind</th><th>Streak</th></tr></thead><tbody>${t.map(x => `<tr class="${x.id === '25' ? 'me' : ''}${n(x.seed) === 6 || n(x.seed) === 10 ? ' cut' : ''}"><td>${n(x.seed)}</td><th scope="row">${logo('nba/500/' + String(x.abbr || '').toLowerCase(), '', 'lg')}${esc(x.short)}</th><td>${esc(x.rec)}</td><td>${esc(x.gb)}</td><td>${esc(x.streak)}</td></tr>`).join('')}</tbody></table><p class="x-foot">Top 6 make the playoffs. 7 to 10 go to the play-in.</p>`;
   },
   aleast() {
     if (!X.aleast) return wait('aleast');
-    return `<table class="x-t x-west"><thead><tr><th>#</th><th>Team</th><th>W-L</th><th>Behind</th><th>Streak</th></tr></thead><tbody>${X.aleast.d.map((x, i) => `<tr class="${x.id === '2' ? 'me' : ''}"><td>${i + 1}</td><th scope="row">${logo('mlb/500/' + x.abbr.toLowerCase(), '', 'lg')}${esc(x.short)}</th><td>${esc(x.rec)}</td><td>${esc(x.gb)}</td><td>${esc(x.streak)}</td></tr>`).join('')}</tbody></table>`;
+    return `<table class="x-t x-west"><thead><tr><th>#</th><th>Team</th><th>W-L</th><th>Behind</th><th>Streak</th></tr></thead><tbody>${X.aleast.d.map((x, i) => `<tr class="${x.id === '2' ? 'me' : ''}"><td>${i + 1}</td><th scope="row">${logo('mlb/500/' + String(x.abbr || '').toLowerCase(), '', 'lg')}${esc(x.short)}</th><td>${esc(x.rec)}</td><td>${esc(x.gb)}</td><td>${esc(x.streak)}</td></tr>`).join('')}</tbody></table>`;
   },
   rank() {
     if (!X.rank) return wait('rank'); const R = X.rank.d; if (!R.length) return '<p class="empty">No rankings out yet.</p>'; const r = R[poll] || R[0];
-    const row = t => { const d = t.was ? t.was - t.n : 0; return `<li><b>${t.n}</b>${logo('ncaa/500/' + t.id, '', 'lg')}<span>${esc(t.team)}</span><small>${esc(t.rec)}</small><em class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? `▲ ${d}` : d < 0 ? `▼ ${-d}` : '–'}</em></li>`; };
-    return `<div class="x-tabs" role="group" aria-label="Which ranking">${R.map((x, i) => `<button type="button" data-poll="${i}" aria-pressed="${x === r}">${esc(x.name)}</button>`).join('')}</div><ol class="x-rank">${r.list.slice(0, 10).map(row).join('')}</ol>${more('11 to 25', `<ol class="x-rank">${r.list.slice(10).map(row).join('')}</ol>`)}<p class="x-foot">${esc(r.when)}</p>`;
+    const row = t => { const d = t.was ? n(t.was) - n(t.n) : 0; return `<li><b>${n(t.n)}</b>${logo('ncaa/500/' + n(t.id), '', 'lg')}<span>${esc(t.team)}</span><small>${esc(t.rec)}</small><em class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? `▲ ${d}` : d < 0 ? `▼ ${-d}` : '–'}</em></li>`; };
+    return `<div class="x-tabs" role="group" aria-label="Which ranking">${R.map((x, i) => `<button type="button" data-poll="${i}" aria-pressed="${x === r}">${esc(x.name)}</button>`).join('')}</div><ol class="x-rank">${r.list.slice(0, 10).map(row).join('')}</ol>${more('11 to 25', `<ol class="x-rank">${(r.list || []).slice(10).map(row).join('')}</ol>`)}<p class="x-foot">${esc(r.when)}</p>`;
   },
   fort() {
     const fn = S.events.filter(e => e.cat === 'fortnite'), a = fn.filter(e => /Season \d+ begins/.test(e.title) && e.start <= Date.now()).pop(), b = a && fn.find(e => /Season \d+ ends/.test(e.title) && e.start > a.start); if (!a || !b) return '<p class="empty">No season dates confirmed yet.</p>';
