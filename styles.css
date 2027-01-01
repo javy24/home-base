@@ -258,7 +258,7 @@ main.wrap{padding-top:16px}
 .queue li{border-top-color:var(--line)}
 .queue small,.queue time{color:var(--mute)}
 section.today{margin-top:20px}
-@media(min-width:701px){.cell{min-height:clamp(62px,calc((100vh - 400px)/6),92px)}}
+@media(min-width:701px){.cell{min-height:clamp(54px,calc((100vh - 460px)/6),92px)}}
 @media(max-width:700px){
   .hero{padding:10px 0}
   .hello{display:none}
@@ -281,7 +281,7 @@ section.today{margin-top:20px}
   .cal-h button{min-height:36px}
   .dow span{padding:2px 0}
 }
-@media(min-width:701px) and (max-height:850px){.hello{display:none}.hero{padding:10px 0 8px}.chips{margin-top:6px}main.wrap{padding-top:12px}}
+@media(min-width:701px) and (max-height:850px){.hello{display:none}.hero{padding:10px 0 8px}.chips{margin-top:6px}main.wrap{padding-top:12px}.hidden-note{padding:4px 8px 4px 12px;margin-bottom:8px;font-size:13px}.hidden-note button,.wx-alert a{min-height:28px;padding:2px 10px}.dow,.grid{gap:3px}.cell{padding:3px 5px;gap:1px}.cell .n{line-height:18px}.mini{font-size:11px;line-height:14px;padding:0 4px}}
 @media(max-width:700px){.chips{margin-top:8px}.hero .kicker{font-size:14px}main.wrap{padding-top:10px}}
 @media(max-width:700px){.cal-h{margin-bottom:4px}.cal-h h2{font-size:22px;white-space:nowrap}.cal-h .ghost{padding:0 12px;font-size:14px;flex:none}.cal-h .icon{flex:none}}
 @media(max-width:700px){.cal-h{gap:4px}.cal-h h2{font-size:20px;margin-left:0}.cal-h .icon{width:36px;min-width:36px;padding:0}.cal-h .ghost{padding:0 10px}}
