@@ -1,6 +1,69 @@
 {
- "updated": "2026-12-31T12:20:50Z",
+ "updated": "2027-01-01T12:20:49Z",
  "days": [
+  {
+   "date": "2027-01-01",
+   "stories": [
+    {
+     "tag": "Policy",
+     "title": "Trump signs a 15-year ban on Chinese cars and car tech",
+     "summary": "The law blocks vehicles linked to China, along with some of the software and parts that connect cars to the internet, over spying worries. The Commerce Department can extend it. Volvo, which is Chinese-owned, can keep selling in the US for now.",
+     "source": "The Hill",
+     "url": "https://thehill.com/homenews/administration/6310107-trump-chinese-car-ban-national-security/",
+     "also": "The Next Web",
+     "alsoUrl": "https://thenextweb.com/news/trump-signs-chinese-car-ban-volvo-polestar"
+    },
+    {
+     "tag": "AI",
+     "title": "Musk's Grok 5 arrives, but only as a limited beta",
+     "summary": "SpaceX opened an early test version of its new AI model on December 31 to people who apply and are accepted. An outside testing firm ranked it fourth, a big jump from Grok 4.7. There is no date yet for everyone else.",
+     "date": "2026-12-31",
+     "source": "The Next Web",
+     "url": "https://thenextweb.com/news/grok-5-beta-spacex-fourth-artificial-analysis-claude-gpt",
+     "also": "Yahoo Finance",
+     "alsoUrl": "https://finance.yahoo.com/technology/ai/articles/musk-promised-grok-beta-holiday-162056221.html"
+    },
+    {
+     "tag": "AI",
+     "title": "Anthropic admits sharing Claude chat titles with an outside company",
+     "summary": "Titles of chats on the web and desktop apps went to Sift, a fraud-checking firm, from June 2024 to December 2026. Some phone location data may have gone too. Anthropic says full chats were not shared, it was a mistake, and it is getting the data deleted.",
+     "source": "Anthropic",
+     "url": "https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider",
+     "also": "Axios",
+     "alsoUrl": "https://www.axios.com/2027/01/01/anthropics-data-tracking-scandal-claude"
+    },
+    {
+     "tag": "AI",
+     "title": "OpenAI says its Codex app sent users' code even with tracking off",
+     "summary": "A bug in the desktop version of its coding assistant uploaded unfinished code from people who had turned data sharing off. OpenAI says it switched the feature off, is deleting the uploads, and did not use them to train AI.",
+     "date": "2026-12-31",
+     "source": "The Next Web",
+     "url": "https://thenextweb.com/news/openai-codex-bug-code-uploads-analytics-off",
+     "also": "CryptoSlate",
+     "alsoUrl": "https://cryptoslate.com/openais-codex-sent-private-code-changes-to-its-servers-despite-users-disabling-analytics/"
+    },
+    {
+     "tag": "Security",
+     "title": "Zapier says an intruder looked through customer records for months",
+     "summary": "Someone used an employee's account at the app-linking service from March 30 to July 27, 2026. Names, emails and scrambled passwords were exposed. If you typed a password or API key (an app's access code) straight into a Zap step, replace it.",
+     "date": "2026-12-31",
+     "source": "Zapier",
+     "url": "https://help.zapier.com/hc/en-us/articles/51564498263181-Security-Bulletin-December-31-2026-Unauthorized-access-to-internal-analytics-tool",
+     "also": "The Hacker News",
+     "alsoUrl": "https://thehackernews.com/2027/01/zapier-breach-exposes-customer-records.html"
+    },
+    {
+     "tag": "Science",
+     "title": "Astronauts fix the space station's cooling system",
+     "summary": "It took three spacewalks to swap out a pump that failed on December 21. Both of the station's cooling loops now work, so equipment that was shut off to avoid overheating can be turned back on.",
+     "date": "2026-12-29",
+     "source": "Space.com",
+     "url": "https://www.space.com/space-exploration/international-space-station/watch-live-as-2-astronauts-finish-coolant-pump-fix-on-iss-spacewalk-today",
+     "also": "CBC",
+     "alsoUrl": "https://www.cbc.ca/news/science/spacewalk-cooling-pump-replacement-airlock-9.7475754"
+    }
+   ]
+  },
   {
    "date": "2026-12-31",
    "stories": [
