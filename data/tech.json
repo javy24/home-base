@@ -1,6 +1,60 @@
 {
- "updated": "2027-01-01T12:20:49Z",
+ "updated": "2027-01-02T12:21:00Z",
  "days": [
+  {
+   "date": "2027-01-02",
+   "stories": [
+    {
+     "tag": "Security",
+     "title": "Update your iPhone: hacked websites are testing a new attack",
+     "summary": "Researchers found code on hacked sites that targets iPhones on iOS 27.0 to 27.2.1, and just opening a page can trigger it. It is unreliable so far, with no confirmed victims. Installing iOS 27.3.1 in Settings, General, Software Update protects you.",
+     "date": "2026-12-31",
+     "source": "iVerify",
+     "url": "https://www.iverify.com/blog/attackers-build-d0wnp0ur-ios-27-exploit-kit",
+     "also": "BleepingComputer",
+     "alsoUrl": "https://www.bleepingcomputer.com/news/security/new-ios-exploit-kit-d0wnp0ur-targets-iphones-to-steal-session-cookies/"
+    },
+    {
+     "tag": "Policy",
+     "title": "Iran's internet goes almost completely dark as strikes resume",
+     "summary": "Monitoring group NetBlocks reported a near-total blackout as the US and Israel began new strikes. It says Iranian authorities were shutting down the last working networks. That leaves most people there cut off from news and family.",
+     "date": "2027-01-01",
+     "source": "NetBlocks",
+     "url": "https://mastodon.social/@netblocks/117889267005502814",
+     "also": "The Next Web",
+     "alsoUrl": "https://thenextweb.com/news/iran-internet-blackout-us-israel-strikes-starlink"
+    },
+    {
+     "tag": "Security",
+     "title": "Foxit breach may reach 11,000 organizations and is not contained",
+     "summary": "The PDF and e-signature company says hackers may have accessed sign-in settings for about 11,000 customer organizations. At least 114 report that someone used or tried to use their credentials. Workplaces that use Foxit should replace their access keys now.",
+     "date": "2027-01-01",
+     "source": "Foxit",
+     "url": "http://www.businesswire.com/news/home/20270101193880/en/Foxit-Provides-Update-on-Cybersecurity-Incident-Investigation-Identifies-Additional-Affected-Services/?feedref=JjAwJuNHiystnCoBq_hl-V2wqxRmnpgZtOypyHtjMYiqcp-o_pnudlUwsb5apQ1S4gUE65BTfjH3-pSuqdv0gW3cb3F4oTIgUqCPafFkgu4s9L7CzgBlYMXxVoyWhzlQ",
+     "also": "The Next Web",
+     "alsoUrl": "https://thenextweb.com/news/foxit-breach-esign-11000-organisations-login-keys"
+    },
+    {
+     "tag": "Business",
+     "title": "BYD's car sales stall at 4.6 million as growth shifts overseas",
+     "summary": "The Chinese maker of electric and plug-in hybrid cars sold almost exactly as many vehicles in 2026 as in 2025. Sales outside China jumped to more than 1.8 million, which made up for a weaker home market.",
+     "date": "2027-01-01",
+     "source": "CnEVPost",
+     "url": "https://cnevpost.com/2027/01/01/byd-sales-dec-2026/",
+     "also": "The Next Web",
+     "alsoUrl": "https://thenextweb.com/news/byd-2026-sales-flat-tesla-delivery-record"
+    },
+    {
+     "tag": "Science",
+     "title": "The year's first meteor shower peaks Sunday night",
+     "summary": "The Quadrantids are strongest on the night of January 3 to 4, with little moonlight. The short peak comes during the evening in the US, so expect fewer meteors than in Europe. Your best chance is a dark spot between midnight and dawn on Monday.",
+     "source": "American Meteor Society",
+     "url": "https://www.amsmeteors.org/2026/12/viewing-the-2027-quadrantid-meteor-shower/",
+     "also": "EarthSky",
+     "alsoUrl": "https://earthsky.org/astronomy-essentials/everything-you-need-to-know-quadrantid-meteor-shower/"
+    }
+   ]
+  },
   {
    "date": "2027-01-01",
    "stories": [
